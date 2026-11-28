@@ -1,6 +1,6 @@
 # 簡易觸發語句
 
-先指定 `<kind>`：角色 `characters`（不含 UMA 創造的 NPC）、宙獸 `creatures`、招式 `moves`。不得從根目錄 `prompts/` 寫入新檔；角色使用 `characters/_prompts/`（`prompt-to-image` ＋ `image-to-3D`），宙獸使用 `creatures/_prompts/`（`prompt-to-3D`），招式使用 `moves/_prompts/`（`prompt-to-3D` VFX）。
+先指定 `<kind>`：角色 `characters`（主角與可控英雄；路人 NPC 由遊戲端程序化生成）、宙獸 `creatures`、招式 `moves`。不得從根目錄 `prompts/` 寫入新檔；角色使用 `characters/_prompts/`（`prompt-to-image` ＋ `image-to-3D`），宙獸使用 `creatures/_prompts/`（`prompt-to-3D`），招式使用 `moves/_prompts/`（`prompt-to-3D` VFX）。
 管線開工（或已有 GLB 產出）時，將 `<kind>/_designed_prompts/<design_id>.prompt.md`（純視覺特徵 Prompt，宙獸分述四型態一致性、各型態特徵、型態演化關係，每型態獨立產出一個 `.glb`）移入 `<kind>/<id>/`；若版本或步驟有調整，將更改內容追加於該 `.prompt.md`。`<kind>/<id>/` 只保留 `*.prompt.md` 與當前審核階段或已通過的檔案，已結束步驟或舊有版本僅保留最新完整版。
 先選定資產與參數，再交給可讀取 Drive 的 AI；外觀、參數及圖片以指定檔案為準。
 

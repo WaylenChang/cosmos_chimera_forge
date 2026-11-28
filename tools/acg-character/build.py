@@ -20,7 +20,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import acg_face  # noqa: E402
 import acg_parts  # noqa: E402
 import acg_render  # noqa: E402
-import acg_shape  # noqa: E402
 
 from bl_ext.user_default.mpfb.services.humanservice import HumanService  # noqa: E402
 from bl_ext.user_default.mpfb.services.locationservice import LocationService  # noqa: E402
@@ -83,15 +82,10 @@ def _acg_proportions(h, p):
     # Jaw plane from under the chin to the nape. The head scales rigidly above it and the neck
     # blends below it. A height-only falloff scaled the eyes more than the mouth and chin and
     # thinned the lower face with the neck, which tilted the profile back from brow to chin.
-    # "jaw_plane" pins the plane (race.py): the most forward point can jump from nose to chin between two face shapes,
-    # and the 1.25-1.7x head scale then moves whole regions across the plane instead of following the shape.
-    if "jaw_plane" in p:
-        jaw_f, jaw_b = Vector(p["jaw_plane"][0]), Vector(p["jaw_plane"][1])
-    else:
-        mid = [v.co for v in h.data.vertices if abs(v.co.x) < 0.004 and neck.z < v.co.z < head.z - 0.01]
-        tip = min(mid, key=lambda c: c.y)
-        jaw_f = Vector((0, tip.y, tip.z - 0.025))
-        jaw_b = Vector((0, head.y + 0.05, head.z - 0.015))
+    mid = [v.co for v in h.data.vertices if abs(v.co.x) < 0.004 and neck.z < v.co.z < head.z - 0.01]
+    tip = min(mid, key=lambda c: c.y)
+    jaw_f = Vector((0, tip.y, tip.z - 0.025))
+    jaw_b = Vector((0, head.y + 0.05, head.z - 0.015))
 
     def above_jaw(c):
         t = min(1.0, max(0.0, (c.y - jaw_f.y) / (jaw_b.y - jaw_f.y)))
@@ -140,7 +134,7 @@ def _acg_proportions(h, p):
         c.z += dz_thigh * s_leg
         v.co = c
     h.data.update()
-    return {"neck": neck, "head": head, "knee": knee, "jaw_plane": [list(jaw_f), list(jaw_b)]}
+    return {"neck": neck, "head": head, "knee": knee}
 
 
 def _head_height(h):
@@ -264,14 +258,7 @@ def build(spec):
     if "heads" in prop:
         prop["head_scale"] = _solve_head_scale(h, prop)
     _acg_proportions(h, prop)
-    if "height_scale" in spec:
-        # race.py pins the base's factor: a DNA key must not shrink the whole figure to hold its height (height has
-        # its own bone DNA).
-        for v in h.data.vertices:
-            v.co *= spec["height_scale"]
-        h.data.update()
-    else:
-        _scale_to_height([h], spec["height_cm"] / 100.0 * spec.get("height_body_fraction", 1.0))
+    _scale_to_height([h], spec["height_cm"] / 100.0 * spec.get("height_body_fraction", 1.0))
 
     ef = spec.get("face", {})
     acg_face.flatten_eye_sockets(h, ef.get("socket_radius", 1.5))
@@ -287,7 +274,6 @@ def build(spec):
                                          asset_type=part.capitalize(), subdiv_levels=0)
     acg_render.t_pose(rig, spec)
     _pose_to_rest(rig)
-    acg_shape.reshape(h, rig, spec)
     acg_parts.dress(h, rig, spec)
     return h, rig
 

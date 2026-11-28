@@ -15,7 +15,7 @@
 
 ## 現行簡化管線（2026-11-27）
 
-- **角色管線（不含 UMA 創造的 NPC）**：僅保留 **Prompt-to-Image**（外觀設定 → 生成立繪 → 立繪審查）與 **Image-to-3D**（看圖 AI 畫：`AI + Blender` 建模、綁骨與動作 → 3D 最終驗收）。已移除 Colab／MV-Adapter／文字直出 3D 路線。UMA 創造的 NPC 屬獨立工具鏈（`tools/acg-character/`、`Logs/npc/`），不納入角色繪圖／AI 管線。
+- **角色管線（主角與可控英雄）**：僅保留 **Prompt-to-Image**（外觀設定 → 生成立繪 → 立繪審查）與 **Image-to-3D**（看圖 AI 畫：`AI + Blender` 建模、綁骨與動作 → 3D 最終驗收）。已移除 Colab／MV-Adapter／文字直出 3D 路線。路人／訓練家 NPC 由遊戲端 `NpcMeshes` 純程序化生成，不納入角色繪圖／AI 管線。
 - **宙獸與招式管線**：僅保留 **Prompt-to-3D**（AI 直接畫：宙獸為外觀設定 → `AI + Blender` 文字建模 → 3D 最終驗收；招式為主動技／被動技 3D 特效設計）。已移除宙獸立繪與 Colab 路線。
 
 ## Drive 互動 3D 驗收（Tool 2.9.0）

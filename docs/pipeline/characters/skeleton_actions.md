@@ -1,13 +1,13 @@
 # 角色骨架與動作規格（`characters`）
 
 > 對應資料來源：`catalog.js`（v2.18.0 `ACTIONS.character`、`WEAPON_ANIM_GROUPS`、`SKELETON_SPECS.character`）、`tasks.js`（`character-model-rig` v5.4.0）、`Data/character-anims/character-anims.json`（`cosmimera-character-anim/1`）。  
-> 更新日期：2026-11-28（共 **151** 支動作：新增 **9** 支非常規武器專屬 clip（`weapon_type`，Q-A42）＋新增 **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、16 個 `CharacterAnimatorDriver` 參數與 ADR-0015 撤回）。
+> 更新日期：2026-11-28（共 **151** 支動作：新增 **9** 支非常規武器專屬 clip（`weapon_type`，Q-A42）＋新增 **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、16 個 `CharacterAnimatorDriver` 參數）。
 
 ---
 
 ## 1. 骨架體系與七槽角色專屬裝備（Unity Humanoid／MPFB `game_engine`）
 
-- **適用範圍（ADR-0015 已撤回）**：本 Humanoid／MPFB（`game_engine`）高模產線僅適用於**玩家主角與可控英雄**（`chr_roen` 等）；路人、訓練家與任務 NPC 維持純程式化 `NpcMeshes`，不製作 UMA 或獨立高模動作。
+- **適用範圍**：本 Humanoid／MPFB（`game_engine`）高模產線僅適用於**玩家主角與可控英雄**（`chr_roen` 等）；路人、訓練家與任務 NPC 維持純程式化 `NpcMeshes`，不製作獨立高模動作。
 - **骨骼上限與綁定基準**：≤ 75 骨骼，**T-pose** 綁定（`bind_pose: "t_pose"`）；立繪擺拍展示 clip `Idle_Art` 須另外匯出為獨立僅骨架 FBX（`<id>_acg@Idle_Art.fbx`）。
 - **雙命名相容（`AcgCharacterImport.cs`）**：
   - **標準 Unity Humanoid 命名**：`Hips` → `Spine` → `Chest` → `UpperChest` → `Neck` → `Head`；`Shoulder` → `Arm` → `ForeArm` → `Hand`（含手指三節 `Thumb` / `Index` / `Middle` / `Ring` / `Little`）；`UpLeg` → `Leg` → `Foot` → `Toes`

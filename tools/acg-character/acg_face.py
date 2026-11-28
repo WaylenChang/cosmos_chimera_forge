@@ -53,7 +53,7 @@ def flatten_eye_sockets(h, radius_k=1.5):
             dx, dz = v.co.x - c.x, v.co.z - c.z
             d = math.hypot(dx, dz)
             # Front half only: the back of the head shares x/z with the eye. The depth cut fades out rather than
-            # stopping dead, so socket vertices near it follow a reshaped head smoothly (race.py shape keys).
+            # stopping dead, so socket vertices near it follow a reshaped head smoothly.
             if d >= r or v.co.y > c.y + 0.045:
                 continue
             w = (1 - _smooth(r * 0.7, r, d)) * (1 - _smooth(c.y + 0.03, c.y + 0.045, v.co.y))

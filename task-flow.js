@@ -8,7 +8,7 @@
   ]);
   const flow = Object.freeze({
     character: [
-      { id: "appearance", stage: "appearance", task: "concept", name: "外觀設定與生成圖鑑", detail: "設計角色外觀與辨識特徵（不含 UMA 創造的 NPC），並依概念參數建立角色專屬獨立圖鑑（存於 characters/<id>/），不混入 3D 或交付指令。", output: "<id>_00_appearance.md、<id>_05_wiki.md" },
+      { id: "appearance", stage: "appearance", task: "concept", name: "外觀設定與生成圖鑑", detail: "設計角色外觀與辨識特徵（主角與可控英雄），並依概念參數建立角色專屬獨立圖鑑（存於 characters/<id>/），不混入 3D 或交付指令。", output: "<id>_00_appearance.md、<id>_05_wiki.md" },
       { id: "portrait", stage: "portrait", task: "concept", name: "生成立繪（Prompt-to-Image）", detail: "正面基準圖 → 多視角三視圖 ＋ 動態主立繪；可選手動複製或 Drive 自動模式。", output: "立繪圖片" },
       { id: "review_portrait", stage: "review_portrait", task: "concept", name: "立繪審查", detail: "核對各視角一致性與缺陷；通過後才允許圖片建模。", output: "立繪審查紀錄" },
       { id: "image_blender", stage: "blender", task: "model", name: "AI + Blender（Image-to-3D）", detail: "使用已核准立繪（看圖 AI 畫），由 AI 操作 Blender 建模、綁骨、製作動作及檢查。", output: ".glb ＋ .blend、骨架、動作、QA" },
