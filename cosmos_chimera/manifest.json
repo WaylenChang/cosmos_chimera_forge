@@ -1,82 +1,68 @@
 {
   "schema_version": 1,
-  "batch_id": "p5-12-three-star-specialists-draft-01",
+  "batch_id": "p5-11-mythic-beasts-draft-01",
   "target_repo_name": "cosmos_chimera",
   "files": [
     {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/creatures/creatures.json",
-      "action": "create",
-      "staged_sha256": "7cd4532d39b4b1595cd13fe801943983e439386362fd1c55f15236f9741a968c"
-    },
-    {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/moves/moves.json",
-      "action": "create",
-      "staged_sha256": "24d706b0807a913cd6a9753eaaf4cf40a53a207f1263d767c3bc4b50f8e198a3"
-    },
-    {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/traits/traits.json",
-      "action": "create",
-      "staged_sha256": "922cfd6fd6d8c73e149c439b0440909f0ba2be7fe3cab27a26d68fea0b9d4499"
-    },
-    {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/eggs/eggs.json",
-      "action": "create",
-      "staged_sha256": "1f02985ca9d77c9bf48a43fdb8b6f76001aeef3b38374afc1d25476930029e8c"
-    },
-    {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/relations/edges.json",
-      "action": "create",
-      "staged_sha256": "233fa5cbaf7ae87e8532779d26408bcfbe8286009add045c5d8a05b64aac5a95"
-    },
-    {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/copy-terra.json",
-      "action": "create",
-      "staged_sha256": "8076300d9b7e19a2cf75beb615a61122e3b6e11d9356f1746823b008d46087f9"
-    },
-    {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/encyclopedia/entries.json",
-      "action": "create",
-      "staged_sha256": "5f0c078b82e45b5cad35d42ba279734bf7221a36313ccf2e7c9366376d4d3496"
-    },
-    {
-      "path": "Data/_incoming/p5-12-three-star-specialists-draft-01/README.md",
-      "action": "create",
-      "staged_sha256": "22bf39d807699384d8b79ec7ddce8826ccb3767ee548aa133684bc5eeb64a6a7"
-    },
-    {
-      "path": "Data/_catalog/creatures/p5-12-three-star-specialists-draft-01--creatures.json",
-      "action": "create",
-      "staged_sha256": "7cd4532d39b4b1595cd13fe801943983e439386362fd1c55f15236f9741a968c"
-    },
-    {
-      "path": "Data/_catalog/moves/p5-12-three-star-specialists-draft-01--moves.json",
-      "action": "create",
-      "staged_sha256": "24d706b0807a913cd6a9753eaaf4cf40a53a207f1263d767c3bc4b50f8e198a3"
-    },
-    {
-      "path": "Data/_catalog/relations/p5-12-three-star-specialists-draft-01--edges.json",
-      "action": "create",
-      "staged_sha256": "233fa5cbaf7ae87e8532779d26408bcfbe8286009add045c5d8a05b64aac5a95"
-    },
-    {
-      "path": "docs/design/creatures.md",
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/creatures/creatures.json",
       "action": "update",
-      "staged_sha256": "cf8a591ccdf78a70434b4ddb117c84e2353836d84df50d9342570eb8cff3e3b9",
-      "expected_base_sha256": "95144996b13a3c8b2a7516aa7896495f22752c1357ed4be17196b993fa0266f4",
-      "base_path": "_base/docs/design/creatures.md"
+      "staged_sha256": "b3abc03b9bd7809241d0d5a64330728f8d969c11b2ad19aabbc0e5690de11f8d",
+      "expected_base_sha256": "b3abc03b9bd7809241d0d5a64330728f8d969c11b2ad19aabbc0e5690de11f8d",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/creatures/creatures.json"
     },
     {
-      "path": "tools/tests/test_move_balance.py",
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/moves/moves.json",
       "action": "update",
-      "staged_sha256": "2f24c61f9cd41b346660113fe11de4371f3aaf9902978252fcf4c0bdf77279f7",
-      "expected_base_sha256": "dd0d28a157a0dd4d7e1ee4dfe50202b47cfc2bfd6761cc7e438107dd1f0fd002",
-      "base_path": "_base/tools/tests/test_move_balance.py"
+      "staged_sha256": "360d259b0cba498b421a6ca21e3b8597dc8b555b11680e19072cad2b5dac3701",
+      "expected_base_sha256": "360d259b0cba498b421a6ca21e3b8597dc8b555b11680e19072cad2b5dac3701",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/moves/moves.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/traits/traits.json",
+      "action": "update",
+      "staged_sha256": "3b897d9a49cf803b8ce84997da85fa32d22ff5f17025eaec890fe50b0fb7e130",
+      "expected_base_sha256": "3b897d9a49cf803b8ce84997da85fa32d22ff5f17025eaec890fe50b0fb7e130",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/traits/traits.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/eggs/eggs.json",
+      "action": "update",
+      "staged_sha256": "d2a76e0e665b0291680ccb10fa17368d7fc4642e60b9f18c23a4c5d458369c82",
+      "expected_base_sha256": "d2a76e0e665b0291680ccb10fa17368d7fc4642e60b9f18c23a4c5d458369c82",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/eggs/eggs.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/relations/edges.json",
+      "action": "update",
+      "staged_sha256": "1042d8b8d7c911bcd5ba40b69fc742e0c1cb5b9c9642c635587a118b4e081983",
+      "expected_base_sha256": "1042d8b8d7c911bcd5ba40b69fc742e0c1cb5b9c9642c635587a118b4e081983",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/relations/edges.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/copy-terra.json",
+      "action": "update",
+      "staged_sha256": "f90026f48a8778d715816fcaea4cce17f08236b99750e6494814bf7593b975cf",
+      "expected_base_sha256": "f90026f48a8778d715816fcaea4cce17f08236b99750e6494814bf7593b975cf",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/copy-terra.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/encyclopedia/entries.json",
+      "action": "update",
+      "staged_sha256": "96fbff5309960613794b67324fbad1e7c91272bc17f248e1f17f6966959e54fe",
+      "expected_base_sha256": "96fbff5309960613794b67324fbad1e7c91272bc17f248e1f17f6966959e54fe",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/encyclopedia/entries.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/README.md",
+      "action": "update",
+      "staged_sha256": "1b30692cf7227b374e2cb0fb973df637c6e2514cb177855c3d56bafbfd65db37",
+      "expected_base_sha256": "1b30692cf7227b374e2cb0fb973df637c6e2514cb177855c3d56bafbfd65db37",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/README.md"
     }
   ],
-  "default_commit_subject": "feat(creatures,moves): add general 3-star skills across all 10 elements and p5-12 data batch",
+  "default_commit_subject": "feat(creatures,moves): update mythic beasts elements and add 7th mythic beast (孫子兵法竹簡)",
   "default_commit_body": [
-    "- Add 4 general 3-star active moves (metal, wood, ice, wind) and 7 general 3-star passive traits (metal, wood, water, fire, earth, ice, wind) so every element has 1 non-mythic 3-star active and 1 non-mythic 3-star passive.",
-    "- Add 11 four-stage non-mythic creature lines (44 forms) with 1-star/2-star secondary skills in 8:3 ratio (72.7% / 27.3%), eggs, relation edges, copy-terra.json, and encyclopedia entries.",
-    "- Update docs/design/creatures.md skill pool totals (274 general moves, 147 general traits) and tools/tests/test_move_balance.py assertions."
+    "- Update mastery & resist for garuda (3rd: fire), pterosaur (wind/ice), sauropod (wood/thunder), tyrannosaur (fire/metal), triceratops (earth/wood).",
+    "- Add 7th mythic beast line (line_mythic_wood_bamboo_codex: wood 150, light 90, shadow 90) with 4 stages, 3-star move, 3-star trait, egg, encyclopedia entries, and relation edges."
   ]
 }
