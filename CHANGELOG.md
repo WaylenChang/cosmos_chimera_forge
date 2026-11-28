@@ -1,3 +1,34 @@
+## 2026-11-28 · catalog@2.18.0 · 新增 8 類武器（共用既有動作組）與 4 種特殊盾
+
+- `catalog.js`（v2.17.0 → v2.18.0）：`WEAPON_ANIM_GROUPS` 併入 Q-A40 新武器，不增 clip：`scythe` → `sword_2h`；`flail`、`sickle_chain` → `axe_1h`；`boomerang_chakram`、`sling`、`blowgun` → `dagger_wand_1h`；`war_banner` → `spear_2h`；`harpoon_gun` → `bow_shield_offhand`。仍為 10 組、142 支角色動作、16 個 Animator 參數。
+- `Data/schemas/craft-item.schema.json`：`weapon_type` 加入 8 類新武器；新增 `equipment.shield_type`（`spiked` 棘盾／`mirror` 鏡盾／`pavise` 立盾／`grimoire` 魔導書，Q-A41），只允許 `kind: shield`。
+- `Data/{character-anims/character-anims,creature-grip-anims/creature-grip-anims}.json`：同步 cosmos_chimera 的武器組與持握模式武器清單。
+- `ACTIONS.character` 擴充至 **151** 支（Q-A42 新增 9 支非常規武器專屬 clip，帶 `weaponType`／JSON `weapon_type`：`atk_scythe_reap`、`atk_sickle_chain_throw`、`sup_war_banner_plant`、`atk_boomerang_throw`、`atk_boomerang_catch`、`atk_sling_whirl`、`wpn_blowgun_idle`、`atk_blowgun_shot`、`atk_harpoon_reel`）；`SKELETON_SPECS.character.animator_parameters` 擴充至 **17** 個（新增 `WeaponType`）；`tasks.js` `character-model-rig` 5.4.0 → 5.5.0；同步 `Data/schemas/character-anim.schema.json`（clip `weapon_type`）。
+- `docs/pipeline/{characters,creatures,moves}/skeleton_actions.md`：武器組表、持握模式參考、副手盾清單與武器專屬 clip 更新。`Drive/` 與遠端 Google Drive 鏡像尚未同步。
+
+## 2026-11-28 · catalog@2.17.0 · template@(character-model-rig@5.4.0) · 拳套／拳劍、10 類武器共用動作組與劍盾格擋同步攻擊
+
+- `catalog.js`（v2.16.0 → v2.17.0）：新增 10 類 `WEAPON_ANIM_GROUPS`（空手與 `fist_katar` 拳套／拳劍共用 `unarmed_fist`）、`SKELETON_SPECS.character.animator_parameters` 擴充至 **16** 個（新增 `WeaponAnimGroup`、`BlockAttack`）、`ACTIONS.character` 擴充至 **142** 支（新增 51 支各武器共用動作組待機／格擋／攻擊與劍盾格擋中同步攻擊 `atk_sword_shield_guard_*`）。
+- `Data/schemas/{craft-item,character-anim}.schema.json` 與 `Data/{character-anims/character-anims,creature-grip-anims/creature-grip-anims}.json`：加入 `fist_katar`、`weapon_anim_groups`（與 clip `weapon_anim_group`）及 `pose_rules.guard_rule` 劍盾格擋反擊傷害減半說明。
+- `tasks.js`、`docs/pipeline/`、`docs/drive/`、本機 `Drive/` 及遠端 Google Drive 唯讀鏡像同步更新至 `v2.17.0` / `character-model-rig@5.4.0`（共 142 支角色動作、16 個 Animator 參數）。
+
+## 2026-11-27 · catalog@2.16.0 · template@(character-model-rig@5.3.0, creature-model-rig@5.3.0) · 對齊最新 cosmos_chimera 角色與宙獸動作／骨架格式
+
+- `catalog.js`（v2.15.0 → v2.16.0）：新增 21 類封閉 `BODY_PLANS`、`SKELETON_SPECS`（character/creature runtime 合約），角色動作擴充至 **91** 支（新增 `dive_idle`、`dive_move`、`fly_idle`、`fly_move`、`climb_idle`、`climb_move` 6 支立體移動），宙獸動作擴充至 **69** 支（新增 `climb` 攀爬移動 1 支）。
+- `anatomy-profiles.js`、`pipeline.js`、`forge.js`：支援 21 類 `body_plan` 對應解剖與骨架策略（匯出 `COSMI_ANATOMY.bodyPlans`）、`visualFields` 納入 `body_plan`、`getClipCategory()` 辨識 `climb`。
+- `Data/schemas/{character-anim,creature-grip-anim}.schema.json` 與 `Data/{character-anims/character-anims,creature-grip-anims/creature-grip-anims}.json`：補齊角色 `bind_pose` (`t_pose`)、`showcase_clip` (`Idle_Art`)、`rig_conventions`（`unity_humanoid`／`mpfb_game_engine`）、`sw_*`/`_end` 彈簧骨前綴與 14 個 `CharacterAnimatorDriver` 參數（含 `StandUp`）；補齊宙獸 `rig_type`、`max_bones` (`120`)、`egg_alignment_socket` (`Socket_EggCore`)、`body_plans`（21 類）、`pose_rules.hatch_rule`、`climb` 及 `hatch_emerge`（210f）clip 定義。
+- `tasks.js`、`docs/pipeline/`、`docs/drive/` 與 `Drive/` 鏡像：更新 `character-model-rig@5.3.0` 與 `creature-model-rig@5.3.0`（修正角色 7 槽正式名稱 `main_hand`/`off_hand`/`head`/`upper`/`hands`/`lower`/`accessory`、`acg_prop`/`acg_hidden` 屬性、ADR-0015 NPC UMA 撤回說明與各流程模板／骨架規格文件）。
+
+## 2026-11-26 · catalog@2.14.0 · template@(passive-vfx@1.0.0) · 新增被動技效果動畫 Prompt 模板
+
+- `catalog.js` 新增 `PASSIVE_VFX`（6 種發揮影響力觸發時刻 `impact_moments`、4 種輕量提示樣式 `cue_styles`、3 階星級提示強度 `intensities`）。
+- `tasks.js` 新增 `passive-vfx@1.0.0`（前綴 `pfx`）：明確規範被動效果僅於實際發揮影響力時觸發（攻擊強化於攻擊時、防禦強化於受擊時、異常類於成功造成對手異常狀態時）、純視覺提示不影響戰鬥系統（`visual_only: true`、`affects_combat_rules: false`、`hit_stop_ms: 0`）、不連續重疊出現（`non_overlapping: true`、`retrigger_policy: "ignore_while_active"`、`min_interval_ms: 1500`、`max_concurrent_per_unit: 1`）。
+- 串接 `task-flow.js`、`pipeline.js`、`wiki.js`、`drive-storage.js`、`forge.js`、`index.html` 與 `tools/validate_art.py`。
+
+## 2026-11-26 · catalog@2.13.0 · 宙獸破蛋動作 hatch_emerge
+
+- `catalog.js` `ACTIONS.creature` 新增 `hatch_emerge`（210 幀＝30 fps 7 秒，涵蓋 cosmos_chimera `docs/design/creature-eggs.md` 破蛋節拍 ③ 破口～⑤ 初啼；`ev_spawn_fx@0` 破口、`@60` 脫殼、`ev_end_lock@200`）。每個物種一支，起始為蜷縮 pose，蜷縮中心對齊蛋殼 `Socket_EggCore`；各形體（`body_plan`）的破蛋方式見 `creature-eggs-catalog.md`。
+
 ## 2026-11-25 · tool@2.12.0 · 四型態鎖定同步操作
 
 - 四型態審查預設勾選「鎖定同步操作」，同步旋轉、依體型換算的縮放／平移、統一正側背與 45° 視角、相同動畫、播放／暫停、進度與參考圖；取消勾選可獨立操作。無相符動畫時明示，不播放其他動作替代。

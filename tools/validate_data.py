@@ -43,9 +43,11 @@ KINDS = {
     "craft-items": "craft-item",
     "craft-recipes": "craft-recipe",
     "craft-grips": "craft-grip",
+    "creature-grip-anims": "creature-grip-anim",
+    "character-anims": "character-anim",
     "niches": "niche",
 }
-ID_KINDS = ("creatures", "moves", "traits", "planet-types", "characters", "ingredients", "foods", "eggs", "craft-items", "craft-recipes", "niches", "encyclopedia")
+ID_KINDS = ("creatures", "moves", "traits", "planet-types", "characters", "ingredients", "foods", "eggs", "craft-items", "craft-recipes", "niches", "encyclopedia", "creature-grip-anims", "character-anims")
 # Mirrors LandformSynth.KindIds (Assets/_Project/Features/WorldGen/Runtime/Model/LandformSynth.cs): every spawn point's
 # habitat is one of these (creature-ecology.md#生成順序), so a form's niche habitats must cover all of them.
 LANDFORM_KINDS = (
@@ -265,7 +267,7 @@ def _check_skill_stars(records: dict[str, list[Record]], findings: list[Finding]
         complete = isinstance(stats, dict) and all(isinstance(stats.get(k), int) for k in STAT_KEYS)
         if len(stars) != 2 or not complete or base is None:
             continue  # schema / dangling-ref findings already cover these
-        target = base * (100 - budget["per_extra_star_percent"] * (sum(stars) - 2)) / 100
+        target = base if c.get("mythic") is True else base * (100 - budget["per_extra_star_percent"] * (sum(stars) - 2)) / 100
         total = sum(stats[k] for k in STAT_KEYS)
         tol = target * budget["tolerance_percent"] / 100
         if abs(total - target) > tol:
