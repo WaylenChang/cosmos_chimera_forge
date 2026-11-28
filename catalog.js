@@ -2,7 +2,7 @@
 // 改動規則見 README.md：新增選項 → minor；改既有 ID / 刪除 / 改動作事件 → major。
 // 權重 w 為相對值，不必加總為 100。
 window.COSMI_CATALOG = {
-  version: "2.17.0",
+  version: "2.18.0",
 
   ELEMENTS: [
     { v: "metal",   zh: "金", palette: "銀白、淡金、鋼藍高光" },
@@ -1972,7 +1972,7 @@ window.COSMI_CATALOG = {
         "Speed", "IsGrounded", "IsCrouching", "InCombat", "IsBlocking",
         "IsRolling", "IsStaggered", "IsGuardBroken", "WeaponAnimGroup",
         "Attack", "BlockAttack", "MoveSetSwitch", "StandUp", "CrouchJump",
-        "UseItem", "ThrowCapture"
+        "UseItem", "ThrowCapture", "WeaponType"
       ]
     },
     creature: {
@@ -1985,13 +1985,13 @@ window.COSMI_CATALOG = {
   WEAPON_ANIM_GROUPS: [
     { id: "unarmed_fist", index: 0, zh: "空手／拳套拳劍共用", weaponTypes: ["unarmed", "fist_katar"], guardAttack: false },
     { id: "sword_1h", index: 1, zh: "單手劍（搭盾可格擋反擊半傷）", weaponTypes: ["sword_1h"], guardAttack: true },
-    { id: "sword_2h", index: 2, zh: "雙手大劍", weaponTypes: ["greatsword"], guardAttack: false },
-    { id: "axe_1h", index: 3, zh: "單手斧／錘共用", weaponTypes: ["axe_1h", "mace_1h"], guardAttack: false },
+    { id: "sword_2h", index: 2, zh: "雙手大劍／大鐮共用", weaponTypes: ["greatsword", "scythe"], guardAttack: false },
+    { id: "axe_1h", index: 3, zh: "單手斧／錘／連枷／鎖鐮共用", weaponTypes: ["axe_1h", "mace_1h", "flail", "sickle_chain"], guardAttack: false },
     { id: "axe_hammer_2h", index: 4, zh: "雙手巨斧／重錘共用", weaponTypes: ["greataxe_hammer"], guardAttack: false },
-    { id: "dagger_wand_1h", index: 5, zh: "單手匕首／飛刃／手銃短杖共用", weaponTypes: ["dagger_claw", "thrown_shuriken", "wand_gun"], guardAttack: false },
+    { id: "dagger_wand_1h", index: 5, zh: "單手匕首／飛刃／手銃短杖／回力鏢戰輪／投石索／吹箭筒共用", weaponTypes: ["dagger_claw", "thrown_shuriken", "wand_gun", "boomerang_chakram", "sling", "blowgun"], guardAttack: false },
     { id: "staff_2h", index: 6, zh: "雙手長法杖", weaponTypes: ["magic_staff"], guardAttack: false },
-    { id: "spear_2h", index: 7, zh: "雙頭刃／槍戟／標槍共用", weaponTypes: ["twinblade_staff", "spear_halberd", "javelin"], guardAttack: false },
-    { id: "bow_shield_offhand", index: 8, zh: "弓／弩共用（手弩可搭盾）", weaponTypes: ["hand_crossbow", "repeater_bow", "longbow"], guardAttack: false },
+    { id: "spear_2h", index: 7, zh: "雙頭刃／槍戟／標槍／軍旗戰幡共用", weaponTypes: ["twinblade_staff", "spear_halberd", "javelin", "war_banner"], guardAttack: false },
+    { id: "bow_shield_offhand", index: 8, zh: "弓／弩／魚叉槍共用（手弩可搭盾）", weaponTypes: ["hand_crossbow", "repeater_bow", "longbow", "harpoon_gun"], guardAttack: false },
     { id: "staff_cannon_2h", index: 9, zh: "重弩／重砲", weaponTypes: ["heavy_crossbow_cannon"], guardAttack: false }
   ],
 
@@ -2138,7 +2138,16 @@ window.COSMI_CATALOG = {
       { id: "wpn_cannon_2h_idle", group: "staff_cannon_2h", zh: "重弩重砲肩扛待機", f: 60, loop: true, grips: ["two_handed"] },
       { id: "atk_cannon_2h_line", group: "staff_cannon_2h", zh: "重弩重砲貫穿直射", f: 34, ev: ["ev_spawn_fx@16"], grips: ["two_handed"], dist: "ranged" },
       { id: "atk_cannon_2h_cone", group: "staff_cannon_2h", zh: "重弩重砲擴散砲擊", f: 34, ev: ["ev_spawn_fx@16"], grips: ["two_handed"], dist: "ranged" },
-      { id: "atk_cannon_2h_arc", group: "staff_cannon_2h", zh: "重弩重砲曲射砲擊", f: 36, ev: ["ev_spawn_fx@18"], grips: ["two_handed"], dist: "ranged" }
+      { id: "atk_cannon_2h_arc", group: "staff_cannon_2h", zh: "重弩重砲曲射砲擊", f: 36, ev: ["ev_spawn_fx@18"], grips: ["two_handed"], dist: "ranged" },
+      { id: "atk_scythe_reap", group: "sword_2h", weaponType: "scythe", zh: "大鐮橫向收割", f: 34, ev: ["ev_hit@17"], grips: ["two_handed"], dist: "melee" },
+      { id: "sup_war_banner_plant", group: "spear_2h", weaponType: "war_banner", zh: "軍旗立地鼓舞（施放增益招）", f: 36, ev: ["ev_spawn_fx@20"], grips: ["two_handed"] },
+      { id: "atk_harpoon_reel", group: "bow_shield_offhand", weaponType: "harpoon_gun", zh: "魚叉槍命中收繩拉回", f: 30, ev: ["ev_spawn_fx@10"], grips: ["two_handed"], dist: "ranged" },
+      { id: "atk_sickle_chain_throw", group: "axe_1h", weaponType: "sickle_chain", zh: "鎖鐮甩鏈擲出", f: 32, ev: ["ev_hit@16"], grips: ["dual_wield", "one_hand_shield"], dist: "melee" },
+      { id: "atk_boomerang_throw", group: "dagger_wand_1h", weaponType: "boomerang_chakram", zh: "回力鏢／戰輪側身擲出", f: 24, ev: ["ev_release@10"], grips: ["dual_wield", "one_hand_shield"], dist: "ranged" },
+      { id: "atk_boomerang_catch", group: "dagger_wand_1h", weaponType: "boomerang_chakram", zh: "回力鏢飛回接住", f: 18, ev: ["ev_end_lock@8"], grips: ["dual_wield", "one_hand_shield"], dist: "ranged" },
+      { id: "atk_sling_whirl", group: "dagger_wand_1h", weaponType: "sling", zh: "投石索頭上甩轉放出", f: 30, ev: ["ev_release@22"], grips: ["dual_wield", "one_hand_shield"], dist: "ranged" },
+      { id: "wpn_blowgun_idle", group: "dagger_wand_1h", weaponType: "blowgun", zh: "吹箭筒持筒待機", f: 60, loop: true, grips: ["dual_wield", "one_hand_shield"] },
+      { id: "atk_blowgun_shot", group: "dagger_wand_1h", weaponType: "blowgun", zh: "吹箭筒舉筒吹射", f: 22, ev: ["ev_release@14"], grips: ["dual_wield", "one_hand_shield"], dist: "ranged" }
     ],
     creature: [
       { id: "idle", zh: "待機", f: 60, loop: true },

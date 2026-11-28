@@ -1,7 +1,7 @@
 # 角色骨架與動作規格（`characters`）
 
-> 對應資料來源：`catalog.js`（v2.17.0 `ACTIONS.character`、`WEAPON_ANIM_GROUPS`、`SKELETON_SPECS.character`）、`tasks.js`（`character-model-rig` v5.4.0）、`Data/character-anims/character-anims.json`（`cosmimera-character-anim/1`）。  
-> 更新日期：2026-11-28（共 **142** 支動作：新增 **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、16 個 `CharacterAnimatorDriver` 參數與 ADR-0015 撤回）。
+> 對應資料來源：`catalog.js`（v2.18.0 `ACTIONS.character`、`WEAPON_ANIM_GROUPS`、`SKELETON_SPECS.character`）、`tasks.js`（`character-model-rig` v5.4.0）、`Data/character-anims/character-anims.json`（`cosmimera-character-anim/1`）。  
+> 更新日期：2026-11-28（共 **151** 支動作：新增 **9** 支非常規武器專屬 clip（`weapon_type`，Q-A42）＋新增 **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、16 個 `CharacterAnimatorDriver` 參數與 ADR-0015 撤回）。
 
 ---
 
@@ -23,9 +23,9 @@
   - `Socket_Back_Pack`（背包／披風掛點；另含 `upper` 上身護甲、`lower` 下身護甲由蒙皮更換，`accessory` 飾品無獨立網格）
   - `Socket_Throw`（投擲收服道具／道具出手基準點）
   - `Socket_Head_FX`（頭頂／共鳴狀態／情緒特效掛點）
-- **裝備歸屬、雙持過濾與 Runtime Animator 16 參數**：
+- **裝備歸屬、雙持過濾與 Runtime Animator 17 參數**：
   - 全部 7 個裝備槽位（`main_hand`、`off_hand`、`head`、`upper`、`hands`、`lower`、`accessory`）皆由玩家角色穿戴與持握，宙獸無個人裝備。
-  - `CharacterAnimatorDriver` 共用 16 個 Animator 參數：`Speed`, `IsGrounded`, `IsCrouching`, `InCombat`, `IsBlocking`, `IsRolling`, `IsStaggered`, `IsGuardBroken`, `WeaponAnimGroup`（`0..9`，對應下表 10 類武器共用動作組）, `Attack`, `BlockAttack`（劍盾於格擋中同步攻擊觸發器）, `MoveSetSwitch`, `StandUp`（`CrouchPosture` 120 ms 起身過渡）, `CrouchJump`, `UseItem`, `ThrowCapture`。
+  - `CharacterAnimatorDriver` 共用 17 個 Animator 參數：`Speed`, `IsGrounded`, `IsCrouching`, `InCombat`, `IsBlocking`, `IsRolling`, `IsStaggered`, `IsGuardBroken`, `WeaponAnimGroup`（`0..9`，對應下表 10 類武器共用動作組）, `Attack`, `BlockAttack`（劍盾於格擋中同步攻擊觸發器）, `MoveSetSwitch`, `StandUp`（`CrouchPosture` 120 ms 起身過渡）, `CrouchJump`, `UseItem`, `ThrowCapture`, `WeaponType`（主手武器類型 + 1，0＝空手或未指定；選用下方武器專屬 clip）。
   - 角色預設產出支援全持握模式（`two_handed`／`dual_wield`／`one_hand_shield`）；若指定單一 `grip_mode`，則依 `Data/character-anims/character-anims.json` 過濾 `_r`/`_l`、通用攻擊與各武器動作組 clip（`dual_wield` 僅用 `_r`/`_l`＋雙持適用武器組＋全模式 clip，其餘僅用無 `_r`/`_l` 通用 clip 與對應武器組）。
 
 ### 1.1 10 類共用武器動作組（`WEAPON_ANIM_GROUPS`）
@@ -34,18 +34,18 @@
 |---|---:|---|:---:|:---:|---|
 | `unarmed_fist` | 0 | `unarmed`, `fist_katar` | ✓ | | 空手與拳套／拳劍共用近身搏擊與突進拳勢 |
 | `sword_1h` | 1 | `sword_1h` | | ✓ | 單手劍／彎刀；搭盾時可於格擋中觸發 `BlockAttack` 同步攻擊（傷害 50%） |
-| `sword_2h` | 2 | `greatsword` | | | 雙手大劍重型揮砍與縱劈動作組 |
-| `axe_1h` | 3 | `axe_1h`, `mace_1h` | | | 單手斧與單手錘共用重揮與砸擊動作組 |
+| `sword_2h` | 2 | `greatsword`, `scythe` | | | 雙手大劍與大鐮共用重型揮砍與縱劈動作組 |
+| `axe_1h` | 3 | `axe_1h`, `mace_1h`, `flail`, `sickle_chain` | | | 單手斧、單手錘、連枷與鐮刀／鎖鐮共用重揮與砸擊動作組 |
 | `axe_hammer_2h` | 4 | `greataxe_hammer` | | | 雙手巨斧與重錘共用蓄力旋揮與砸地動作組 |
-| `dagger_wand_1h` | 5 | `dagger_claw`, `thrown_shuriken`, `wand_gun` | | | 匕首、飛刃與手銃／短魔杖共用單手靈巧揮甩動作組 |
+| `dagger_wand_1h` | 5 | `dagger_claw`, `thrown_shuriken`, `wand_gun`, `boomerang_chakram`, `sling`, `blowgun` | | | 匕首、飛刃、手銃／短魔杖、回力鏢／戰輪、投石索與吹箭筒共用單手靈巧揮甩動作組 |
 | `staff_2h` | 6 | `magic_staff` | | | 雙手長法杖導引與施法舉杖動作組 |
-| `spear_2h` | 7 | `twinblade_staff`, `spear_halberd`, `javelin` | | | 雙頭刃杖、長槍戟與標槍共用刺擊、橫掃與投擲動作組 |
-| `bow_shield_offhand` | 8 | `hand_crossbow`, `repeater_bow`, `longbow` | | | 手弩、連弩與長弓共用舉弓瞄準與齊射動作組（手弩可搭盾） |
+| `spear_2h` | 7 | `twinblade_staff`, `spear_halberd`, `javelin`, `war_banner` | | | 雙頭刃杖、長槍戟、標槍與軍旗／戰幡共用刺擊、橫掃與投擲動作組 |
+| `bow_shield_offhand` | 8 | `hand_crossbow`, `repeater_bow`, `longbow`, `harpoon_gun` | | | 手弩、連弩、長弓與魚叉槍共用舉弓瞄準與齊射動作組（手弩可搭盾） |
 | `staff_cannon_2h` | 9 | `heavy_crossbow_cannon` | | | 重弩重砲共用雙手肩扛架設與後座射擊動作組 |
 
 ---
 
-## 2. 動作清單（30 fps · 共 142 支）
+## 2. 動作清單（30 fps · 共 151 支）
 
 > 標記 `[武器組新增]` 為 v2.17 新增之 10 類武器共用動作組與劍盾格擋同步攻擊 **51** 支；`[立體移動新增]` 為 v2.16 新增之潛水／飛行／攀爬 **6** 支；`[主控新增]` 為「玩家主控作戰＋兩隻宙獸追隨／供招」機制擴充的 31 支動作；`[蹲下新增]` 為 v2.15 新增的 4 支蹲下動作；既有 50 支 clip ID 全數保留相容。  
 > **蹲下與起身銜接規範**：蹲下狀態僅額外製作 `chr_crouch_move`、`chr_crouch_roll`、`chr_crouch_jump`、`chr_crouch_block` 四支低姿動作；蹲下時發動攻擊（`chr_atk_*`／`chr_sup_*`）、使用道具（`chr_item_use_*`）、投擲或捕獲（`chr_throw_*`）、佈署場地或召喚／指令等動作，**須先經 `StandUp`（120 ms）回歸站姿後再接續對應標準站立 clip**，不另製作獨立蹲下攻擊／道具／投擲／捕獲動畫。
@@ -231,3 +231,12 @@
 | `chr_atk_cannon_2h_line` | `staff_cannon_2h` | 重弩重砲貫穿直射 | 34 | | | `ev_spawn_fx@16` | `two_handed` / `ranged` |
 | `chr_atk_cannon_2h_cone` | `staff_cannon_2h` | 重弩重砲擴散砲擊 | 34 | | | `ev_spawn_fx@16` | `two_handed` / `ranged` |
 | `chr_atk_cannon_2h_arc` | `staff_cannon_2h` | 重弩重砲曲射砲擊 | 36 | | | `ev_spawn_fx@18` | `two_handed` / `ranged` |
+| `chr_atk_scythe_reap` | `sword_2h` | 大鐮橫向收割（`scythe` 專屬） | 34 |  | | `ev_hit@17` | `two_handed` / `melee` |
+| `chr_sup_war_banner_plant` | `spear_2h` | 軍旗立地鼓舞（施放增益招）（`war_banner` 專屬） | 36 |  | | `ev_spawn_fx@20` | `two_handed` |
+| `chr_atk_harpoon_reel` | `bow_shield_offhand` | 魚叉槍命中收繩拉回（`harpoon_gun` 專屬） | 30 |  | | `ev_spawn_fx@10` | `two_handed` / `ranged` |
+| `chr_atk_sickle_chain_throw` | `axe_1h` | 鎖鐮甩鏈擲出（`sickle_chain` 專屬） | 32 |  | | `ev_hit@16` | `dual_wield / one_hand_shield` / `melee` |
+| `chr_atk_boomerang_throw` | `dagger_wand_1h` | 回力鏢／戰輪側身擲出（`boomerang_chakram` 專屬） | 24 |  | | `ev_release@10` | `dual_wield / one_hand_shield` / `ranged` |
+| `chr_atk_boomerang_catch` | `dagger_wand_1h` | 回力鏢飛回接住（`boomerang_chakram` 專屬） | 18 |  | | `ev_end_lock@8` | `dual_wield / one_hand_shield` / `ranged` |
+| `chr_atk_sling_whirl` | `dagger_wand_1h` | 投石索頭上甩轉放出（`sling` 專屬） | 30 |  | | `ev_release@22` | `dual_wield / one_hand_shield` / `ranged` |
+| `chr_wpn_blowgun_idle` | `dagger_wand_1h` | 吹箭筒持筒待機（`blowgun` 專屬） | 60 | ✓ | | `—` | `dual_wield / one_hand_shield` |
+| `chr_atk_blowgun_shot` | `dagger_wand_1h` | 吹箭筒舉筒吹射（`blowgun` 專屬） | 22 |  | | `ev_release@14` | `dual_wield / one_hand_shield` / `ranged` |
