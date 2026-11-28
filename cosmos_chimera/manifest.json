@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "batch_id": "p5-11-mythic-beasts-draft-01",
+  "target_repo_name": "cosmos_chimera",
+  "files": [
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/creatures/creatures.json",
+      "action": "update",
+      "staged_sha256": "b3abc03b9bd7809241d0d5a64330728f8d969c11b2ad19aabbc0e5690de11f8d",
+      "expected_base_sha256": "b3abc03b9bd7809241d0d5a64330728f8d969c11b2ad19aabbc0e5690de11f8d",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/creatures/creatures.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/moves/moves.json",
+      "action": "update",
+      "staged_sha256": "360d259b0cba498b421a6ca21e3b8597dc8b555b11680e19072cad2b5dac3701",
+      "expected_base_sha256": "360d259b0cba498b421a6ca21e3b8597dc8b555b11680e19072cad2b5dac3701",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/moves/moves.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/traits/traits.json",
+      "action": "update",
+      "staged_sha256": "3b897d9a49cf803b8ce84997da85fa32d22ff5f17025eaec890fe50b0fb7e130",
+      "expected_base_sha256": "3b897d9a49cf803b8ce84997da85fa32d22ff5f17025eaec890fe50b0fb7e130",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/traits/traits.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/eggs/eggs.json",
+      "action": "update",
+      "staged_sha256": "d2a76e0e665b0291680ccb10fa17368d7fc4642e60b9f18c23a4c5d458369c82",
+      "expected_base_sha256": "d2a76e0e665b0291680ccb10fa17368d7fc4642e60b9f18c23a4c5d458369c82",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/eggs/eggs.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/relations/edges.json",
+      "action": "update",
+      "staged_sha256": "1042d8b8d7c911bcd5ba40b69fc742e0c1cb5b9c9642c635587a118b4e081983",
+      "expected_base_sha256": "1042d8b8d7c911bcd5ba40b69fc742e0c1cb5b9c9642c635587a118b4e081983",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/relations/edges.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/copy-terra.json",
+      "action": "update",
+      "staged_sha256": "f90026f48a8778d715816fcaea4cce17f08236b99750e6494814bf7593b975cf",
+      "expected_base_sha256": "f90026f48a8778d715816fcaea4cce17f08236b99750e6494814bf7593b975cf",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/copy-terra.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/encyclopedia/entries.json",
+      "action": "update",
+      "staged_sha256": "96fbff5309960613794b67324fbad1e7c91272bc17f248e1f17f6966959e54fe",
+      "expected_base_sha256": "96fbff5309960613794b67324fbad1e7c91272bc17f248e1f17f6966959e54fe",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/encyclopedia/entries.json"
+    },
+    {
+      "path": "Data/_incoming/p5-11-mythic-beasts-draft-01/README.md",
+      "action": "update",
+      "staged_sha256": "1b30692cf7227b374e2cb0fb973df637c6e2514cb177855c3d56bafbfd65db37",
+      "expected_base_sha256": "1b30692cf7227b374e2cb0fb973df637c6e2514cb177855c3d56bafbfd65db37",
+      "base_path": "_base/Data/_incoming/p5-11-mythic-beasts-draft-01/README.md"
+    }
+  ],
+  "default_commit_subject": "feat(creatures,moves): update mythic beasts elements and add 7th mythic beast (孫子兵法竹簡)",
+  "default_commit_body": [
+    "- Update mastery & resist for garuda (3rd: fire), pterosaur (wind/ice), sauropod (wood/thunder), tyrannosaur (fire/metal), triceratops (earth/wood).",
+    "- Add 7th mythic beast line (line_mythic_wood_bamboo_codex: wood 150, light 90, shadow 90) with 4 stages, 3-star move, 3-star trait, egg, encyclopedia entries, and relation edges."
+  ]
+}
