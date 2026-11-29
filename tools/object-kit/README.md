@@ -5,10 +5,13 @@
 ```
 blender -b --factory-startup --python tools/object-kit/build.py -- [--functions Hoe,Barrel] [--eras Primal,Future] [--no-export] [--render <dir>]
 ```
-- 輸出：每個（功能、時代）一個 `<Family>/<Function>/<Function>_<Era>.fbx`，內含 `<slot>_v<k>`（k = 0–5）各一個物件，全部在同一個功能座標系（Z 向上、正面 -Y，原點在握把或落地點）。遊戲端每槽取一個變體放在同一原點即可組裝。
-- 四星球形體（Q-A38，`everyday-objects.md#四星球形體`）：`kit_forms.regional(name, region)` 註冊的形體另外輸出 `<Function>_<Era>_<Region>.fbx`（`Ocean`／`Gale`／`Radiant`／`Metropolis`），manifest 記在 `functions.<F>.regions.<Region>.<Era>`；`--regions none` 只建共用版、`--skip-shared` 只建地區版（共用版 rng key 不含地區，加地區不會改到已交付的共用 FBX）。預覽圖為 `objects-<Function>-<Region>.png`。地區工藝（材質角色）見 `kit_lib.REGION_STYLE`，須與遊戲 `ObjectMeshes.RegionCraft` 一致。105 個功能的四星球形體全部到齊（Q-A38 第 4 批完成）。
-- `object-kit.json`：部件槽、各變體三角形數、`max_assembled`（每槽取最大者相加）、`distinct`（每槽有幾個不同的變體）。任一組合超出預算（手持 600、擺設 1500、機械 4000）時，建置失敗。
-- `--render`：每個功能一張 `objects-<Function>.png`，8 個時代 × 3 組隨機組合，用卡通預覽材質。
+- 輸出：每個功能一個 `<Family>/<Function>/<Function>.fbx`，內含 8 個時代的 `<Era>_<slot>_v<k>`（k = 0–5）各一個物件與每槽一個毀損版 `<Era>_<slot>_dmg`，全部在同一個功能座標系（Z 向上、正面 -Y，原點在握把或落地點）。遊戲端每槽取一個變體放在同一原點即可組裝。一檔含全部時代，所以匯出時不能用 `--eras` 只建部分時代（只預覽請加 `--no-export`）。
+- 輕量交付（`GENERATOR_VERSION` 3）：manifest `hashes` 記每檔的幾何雜湊（名稱、材質、拓撲、法線、COLOR_0）；雜湊沒變的檔案不重寫，重建只動到真的改了的檔（不重傳 LFS、Unity 不重匯入）。檔數 4,200 → 525。
+- 變體排序（Q-A44，`GENERATOR_VERSION` 2）：每槽依 `kit_lib.SLOT_AXIS` 的軸由小到大排成 v0–v5：結構槽 `round` 依填滿率（體積 ÷ 外框體積，鼓起的較圓），飾件槽 `ornate` 依表面積 ÷ 外框表面積（浮雕、溝紋較多）。`SLOT_AXIS` 須與遊戲 `ObjectCatalog.SlotAxis` 一致；遊戲依 `Roundness`／`Ornament` 偏向對應區段抽變體。
+- 毀損版（Q-A43）：取排序居中的變體，在離上下兩端各 15 % 以外的高度帶內把一側壓平到傾斜的缺口面（邊緣漸弱，不切斷、不加面），再加幾處淺凹痕；缺口面的頂點毀損遮罩 B = 1。三角形數與原變體相同，`max_assembled` 也把它算進每槽最大值。遊戲端在 `Damage ≥ 0.5` 時整件改用毀損版，並可能整個不畫末端槽（`ObjectCatalog.EndSlot`）。
+- 四星球形體（Q-A38，`everyday-objects.md#四星球形體`）：`kit_forms.regional(name, region)` 註冊的形體另外輸出 `<Function>_<Region>.fbx`（`Ocean`／`Gale`／`Radiant`／`Metropolis`），manifest 記在 `functions.<F>.regions.<Region>.<Era>`；`--regions none` 只建共用版、`--skip-shared` 只建地區版（共用版 rng key 不含地區，加地區不會改到已交付的共用 FBX）。預覽圖為 `objects-<Function>-<Region>.png`。地區工藝（材質角色）見 `kit_lib.REGION_STYLE`，須與遊戲 `ObjectMeshes.RegionCraft` 一致。105 個功能的四星球形體全部到齊（Q-A38 第 4 批完成）。
+- `object-kit.json`：部件槽、各變體三角形數、毀損版三角形數 `tris_dmg`、`max_assembled`（每槽取最大者相加）、`distinct`（每槽有幾個不同的變體）。任一組合超出預算（手持 600、擺設 1500、機械 4000）時，建置失敗。
+- `--render`：每個功能一張 `objects-<Function>.png`，8 個時代 × 3 列（前兩列隨機組合、第三列毀損版），用卡通預覽材質。
 - 遊戲端門檻：`Bootstrap/Tests/EditMode/ObjectKitImportTests`。
 
 ## 結構
