@@ -1,0 +1,16 @@
+00:01.500  blend            | Read blend: "C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\Kairos-refined.blend"
+00:02.188  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\boot-0.png'
+00:02.625  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\boot-1.png'
+00:03.234  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\boot-2.png'
+00:04.078  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\leg-0.png'
+00:04.875  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\leg-1.png'
+00:05.719  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\leg-2.png'
+00:06.625  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\coat-0.png'
+00:07.484  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\coat-1.png'
+00:08.422  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\surface-check\coat-2.png'
+BlenderMCP addon registered
+Add-on not loaded: "bl_ext.user_default.mpfb", cause: No module named 'bl_ext.user_default.mpfb'
+BlenderMCP addon unregistered
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit

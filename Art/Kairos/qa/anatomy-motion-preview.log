@@ -1,0 +1,196 @@
+00:01.547  blend            | Read blend: "C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\Kairos-anatomy.blend"
+00:16.391  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00000.png'
+00:16.750  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00001.png'
+00:17.094  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00002.png'
+00:17.407  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00003.png'
+00:17.688  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00004.png'
+00:18.000  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00005.png'
+00:18.344  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00006.png'
+00:18.657  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00007.png'
+00:18.938  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00008.png'
+00:19.203  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\00-00009.png'
+00:19.672  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\01-00000.png'
+00:19.907  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\01-00001.png'
+00:20.141  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\01-00002.png'
+00:20.407  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\01-00003.png'
+00:20.641  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\01-00004.png'
+00:20.891  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\01-00005.png'
+00:21.141  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\01-00006.png'
+00:21.625  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\02-00000.png'
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2113 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2057 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2122 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2064 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2097 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2088 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2104 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2120 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2066 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2130 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2069 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2105 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2091 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2113 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2109 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2050 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2069 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2053 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2060 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2053 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2071 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2082 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2059 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2064 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2059 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2090 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2100 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2073 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2057 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2087 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2076 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2081 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2091 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2066 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2050 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2078 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2063 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2052 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2062 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2065 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2053 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2064 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (20500:21.875  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\02-00001.png'
+00:22.141  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\02-00002.png'
+00:22.407  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\02-00003.png'
+00:22.703  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\02-00004.png'
+00:23.016  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\02-00005.png'
+00:23.500  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00000.png'
+00:23.735  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00001.png'
+00:23.938  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00002.png'
+00:24.172  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00003.png'
+00:24.391  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00004.png'
+00:24.594  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00005.png'
+00:24.844  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00006.png'
+00:25.078  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00007.png'
+00:25.328  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\03-00008.png'
+00:25.860  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00000.png'
+00:26.141  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00001.png'
+00:26.438  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00002.png'
+00:26.688  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00003.png'
+00:26.938  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00004.png'
+00:27.172  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00005.png'
+00:27.438  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00006.png'
+00:27.688  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\04-00007.png'
+00:28.203  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00000.png'
+00:28.438  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00001.png'
+00:28.688  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00002.png'
+00:28.953  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00003.png'
+00:29.219  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00004.png'
+00:29.500  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00005.png'
+00:29.813  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00006.png'
+00:30.110  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00007.png'
+00:30.375  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\05-00008.png'
+00:30.828  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\06-00000.png'
+00:31.141  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\06-00001.png'
+2 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2063 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2058 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2049 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2071 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2068 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2081 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2070 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2068 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2099 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2068 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2059 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2062 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2052 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2071 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2057 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2053 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2084 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2059 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2051 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2059 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2497 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2517 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2491 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2502 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2494 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2506 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2516 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2479 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2483 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2502 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2467 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2481 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2483 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2484 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2493 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2460 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2478 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2495 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2473 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2481 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2476 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2483 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2494 / 2048)
+Error: Shadow buffer full, may result in mis00:31.422  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\06-00002.png'
+00:31.657  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\06-00003.png'
+00:31.922  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\06-00004.png'
+00:32.157  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\06-00005.png'
+00:32.407  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\06-00006.png'
+00:32.985  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00000.png'
+00:33.250  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00001.png'
+00:33.500  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00002.png'
+00:33.735  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00003.png'
+00:33.985  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00004.png'
+00:34.250  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00005.png'
+00:34.563  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00006.png'
+00:34.844  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00007.png'
+00:35.110  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\motion-gif-hmy2ev7t\07-00008.png'
+sing shadows and lower performance. (2462 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2475 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2492 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2470 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2477 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2484 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2491 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2461 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2492 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2508 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2481 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2494 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2491 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2497 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2507 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2475 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2497 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2519 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2491 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2500 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2491 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2509 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2512 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2479 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2513 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2530 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2504 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2514 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2503 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2514 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2528 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2492 / 2048)
+
+Blender quit
+Slow walk: chr_walk
+Run: chr_run
+Crouch: chr_crouch
+Jump: chr_jump
+Attack: chr_attack
+Block: chr_block
+Roll: chr_roll_dodge
+Knockdown: chr_knockdown
+C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\Kairos-anatomy-motion.gif

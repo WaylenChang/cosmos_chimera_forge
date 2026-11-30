@@ -1,0 +1,10 @@
+00:01.500  blend            | Read blend: "C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\Kairos-game.blend"
+00:01.953  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\user\.thumbnails\large\blender_45108_4d30e7b9900668cd8d36b554ec5a94ef.png.png"
+BlenderMCP addon registered
+Add-on not loaded: "bl_ext.user_default.mpfb", cause: No module named 'bl_ext.user_default.mpfb'
+資訊: 已儲存為「Kairos-game.blend」
+Basket interior overlaps per clip {'walk': 0, 'run': 0, 'roll_dodge': 0, 'knockdown': 0, 'getup': 0, 'crouch': 0, 'jump': 0, 'attack': 0, 'block': 0, 'fish_cast': 0, 'fish_wait': 0, 'fish_reel': 0}
+BlenderMCP addon unregistered
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit

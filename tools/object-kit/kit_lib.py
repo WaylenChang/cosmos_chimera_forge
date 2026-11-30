@@ -112,6 +112,7 @@ class Part:
         self.region = region
         self.style = dict(STYLE[era], **REGION_STYLE[region][era]) if region else STYLE[era]
         self.rng = rng
+        self.broken = None
 
     def role(self, r):
         """Era material for a role name (body/fit/grip/accent/metal/glow); other names pass through."""
@@ -129,7 +130,10 @@ class Part:
         idx = self.mats.index(name)
         bev = self.style["bevel"] if bevel is None else bevel
         if bev > 0 and new:
-            edges = list({e for f in new for e in f.edges})
+            # Index order, not set order: BMEdge sets iterate by address, and bevel's output topology follows its
+            # input order, so a set made the triangles differ between runs of the same seed.
+            bm.edges.index_update()
+            edges = sorted({e for f in new for e in f.edges}, key=lambda e: e.index)
             size = _extent([v.co for f in new for v in f.verts])
             off = bev * 0.5 * min(size)
             if off > 1e-4:
@@ -342,6 +346,86 @@ def _extent(cos):
 
 # ---- finishing ----
 # Per-variant silhouette modulation (bulge, off-centre swell); v0 is the base shape.
+# Q-A44: which look axis orders each slot's six variants (v0 least ... v5 most). Must match the game's
+# ObjectCatalog.SlotAxis: "round" = structural parts by Roundness, "ornate" = trim parts by Ornament.
+SLOT_AXIS = {
+    "Hafted": ("round", "round", "ornate", "ornate"),
+    "Device": ("round", "ornate", "ornate", "round", "ornate"),
+    "Document": ("round", "round", "ornate", "ornate"),
+    "Vessel": ("round", "round", "round", "ornate"),
+    "Lamp": ("round", "round", "round", "ornate"),
+    "Furniture": ("round", "round", "ornate", "ornate"),
+    "Machine": ("round", "round", "ornate", "round", "ornate"),
+    "Vehicle": ("round", "round", "round", "ornate", "ornate"),
+    "Figure": ("round", "round", "ornate"),
+    "Soft": ("round", "ornate", "ornate"),
+}
+
+
+def slot_score(ob, axis):
+    """Q-A44 ordering score of one finished variant.
+
+    round: how fully the part fills its bounding box (a swollen, bulging profile reads rounder than a pinched one).
+    ornate: surface area over bounding-box area (relief, flutes and studs add area without adding extent).
+    Extents are floored at 1 mm so a flat plate does not divide by zero."""
+    me = ob.data
+    lo = Vector((min(v.co.x for v in me.vertices), min(v.co.y for v in me.vertices), min(v.co.z for v in me.vertices)))
+    hi = Vector((max(v.co.x for v in me.vertices), max(v.co.y for v in me.vertices), max(v.co.z for v in me.vertices)))
+    d = Vector((max(hi.x - lo.x, 1e-3), max(hi.y - lo.y, 1e-3), max(hi.z - lo.z, 1e-3)))
+    if axis == "round":
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        vol = bm.calc_volume(signed=False)
+        bm.free()
+        return vol / (d.x * d.y * d.z)
+    area = sum(p.area for p in me.polygons)
+    return area / (2 * (d.x * d.y + d.y * d.z + d.x * d.z))
+
+
+def break_part(part, rng):
+    """Q-A43: turns a slot variant into its broken base shape without adding geometry (so it stays in budget): one
+    side is pressed flat onto a tilted chip plane inside a height band, plus shallow dents.
+
+    The band stays clear of the part's top and bottom (15 % each), where the joints with the neighbouring slots
+    sit, and its edges fade out, so a chip never severs a haft or floats a head the way a cutting plane would.
+    Records part.broken = (plane point, normal, tolerance) so finish() marks the fresh break in the damage mask."""
+    bm = part.bm
+    if not bm.verts:
+        return
+    cos = [v.co.copy() for v in bm.verts]
+    lo = Vector((min(c.x for c in cos), min(c.y for c in cos), min(c.z for c in cos)))
+    hi = Vector((max(c.x for c in cos), max(c.y for c in cos), max(c.z for c in cos)))
+    size = hi - lo
+    ax = 0 if size.x >= size.y else 1
+    n = Vector((0.0, 0.0, 0.0))
+    n[ax] = 1.0 if rng.random() < 0.5 else -1.0
+    n[1 - ax] = rng.uniform(-0.4, 0.4)
+    n.z = rng.uniform(-0.35, 0.35)
+    n.normalize()
+    proj = [c.dot(n) for c in cos]
+    cut = max(proj) - (max(proj) - min(proj)) * rng.uniform(0.2, 0.32)
+    zc = lo.z + size.z * rng.uniform(0.4, 0.6)
+    half = size.z * 0.25
+    fade = max(size.z * 0.1, 1e-4)
+    for v in bm.verts:
+        d = v.co.dot(n) - cut
+        if d <= 0:
+            continue
+        w = min(1.0, max(0.0, (half - abs(v.co.z - zc)) / fade))
+        v.co -= n * (d * w)
+    part.broken = (n * cut, n.copy(), 0.02 * max(size) + 1e-4)
+    # Dents: a few shallow pushes along the inward normal, one patch each.
+    bm.normal_update()
+    ext = max(size)
+    for _ in range(3):
+        c = Vector((rng.uniform(lo.x, hi.x), rng.uniform(lo.y, hi.y), rng.uniform(lo.z, hi.z)))
+        r = ext * rng.uniform(0.12, 0.2)
+        for v in bm.verts:
+            w = 1.0 - (v.co - c).length / r
+            if w > 0 and v.normal.length > 0:
+                v.co -= v.normal * (0.03 * ext * w)
+
+
 MORPH = ((0.0, 0.0), (0.10, 0.04), (-0.08, 0.05), (0.06, -0.06), (-0.05, 0.07), (0.14, -0.03))
 
 
@@ -384,6 +468,34 @@ def morph(part, k, cut=False):
         v.co.y = cy + (v.co.y - cy) * f
 
 
+def _key(co):
+    # 10 um grid: vertex normals feeding the surface noise are summed in face order, so a coordinate can move by an
+    # ulp between runs; the key must not.
+    return (round(co.x, 5), round(co.y, 5), round(co.z, 5))
+
+
+def canonical(bm):
+    """Rebuilds bm in a fixed order: vertices by position, each face starting at its smallest corner, faces sorted.
+    Blender's bevel creates faces in pointer-hash order, so without this the face and loop order (and with it the
+    triangulation of tied quads and the Q-A44 variant order) differed between runs of the same seed.
+    Winding, positions and material indices are kept. Returns the new bmesh; frees bm."""
+    out = bmesh.new()
+    vmap = {}
+    for v in sorted(bm.verts, key=lambda x: _key(x.co)):
+        vmap[v] = out.verts.new(v.co)
+    faces = []
+    for f in bm.faces:
+        vs = list(f.verts)
+        k = min(range(len(vs)), key=lambda i: _key(vs[i].co))
+        vs = vs[k:] + vs[:k]
+        faces.append((tuple(_key(v.co) for v in vs), f.material_index, vs))
+    faces.sort(key=lambda t: (t[0], t[1]))
+    for _, mi, vs in faces:
+        out.faces.new([vmap[v] for v in vs]).material_index = mi
+    bm.free()
+    return out
+
+
 def finish(part, name, coll):
     """Turns a Part into a mesh object: smooth by angle, cavity/edge/damage masks in COLOR_0, materials by name.
 
@@ -394,6 +506,7 @@ def finish(part, name, coll):
     bm = part.bm
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm = part.bm = canonical(bm)
     for f in bm.faces:
         f.smooth = True
     for e in bm.edges:
@@ -421,6 +534,10 @@ def finish(part, name, coll):
         edge = max(0.0, min(1.0, -acc * 2.5))
         p = v.co
         dmg = 0.5 + 0.25 * math.sin(p.x * 31 + ph[0]) * math.sin(p.y * 29 + ph[1]) + 0.25 * math.sin(p.z * 37 + p.x * 13 + ph[2])
+        if part.broken is not None:
+            # Q-A43: the fresh break reads first (mask 1 at the cut), the rest of a broken shape a little worn.
+            co, nrm, tol = part.broken
+            dmg = 1.0 if abs((p - co).dot(nrm)) < tol else dmg + 0.15
         attr.data[v.index].color = (cav, edge, max(0.0, min(1.0, dmg)), 1.0)
     for n in part.mats:
         me.materials.append(material(n))

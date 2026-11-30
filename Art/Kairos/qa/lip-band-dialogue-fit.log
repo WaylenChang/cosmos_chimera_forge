@@ -1,0 +1,82 @@
+00:01.422  blend            | Read blend: "C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\Kairos-dialogue-fit.blend"
+BlenderMCP addon registered
+Add-on not loaded: "bl_ext.user_default.mpfb", cause: No module named 'bl_ext.user_default.mpfb'
+{
+ "chr_idle": {
+  "Headband \u2022 twisted flax": {},
+  "Headband \u2022 twisted flax.001": {},
+  "Headband | woven backing": {}
+ },
+ "chr_fish_cast": {
+  "Headband \u2022 twisted flax": {},
+  "Headband \u2022 twisted flax.001": {},
+  "Headband | woven backing": {}
+ },
+ "chr_talk_gesture": {
+  "Headband \u2022 twisted flax": {},
+  "Headband \u2022 twisted flax.001": {},
+  "Headband | woven backing": {}
+ },
+ "aperture": {
+  "Basis": {
+   "peak_vertical_mm": 0.0,
+   "minimum_vertical_mm": 0.0,
+   "lateral_skew_mm": 0.0
+  },
+  "Viseme_A": {
+   "peak_vertical_mm": 14.7,
+   "minimum_vertical_mm": 0.563,
+   "lateral_skew_mm": 0.0
+  },
+  "Viseme_I": {
+   "peak_vertical_mm": 4.8,
+   "minimum_vertical_mm": 0.184,
+   "lateral_skew_mm": 0.0
+  },
+  "Viseme_U": {
+   "peak_vertical_mm": 8.0,
+   "minimum_vertical_mm": 0.306,
+   "lateral_skew_mm": 0.0
+  },
+  "Viseme_E": {
+   "peak_vertical_mm": 8.5,
+   "minimum_vertical_mm": 0.326,
+   "lateral_skew_mm": 0.0
+  },
+  "Viseme_O": {
+   "peak_vertical_mm": 13.5,
+   "minimum_vertical_mm": 0.517,
+   "lateral_skew_mm": 0.0
+  },
+  "Viseme_MBP": {
+   "peak_vertical_mm": 0.0,
+   "minimum_vertical_mm": 0.0,
+   "lateral_skew_mm": 0.0
+  }
+ },
+ "rim_shared_edges": 256
+}
+00:02.547  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-Basis0.png'
+00:02.875  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-Basis42.png'
+00:03.204  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-MBP0.png'
+00:03.516  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-A0.png'
+00:03.813  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-A42.png'
+00:04.141  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-O0.png'
+00:04.438  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-O42.png'
+00:04.860  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-I0.png'
+00:05.282  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-E0.png'
+00:05.672  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-U0.png'
+00:06.079  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-AI0.png'
+00:06.454  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band0.png'
+00:06.875  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band1.png'
+00:07.266  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band2.png'
+00:07.688  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band3.png'
+00:08.079  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band4.png'
+00:08.485  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band5.png'
+00:08.907  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band6.png'
+00:09.297  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-band7.png'
+00:09.704  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-dialogue-fit-above.png'
+BlenderMCP addon unregistered
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit
