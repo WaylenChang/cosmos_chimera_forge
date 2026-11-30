@@ -40,6 +40,8 @@ description: 依立繪與轉面圖在 Blender 建立或精修可編輯的日系 
 
 ## 先找這次要改的部位
 
+- **指定下載骨架、全身動作接合、承重蹲姿或腳掌與鞋底混淆**。先依[從素體動作到試裝驗收](references/body-motion-fitting.md)核對骨架來源，以赤腳素體確認雙側關節與肌肉輪廓，再驗鞋服分層。全動作任務另核對完整版及各 LOD 的實際覆蓋。
+
 - **待機低頭、前傾或鞋高不符立繪**。依[待機視線、承重與接地](references/motion-and-clearance.md#待機視線承重與接地)診斷整段循環；靴筒、外底與褲腳的連動見[門襟與鞋靴比例](references/body-and-wardrobe.md#門襟與鞋靴比例)。
 - **服裝分層後細節流失或動作中穿模**。先核對各衣件的立體結構和貼圖歸屬，再依[服裝問題幀與動作切換](references/motion-and-clearance.md#服裝問題幀與動作切換)檢查局部和全身。
 

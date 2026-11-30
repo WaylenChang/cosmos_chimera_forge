@@ -42,7 +42,7 @@ def choose_clips(clips):
         matches = (
             name
             for alias in aliases
-            for name in ordered
+            for name in sorted(ordered, key=lambda n: names[n] not in (alias, "chr_" + alias))
             if names[name] == alias or names[name].endswith("_" + alias)
         )
         exact = next((name for name in matches if name not in used), None)
