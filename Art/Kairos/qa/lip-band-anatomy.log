@@ -1,0 +1,27 @@
+00:01.453  blend            | Read blend: "C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\Kairos-anatomy.blend"
+00:02.125  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-Basis0.png'
+00:02.562  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-Basis42.png'
+00:03.047  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-MBP0.png'
+00:03.922  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-A0.png'
+00:04.734  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-A42.png'
+00:05.687  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-O0.png'
+00:06.531  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-O42.png'
+00:07.437  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-I0.png'
+00:08.359  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-E0.png'
+00:09.250  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-U0.png'
+00:10.234  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-AI0.png'
+00:11.015  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band0.png'
+00:11.922  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band1.png'
+00:12.750  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band2.png'
+00:13.562  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band3.png'
+00:14.390  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band4.png'
+00:15.218  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band5.png'
+00:16.015  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band6.png'
+00:16.797  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-band7.png'
+00:17.640  render           | Saved: 'C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\qa\lip-band\Kairos-anatomy-above.png'
+BlenderMCP addon registered
+Add-on not loaded: "bl_ext.user_default.mpfb", cause: No module named 'bl_ext.user_default.mpfb'
+BlenderMCP addon unregistered
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit
