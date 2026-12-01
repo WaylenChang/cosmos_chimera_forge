@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender 角色建模展示</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#10161a;--surface:#182126;--line:#35454a;--ink:#e9f2ee;--muted:#aabdb7;--accent:#9ce3c6;--split:34%;font:15px "Segoe UI","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.85rem;justify-content:space-between;padding:.65rem 1rem;border-bottom:1px solid var(--line)}
+h1,h2,p,figure{margin:0} h1{font-size:1.04rem} h2{font-size:.91rem;color:var(--muted);white-space:nowrap}
+.identity,.tools,.group,.panelbar{display:flex;align-items:center;gap:.4rem}.identity{flex-wrap:wrap}
+#character{color:var(--accent);font-size:.85rem}
+#sourceTools{flex-wrap:wrap;min-width:0}
+#sourceTools label{font-size:.83rem;color:var(--muted)}
+#version{min-width:10rem;width:clamp(10rem,32vw,30rem);max-width:55vw;height:34px;padding:0 .4rem;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+#sourceNote{color:var(--muted);font-size:.78rem;max-width:100%}
+button{font:inherit;display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid transparent;border-radius:6px;background:#223037;color:var(--ink);cursor:pointer;font-size:1.05rem;padding:0}
+button:hover,button:focus-visible{border-color:var(--accent)}button:focus-visible,#handle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button[aria-pressed="true"]{background:var(--accent);color:#101c18}button[aria-disabled="true"]{opacity:.37;cursor:default}
+button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#tooltip{position:fixed;z-index:15;pointer-events:none;max-width:min(19rem,92vw);padding:.4rem .62rem;background:#edf9f3;color:#152322;border-radius:5px;box-shadow:0 2px 10px #0008;font-size:.83rem}
+main{display:grid;grid-template-columns:minmax(0,var(--split)) 12px minmax(0,1fr);min-height:0}
+main[data-focus="reference"]{grid-template-columns:minmax(0,1fr) 12px 0}
+main[data-focus="model"]{grid-template-columns:0 12px minmax(0,1fr)}
+main[data-focus="reference"] #model,main[data-focus="model"] #reference{visibility:hidden}
+.pane{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
+.panelbar{min-height:50px;background:var(--surface);padding:.45rem .7rem;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:.38rem .65rem}
+.group{gap:.24rem}.group+.group{border-left:1px solid var(--line);padding-left:.55rem}
+#divider{position:relative;z-index:5;min-width:0;background:#11191d;display:grid;place-items:stretch}
+#handle{position:absolute;inset:0;cursor:col-resize;touch-action:none;background:linear-gradient(90deg,transparent 5px,#526760 5px,#526760 7px,transparent 7px)}
+#handle:hover,#handle:focus-visible,main.dragging #handle{background:var(--accent)}
+.split-actions{position:absolute;top:50%;left:50%;display:flex;gap:8px;transform:translate(-50%,-50%);pointer-events:none}
+.split-actions>*{pointer-events:auto;visibility:hidden;border:1px solid #59736a;background:#21332f}
+#divider:hover .split-actions>*,#divider:focus-within .split-actions>*{visibility:visible}
+main[data-focus] .split-actions{left:0;transform:translateY(-50%);gap:.25rem}
+main[data-focus="reference"] .split-actions{left:auto;right:0}
+#picture,#stage{position:relative;overflow:hidden;min-height:0;min-width:0;touch-action:none}
+#picture{display:grid;place-items:center;margin:0;background:#131d21;cursor:grab}
+#imageFrame{position:relative;overflow:hidden;pointer-events:none}
+#picture img{display:block;position:absolute;top:0;user-select:none}
+#stage{background:#111a1e}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#tiles{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#tiles.quad{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.tile{position:relative;min-height:0;min-width:0;cursor:grab;border:1px solid #65767340}
+.tile figcaption{position:absolute;top:.58rem;left:.62rem;padding:.3rem .54rem;background:#141e24e6;border:1px solid #5e77715e;border-radius:5px;font-size:.79rem;color:#edf6f2;pointer-events:none}
+.message{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1rem;color:var(--muted);pointer-events:none;background:#131d2199}
+[hidden]{display:none!important}
+@media(max-width:620px){:root{font-size:13px;--split:37%} header{padding:.5rem}.panelbar{padding:.32rem .4rem;gap:.28rem}.group+.group{padding-left:0;border:0}button{width:30px;height:30px}.tile figcaption{left:.3rem;top:.3rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="identity"><h1>Blender 角色建模展示</h1><span id="character">阿爾俊</span></div>
+  <div id="sourceTools" class="tools" role="group" aria-label="展示來源">
+    <label for="version">版本</label>
+    <select id="version"><option value="">選擇角色版本</option></select>
+    <span id="sourceNote" role="status" hidden></span>
+  </div>
+  <input id="files" type="file" accept=".glb,image/*" multiple hidden>
+</header>
+<main id="comparison">
+  <section class="pane" id="reference" aria-label="2D 參考圖">
+    <div class="panelbar"><h2>2D 參考</h2><div id="views" class="group" role="group" aria-label="2D 視圖"></div></div>
+    <figure id="picture" aria-label="滾輪縮放，拖曳平移，雙擊重設"><div id="imageFrame" hidden><img alt="" draggable="false" hidden></div><p id="imageMessage" class="message" role="status"></p></figure>
+  </section>
+  <div id="divider">
+    <div id="handle" role="separator" tabindex="0" aria-label="調整 2D 與 3D 寬度" aria-controls="reference model" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"></div>
+    <div id="splitTools" class="split-actions"></div>
+  </div>
+  <section class="pane" id="model" aria-label="3D 模型">
+    <div class="panelbar">
+      <h2>3D 模型</h2>
+      <div id="parts" class="group" role="group" aria-label="部位"></div>
+      <div id="layers" class="group" role="group" aria-label="著裝"></div>
+      <div id="motions" class="group" role="group" aria-label="動作"></div>
+      <div id="cameraTools" class="group" role="group" aria-label="鏡頭"></div>
+    </div>
+    <div id="stage" aria-label="拖曳旋轉，滾輪縮放，雙擊重設"><div id="tiles"></div><p id="modelMessage" class="message" role="status">載入 3D 模型…</p></div>
+  </section>
+</main>
+<div id="tooltip" role="tooltip" hidden></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const icons = {
+  portrait:'M4 3h16v18H4z M9 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M7 19v-3q5-5 10 0v3',
+  front:'M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4 M5 10h14 M12 8v7 M12 15l-4 6 M12 15l4 6',
+  side:'M10 4a4 4 0 0 1 6 4l3 3-2 2v2h-4v4H8v-5a7 7 0 0 1 2-10z M14 9h1',
+  back:'M5 20v-3l4-3V9a3 3 0 0 1 6 0v5l4 3v3z M9 10h6 M10 16l2 2 2-2',
+  turnaround:'M3 5h18v14H3z M9 5v14 M15 5v14 M6 9v6 M12 9v6 M18 9v6',
+  head:'M6 10a6 6 0 0 1 12 0v4l-3 4H9l-3-4z M9 12h1 M14 12h1 M11 15h2',
+  hands:'M7 14V8a1 1 0 0 1 2 0v3V5a1 1 0 0 1 2 0v6V4a1 1 0 0 1 2 0v7V6a1 1 0 0 1 2 0v7l2-2a2 2 0 0 1 3 2l-3 5-2 3H9l-5-6a1.5 1.5 0 0 1 3-1Z',
+  feet:'M9 3h7l-1 9 3 4h3v4H4v-4l4-4z',
+  chest:'M4 9l5-4 3 3 3-3 5 4-2 4-2-1v8H8v-8l-2 1z M8 10l4 3 4-3',
+  waist:'M7 4h10l2 8 1 8h-6l-2-5-2 5H4l1-8z M5 11h14',
+  dressed:'M3 8l5-4 4 2 4-2 5 4-3 5-2-1v8H8v-8l-2 1z',
+  body:'M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4 M5 14l3-5h8l3 5 M9 10v5l-2 6 M15 10v5l2 6 M9 15h6',
+  clothes:'M5 13l7-7 7 7 M12 6V4a2 2 0 1 1 2 2 M5 13h14l2 4H3z',
+  hair:'M4 15V9a8 8 0 0 1 16 0v8l-4-1V9l-4-2-3 5-2-1v6z',
+  belt:'M3 9h18v6H3z M9 8h6v8H9z M12 11v2',
+  skirt:'M8 5h8l5 14H3z M8 8h8 M8 17l2-6 M16 17l-2-6',
+  scarf:'M5 5h14v5H5z M14 10v10l-3-2-3 2V10',
+  jewellery:'M12 3l7 8-7 10-7-10z M5 11h14 M8 7l4 14 4-14',
+  crown:'M4 7l4 4 4-6 4 6 4-4-2 11H6z',
+  run:'M15 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M6 11l4-4 5 1 2 5h4 M13 8l-4 6 6 2-1 5 M9 14l-3 5H3',
+  roll:'M4 13a8 8 0 1 1 4 6 M3 8l1 5 5-2 M10 14l3-5 3 5z',
+  jump:'M12 3v6 M9 6l3-3 3 3 M5 14l5-2 3 2 4-2 M10 12l1 6-5 2 M11 18l5 2 3-2',
+  squat:'M12 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M13 9l-4 5 6 2-3 5H8 M11 11l6 1 3-2',
+  idle:'M10 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M12 9v7 M8 14l2-4h4l2 4 M12 16l-3 5 M12 16l3 5',
+  quad:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  orbit:'M4 9a8 8 0 0 1 13-4l2 3 M19 3v5h-5 M20 15a8 8 0 0 1-13 4l-2-3 M5 21v-5h5 M12 9v6 M9 12h6',
+  reset:'M4 12a8 8 0 1 1 3 6 M4 6v6h6',
+  left:'M16 5l-7 7 7 7 M4 5v14', right:'M8 5l7 7-7 7 M20 5v14',
+  split:'M3 5h18v14H3z M12 5v14',
+  folder:'M3 7h7l2 2h9l-2 10H3z M3 7V5h7l2 2h7v2',
+  drive:'M6 18h12a4 4 0 0 0 1-8 6 6 0 0 0-11-2 5 5 0 0 0-2 10z',
+
+};
+const buttons = {};
+const tooltip = $("tooltip");
+function iconButton(container, id, label, icon, click, pressed) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.action = id;
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[icon] + '"/></svg>';
+  button.addEventListener("click", () => { if (button.getAttribute("aria-disabled") !== "true") click(); });
+  const tip = () => {
+    tooltip.textContent = button.getAttribute("aria-label");
+    tooltip.hidden = false;
+    const rect = button.getBoundingClientRect();
+    tooltip.style.left = Math.max(4, Math.min(rect.left, innerWidth - tooltip.offsetWidth - 4)) + "px";
+    tooltip.style.top = (rect.bottom + tooltip.offsetHeight + 8 < innerHeight ? rect.bottom + 5 : rect.top - tooltip.offsetHeight - 5) + "px";
+  };
+  button.addEventListener("pointerenter", tip);
+  button.addEventListener("pointerleave", () => { tooltip.hidden = true; });
+  button.addEventListener("focus", tip);
+  button.addEventListener("blur", () => { tooltip.hidden = true; });
+  button.addEventListener("click", () => { tooltip.hidden = true; });
+  $(container).append(button);
+  buttons[id] = button;
+  setButton(id, label, pressed);
+}
+function setButton(id, label, pressed, unavailable) {
+  const button = buttons[id];
+  button.setAttribute("aria-label", unavailable ? label + "（" + unavailable + "）" : label);
+  if (pressed !== undefined) button.setAttribute("aria-pressed", String(pressed));
+  if (unavailable) button.setAttribute("aria-disabled", "true");
+  else button.removeAttribute("aria-disabled");
+}
+
+const subject = "chr_warden_temple_light";
+const mountedFile = path => "/__local_drive__/read?path=" + encodeURIComponent(path);
+const driveRead = name => mountedFile("characters/" + subject + "/" + subject + "_" + name + "_01_portrait_legacy.png");
+const defaultModel = "Art/_incoming/20261129-temple-light/candidate/" + subject + ".glb";
+const referenceViews = {
+  portrait:["立繪","portrait",driveRead("hero")],
+  front:["正面圖","front",driveRead("front")],
+  side:["側面圖","side",driveRead("turnaround"),[.322,.421]],
+  back:["背面圖","back",driveRead("turnaround"),[.435,.755]],
+  turnaround:["完整轉面圖","turnaround",driveRead("turnaround")],
+};
+const parts = {
+  full:["全身","front",[],1.00],
+  head:["頭","head",["Head","Neck"],.28],
+  hands:["手","hands",["LeftHand","RightHand"],.34],
+  feet:["腳","feet",["LeftFoot","RightFoot","LeftToes","RightToes"],.28],
+  chest:["胸肩","chest",["UpperChest","LeftShoulder","RightShoulder"],.39],
+  waist:["腰臀","waist",["Hips","Spine"],.4],
+};
+const layers = {
+  dressed:["著裝","dressed"], body:["空身","body"], clothes:["純服裝","clothes"], hair:["純頭髮","hair"],
+};
+const garments = {
+  crown:["頭冠與耳飾","crown",/^(?:Woven diadem|Diadem |Hoop earring|Temple pendant bead|Embossed leaf vein|Pierced lotus rib|Sacred bodhi leaf|Seal centre)/i],
+  tunic:["立領上衣","dressed",/^(?:Ivory sleeveless|Bound sleeveless)/i],
+  stole:["肩巾","scarf",/^Single shoulder stole/i],
+  arms:["臂飾","jewellery",/^Ritual arm jewellery/i],
+  girdle:["腰帶與垂帶","belt",/^(?:(?:(?:Golden|Multilayer ceremonial|Jade) belt)|Asymmetric green girdle|Gold bound tassel|Lotus front tabard|Lower jade bead|Hanging silk thread)/i],
+  skirt:["外裙","skirt",/^Embroidered flared /i],
+  trousers:["長褲","waist",/^(?:Gathered ivory trouser|Brocaded ankle gathering)/i],
+  sandals:["涼鞋與護脛","feet",/^(?:Layered sandal sole|Leather instep strap|Sandal gold binding|Shin guard)/i],
+  censer:["香爐吊飾","jewellery",/^(?:Censer|Suspension jade)/i],
+};
+const motions = {
+  run:["跑步","run",["chr_run","run","running"]],
+  roll:["翻滾（鏡頭跟隨）","roll",["chr_roll_dodge","roll_dodge","roll","dodge_roll"]],
+  jump:["跳躍","jump",["chr_jump","jump","jumping"]],
+  squat:["蹲下起立","squat",["squat_to_stand","squat_stand","crouch_to_stand","crouch_stand","chr_getup"]],
+  idle:["待機","idle",["chr_idle","idle"]],
+};
+const four = ["run","roll","jump","squat"];
+const state = {part:"full",layer:"dressed",motion:"quad",orbit:false,view:"portrait"};
+const localReview = ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+let refs = localReview ? Object.fromEntries(Object.entries(referenceViews).map(([id, entry]) => [id,entry[2]])) : {};
+if (!localReview) $("character").textContent = "";
+let imageZoom = 1, imageX = 0, imageY = 0, imageDrag;
+const picture = $("picture"), imageFrame = $("imageFrame"), image = picture.querySelector("img");
+const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
+function resetImage() { imageZoom = 1; imageX = imageY = 0; paintImage(); }
+function paintImage() { imageFrame.style.transform = "translate(" + imageX + "px," + imageY + "px) scale(" + imageZoom + ")"; }
+function showImage() {
+  for (const [id,[label]] of Object.entries(referenceViews)) setButton("view-"+id,label,state.view === id,refs[id] ? "" : "未提供圖片");
+  resetImage();
+  const label = referenceViews[state.view][0];
+  image.hidden = imageFrame.hidden = true;
+  $("imageMessage").hidden = false;
+  $("imageMessage").textContent = refs[state.view] ? "載入" + label + "…" : "請選取 2D 圖片";
+  if (!refs[state.view]) { image.removeAttribute("src"); return; }
+  image.alt = $("character").textContent + " · " + label;
+  image.src = refs[state.view];
+  if (image.complete && image.naturalWidth) imageLoaded();
+}
+function fitImage() {
+  if (image.hidden || !image.naturalWidth) return;
+  const [,,defaultUrl,crop] = referenceViews[state.view];
+  const [start,end] = refs[state.view] === defaultUrl && crop ? crop : [0,1];
+  const width = image.naturalWidth, height = image.naturalHeight;
+  const scale = Math.min(picture.clientWidth / (width * (end-start)),picture.clientHeight / height);
+  imageFrame.style.width = width * (end-start) * scale + "px";
+  imageFrame.style.height = height * scale + "px";
+  image.style.width = width * scale + "px";
+  image.style.height = height * scale + "px";
+  image.style.left = -start * width * scale + "px";
+}
+function imageLoaded() {
+  image.hidden = imageFrame.hidden = false;
+  $("imageMessage").hidden = true;
+  fitImage();
+}
+new ResizeObserver(fitImage).observe(picture);
+image.addEventListener("load", imageLoaded);
+image.addEventListener("error", () => { image.hidden = imageFrame.hidden = true; $("imageMessage").textContent = "找不到 2D 圖片，可用右上角圖示選取本機檔案。"; });
+$("picture").addEventListener("wheel", event => {
+  if (image.hidden) return;
+  event.preventDefault();
+  imageZoom = clamp(imageZoom * Math.exp(-event.deltaY * .002),1,8);
+  if (imageZoom === 1) imageX = imageY = 0;
+  paintImage();
+}, {passive:false});
+function pointerDrag(area, start, move, stop = () => {}) {
+  let pointer = null;
+  area.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || pointer !== null || !start(event)) return;
+    pointer = event.pointerId;
+    area.setPointerCapture(pointer);
+  });
+  window.addEventListener("pointermove", event => {
+    if (pointer === event.pointerId) move(event);
+  });
+  const end = event => {
+    if (pointer === null || (event.type !== "blur" && pointer !== event.pointerId)) return;
+    pointer = null;
+    stop();
+  };
+  window.addEventListener("pointerup",end);
+  window.addEventListener("pointercancel",end);
+  window.addEventListener("blur",end);
+}
+pointerDrag(picture, event => {
+  if (imageZoom === 1) return false;
+  imageDrag = [event.clientX-imageX,event.clientY-imageY];
+  return true;
+}, event => {
+  imageX = event.clientX-imageDrag[0]; imageY = event.clientY-imageDrag[1]; paintImage();
+});
+$("picture").addEventListener("dblclick", resetImage);
+
+let split = 34, focus = "";
+const comparison = $("comparison"), handle = $("handle");
+function updateSplit() {
+  comparison.style.setProperty("--split",split + "%");
+  if (focus) comparison.dataset.focus = focus;
+  else delete comparison.dataset.focus;
+  for (const side of ["reference","model"]) {
+    const label = side === "reference" ? "2D" : "3D";
+    $(side).inert = Boolean(focus && focus !== side);
+    setButton("split-"+side,focus === side ? "還原雙欄" : "展開 " + label + "、收合另一側",focus === side);
+  }
+  const visibleWidth = focus === "reference" ? 100 : focus === "model" ? 0 : split;
+  handle.setAttribute("aria-valuenow",String(Math.round(visibleWidth)));
+  handle.setAttribute("aria-valuetext","2D " + Math.round(visibleWidth) + "%");
+}
+function setSplit(value) { focus = ""; split = clamp(value,15,85); updateSplit(); }
+pointerDrag(handle, () => {
+  comparison.classList.add("dragging");
+  return true;
+}, event => {
+  const rect = comparison.getBoundingClientRect();
+  setSplit((event.clientX-rect.left-6) / Math.max(1,rect.width-12) * 100);
+}, () => comparison.classList.remove("dragging"));
+handle.addEventListener("dblclick", () => setSplit(34));
+handle.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") setSplit(split + (event.key === "ArrowRight" ? 3 : -3));
+  else if (event.key === "Home" || event.key === "End") { focus = event.key === "Home" ? "model" : "reference"; updateSplit(); }
+  else if (event.key === "Escape" || event.key === "Enter") { focus = ""; updateSplit(); }
+  else return;
+  event.preventDefault();
+});
+
+let renderer, views = [], asset, loadRevision = 0, frame = 0, clock = 0, previousFrame = 0;
+let yaw = 0, pitch = 0, zoom = 1, orbitStarted = 0, modelDrag;
+const stage = $("stage"), tiles = $("tiles");
+const materialTextures = new Set(["map","normalMap","roughnessMap","metalnessMap","emissiveMap","aoMap","alphaMap"]);
+
+function createRenderer() {
+  const result = new THREE.WebGLRenderer({antialias:true, alpha:false});
+  result.setPixelRatio(Math.min(devicePixelRatio,1.75));
+  result.outputEncoding = THREE.sRGBEncoding;
+  result.setClearColor(0x182328);
+  stage.prepend(result.domElement);
+  result.domElement.setAttribute("aria-hidden","true");
+  return result;
+}
+
+function classify(mesh, arjun) {
+  const {reviewLayer, reviewGarment} = mesh.userData;
+  if (reviewLayer === "body" || reviewLayer === "hair") return [reviewLayer,""];
+  if (reviewLayer === "clothes") return ["clothes",Object.hasOwn(garments,reviewGarment) ? reviewGarment : "other"];
+  if (!arjun) return ["unspecified",""];
+  if (/^(?:Bare (?:foot|leg)|Body\b|Ear(?:\.|$)|Finger |Face\b|Head\b|Neck(?:\.|$)|Palm\.|Toe )/i.test(mesh.name)) return ["body",""];
+  if (/^(?:Crown swept lock|Hair\b|Swept curl|Temple flick)/i.test(mesh.name)) return ["hair",""];
+  const garment = Object.keys(garments).find(id => garments[id][2].test(mesh.name));
+  return garment ? ["clothes",garment] : ["unspecified",""];
+}
+
+function inspectAsset(gltf) {
+  const model = gltf.scene;
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  if (bounds.isEmpty()) throw new Error("GLB 沒有可顯示的網格");
+
+  const meshes = [];
+  const bones = new Set();
+  model.traverse(node => {
+    if (node.isBone) bones.add(node.name);
+    if (node.isMesh) meshes.push(node);
+  });
+  // A glTF node with several primitives becomes a Group in the vendored loader.
+  const definitions = meshes.map(mesh => {
+    const reference = gltf.parser.associations.get(mesh) || gltf.parser.associations.get(mesh.parent);
+    const node = gltf.parser.json.nodes[reference?.type === "nodes" ? reference.index : reference?.nodes];
+    return {mesh, name:node?.name || mesh.name, skin:node?.skin, userData:{...mesh.userData,...node?.extras}};
+  });
+  const namedArjun = definitions.some(({name}) => /^Ivory sleeveless standing-collar tunic/i.test(name))
+    && definitions.some(({name}) => /^Layered sandal sole/i.test(name));
+  const meshInfo = definitions.map(definition => {
+    const [layer,garment] = classify(definition,namedArjun);
+    return {mesh:definition.mesh,skin:definition.skin,layer,garment};
+  });
+  const names = new Map(gltf.animations.map(clip => [clip.name.toLowerCase().replace(/[\s.-]+/g,"_"),clip]));
+  const clips = Object.fromEntries(Object.entries(motions).map(([id,[,,aliases]]) => [id,aliases.map(name => names.get(name)).find(Boolean)]));
+  return {
+    model, meshInfo, bones, clips,
+    center:bounds.getCenter(new THREE.Vector3()), height:bounds.getSize(new THREE.Vector3()).y || 1,
+    layers:new Set(meshInfo.map(info => info.layer)),
+    garments:new Set(meshInfo.map(info => info.garment).filter(Boolean)),
+  };
+}
+
+function disposeModel(model) {
+  const geometries = new Set(), materials = new Set(), textures = new Set();
+  model.traverse(node => {
+    if (!node.isMesh) return;
+    geometries.add(node.geometry);
+    for (const material of [].concat(node.material)) {
+      materials.add(material);
+      for (const property of materialTextures) if (material[property]) textures.add(material[property]);
+    }
+  });
+  geometries.forEach(geometry => geometry.dispose());
+  materials.forEach(material => material.dispose());
+  textures.forEach(texture => { texture.dispose(); texture.image?.close?.(); });
+}
+
+function cloneRig(model, meshInfo) {
+  const clone = model.clone(true);
+  const nodes = new Map(), pairs = [];
+  model.traverse(node => pairs.push(node));
+  clone.traverse(node => nodes.set(pairs[nodes.size],node));
+  const skeletons = new Map();
+  for (const {mesh:original,skin} of meshInfo) {
+    if (!original.isSkinnedMesh) continue;
+    const key = skin ?? original.skeleton;
+    if (!skeletons.has(key)) {
+      skeletons.set(key,new THREE.Skeleton(original.skeleton.bones.map(bone => nodes.get(bone)),original.skeleton.boneInverses));
+    }
+    const node = nodes.get(original);
+    node.bind(skeletons.get(key),original.bindMatrix);
+    // The r128 frustum bounds describe the bind pose. Root-motion clips can leave them.
+    node.frustumCulled = false;
+  }
+  return {clone,nodes,skeletons};
+}
+
+function poseSamples(geometry) {
+  const positions = geometry.attributes.position;
+  const extremes = [[Infinity,0],[-Infinity,0],[Infinity,0],[-Infinity,0],[Infinity,0],[-Infinity,0]];
+  for (let index = 0; index < positions.count; index++) {
+    const values = [positions.getX(index),positions.getY(index),positions.getZ(index)];
+    for (let axis = 0; axis < 3; axis++) {
+      const offset = axis * 2;
+      if (values[axis] < extremes[offset][0]) extremes[offset] = [values[axis],index];
+      if (values[axis] > extremes[offset+1][0]) extremes[offset+1] = [values[axis],index];
+    }
+  }
+  return [...new Set(extremes.map(([,index]) => index))];
+}
+function createView(id, clip) {
+  const scene = new THREE.Scene();
+  const {clone,nodes,skeletons} = cloneRig(asset.model,asset.meshInfo);
+  scene.add(clone);
+  scene.add(new THREE.HemisphereLight(0xfff1e3,0x98b0c6,1.0));
+  for (const [xyz,power] of [[[3,7,5],1.0], [[-4,3,-5],.65]]) {
+    const light = new THREE.DirectionalLight(0xfff5e8,power);
+    light.position.set(...xyz);
+    scene.add(light);
+  }
+  const meshes = asset.meshInfo.map(info => ({...info,mesh:nodes.get(info.mesh)}));
+  const bones = new Map();
+  clone.traverse(node => { if (node.isBone) bones.set(node.name,node); });
+  const root = bones.get("Root") || bones.get("Hips");
+  clone.updateMatrixWorld(true);
+  const restRoot = root?.getWorldPosition(new THREE.Vector3());
+  const camera = new THREE.PerspectiveCamera(34,1,asset.height / 200,asset.height * 100);
+  const mixer = new THREE.AnimationMixer(clone);
+  if (clip) {
+    const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce,1);
+    action.clampWhenFinished = true;
+    action.play();
+  }
+  return {id, clip, scene, clone, camera, mixer, meshes, bones, root, restRoot,skeletons};
+}
+
+function clearViews() {
+  for (const view of views) {
+    view.mixer?.uncacheRoot(view.clone);
+    view.skeletons?.forEach(skeleton => skeleton.dispose());
+  }
+  views = [];
+  tiles.replaceChildren();
+}
+
+function buildViews() {
+  clearViews();
+  if (!asset) return;
+  const ids = state.motion === "quad" ? four : [state.motion];
+  tiles.classList.toggle("quad",ids.length === 4);
+  views = ids.map(id => {
+    const clip = asset.clips[id];
+    const tile = document.createElement("figure");
+    tile.className = "tile";
+    tile.dataset.motion = id;
+    const label = document.createElement("figcaption");
+    label.textContent = motions[id][0];
+    if (clip) label.title = clip.name;
+    tile.append(label);
+    tiles.append(tile);
+    if (!clip && ids.length > 1) {
+      const missing = document.createElement("p");
+      missing.className = "message";
+      missing.textContent = "來源 GLB 缺少此動作";
+      tile.append(missing);
+      return {tile};
+    }
+    return {...createView(id,clip),tile};
+  });
+  clock = 0;
+  applyVisibility();
+}
+
+function updateControls() {
+  const clothing = state.layer === "clothes";
+  const hair = state.layer === "hair";
+  const layerParts = clothing ? {full:["整套服裝"],...garments,other:["其他衣件"]} : parts;
+  for (const [id,button] of Object.entries(buttons).filter(([key]) => key.startsWith("part-"))) {
+    const part = id.slice(5);
+    button.hidden = !Object.hasOwn(layerParts,part) || (hair && !["full","head"].includes(part));
+    const label = (layerParts[part] || garments[part] || parts[part] || ["其他衣件"])[0];
+    const unavailable = !asset ? "等待模型載入"
+      : clothing && part !== "full" && !asset.garments.has(part) ? "本模型沒有這個衣件"
+      : !clothing && parts[part]?.[2].length && !parts[part][2].some(name => asset.bones.has(name)) ? "GLB 缺少對應的骨架節點" : "";
+    if (clothing && part !== "full" && !asset?.garments.has(part)) button.hidden = true;
+    setButton(id,label,state.part === part,unavailable);
+  }
+  for (const [id,[label]] of Object.entries(layers)) {
+    setButton("layer-"+id,label,state.layer === id,id !== "dressed" && !asset?.layers.has(id) ? "GLB 缺少此分層" : "");
+  }
+  for (const [id,[label]] of Object.entries(motions)) {
+    setButton("motion-"+id,label,state.motion === id,!asset?.clips[id] ? "GLB 缺少此動作" : "");
+  }
+  setButton("motion-quad","四動作",state.motion === "quad",!four.some(id => asset?.clips[id]) ? "GLB 缺少四格所需動作" : "");
+  setButton("orbit","自動運鏡",state.orbit,!asset ? "等待模型載入" : "");
+  setButton("camera-reset","重設鏡頭",undefined,!asset ? "等待模型載入" : "");
+}
+
+function applyVisibility() {
+  for (const view of views.filter(view => view.scene)) {
+    view.garmentMeshes = [];
+    for (const entry of view.meshes) {
+      const {mesh,layer,garment} = entry;
+      mesh.visible = state.layer === "dressed" || (layer === state.layer && (layer !== "clothes" || state.part === "full" || garment === state.part));
+      if (mesh.visible && state.layer === "clothes" && state.part !== "full") {
+        view.garmentMeshes.push(entry);
+        entry.samples ||= poseSamples(mesh.geometry);
+      }
+    }
+  }
+  updateControls();
+}
+
+function selectLayer(id) { state.layer = id; state.part = id === "hair" ? "head" : "full"; zoom = 1; applyVisibility(); }
+function selectPart(id) { state.part = id; zoom = 1; applyVisibility(); }
+
+async function loadModel(source, preserve = false) {
+  const revision = ++loadRevision;
+  clearViews();
+  if (asset) disposeModel(asset.model);
+  asset = null;
+  updateControls();
+  $("modelMessage").hidden = false;
+  $("modelMessage").textContent = "載入 3D 模型…";
+  let gltf, blobUrl;
+  try {
+    if (!window.THREE?.GLTFLoader) throw new Error("無法載入 3D 引擎，請確認 vendor 目錄");
+    renderer ||= createRenderer();
+    const data = await source;
+    if (revision !== loadRevision) return;
+    if (data instanceof Blob) blobUrl = URL.createObjectURL(data);
+    gltf = await new THREE.GLTFLoader().loadAsync(blobUrl || data);
+    if (revision !== loadRevision) { disposeModel(gltf.scene); return; }
+    asset = inspectAsset(gltf);
+    if (!preserve) {
+      state.layer = "dressed";
+      state.part = "full";
+      state.motion = "quad";
+      state.orbit = false;
+      resetCamera();
+    }
+    if (state.layer !== "dressed" && !asset.layers.has(state.layer)) {
+      state.layer = "dressed";
+      state.part = "full";
+    }
+    if (state.layer === "clothes" && !asset.garments.has(state.part)) state.part = "full";
+    if (state.layer !== "clothes" && parts[state.part]?.[2].length && !parts[state.part][2].some(name => asset.bones.has(name))) state.part = "full";
+    if (state.motion !== "quad" && !asset.clips[state.motion]) state.motion = "quad";
+    if (state.motion === "quad" && !four.some(id => asset.clips[id])) state.motion = "idle";
+    if (preserve) orbitStarted = 0;
+    buildViews();
+    $("modelMessage").hidden = true;
+    if (!frame) frame = requestAnimationFrame(draw);
+  } catch (error) {
+    if (revision !== loadRevision) return;
+    clearViews();
+    if (gltf) disposeModel(gltf.scene);
+    asset = null;
+    updateControls();
+    $("modelMessage").textContent = "3D 模型載入失敗。 " + error.message;
+    console.error(error);
+  } finally {
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+  }
+}
+
+function resetCamera() { yaw = pitch = 0; zoom = 1; orbitStarted = clock; }
+function clipTime(view, elapsed) {
+  if (view.clip.duration <= 0) return 0;
+  if (view.id !== "squat" || view.clip.name.toLowerCase() !== "chr_getup") return elapsed % view.clip.duration;
+  // The earlier getup frames start on the floor. Retrace only its final squat-to-standing phase.
+  const phaseStart = view.clip.duration * 18/29;
+  const phase = (elapsed % 2.8) / 2.8;
+  const position = (1 + Math.cos(phase * Math.PI * 2)) / 2;
+  return phaseStart + position * (view.clip.duration - phaseStart);
+}
+
+function frameCamera(view, aspect) {
+  const center = asset.center.clone();
+  const point = new THREE.Vector3();
+  const bounds = new THREE.Box3();
+  const [,,anchors,span] = parts[state.part] || parts.full;
+  let size = asset.height * span;
+  if (view.garmentMeshes.length) {
+    for (const {mesh,samples} of view.garmentMeshes) {
+      for (const index of samples) {
+        point.fromBufferAttribute(mesh.geometry.attributes.position,index);
+        if (mesh.isSkinnedMesh) mesh.boneTransform(index,point);
+        bounds.expandByPoint(point.applyMatrix4(mesh.matrixWorld));
+      }
+    }
+  } else {
+    const focusBones = state.layer === "hair" ? ["Head"] : anchors;
+    for (const name of focusBones) {
+      const bone = view.bones.get(name);
+      if (bone) bounds.expandByPoint(bone.getWorldPosition(point));
+    }
+  }
+  if (!bounds.isEmpty()) {
+    bounds.getCenter(center);
+    const depth = bounds.getSize(point);
+    size = view.garmentMeshes.length
+      ? Math.max(asset.height * .13,depth.length() * 1.19)
+      : Math.max(size,depth.length() + asset.height * .19);
+    if (!view.garmentMeshes.length && (state.part === "head" || state.layer === "hair")) center.y += asset.height * .065;
+    if (!view.garmentMeshes.length && state.part === "feet") center.y -= asset.height * .015;
+  } else if (view.root && view.id === "roll") {
+    // Pan with the actual horizontal displacement, without copying the hip's tumble.
+    view.root.getWorldPosition(point).sub(view.restRoot);
+    center.x += point.x;
+    center.z += point.z;
+  } else if (view.id === "squat") {
+    size *= 1.11;
+  } else if (view.id === "jump") {
+    center.y += asset.height * .19;
+    size *= 1.36;
+  }
+  const {camera} = view;
+  const azimuth = (view.id === "roll" ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
+  const elevation = clamp(.10 + pitch + (state.orbit ? .12 * Math.sin((clock-orbitStarted)*.8) : 0),-1.40,1.40);
+  const distance = size / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * clamp(aspect,.12,1)) * 1.19 / zoom;
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+  camera.position.set(Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation),Math.cos(azimuth)*Math.cos(elevation)).multiplyScalar(distance).add(center);
+  camera.lookAt(center);
+}
+
+function draw(now) {
+  frame = requestAnimationFrame(draw);
+  clock += previousFrame ? Math.min(.2,(now-previousFrame) / 1000) : 0;
+  previousFrame = now;
+  if (!renderer || !asset || focus === "reference") return;
+  const {width,height,left,bottom} = stage.getBoundingClientRect();
+  if (width < 2 || height < 2) return;
+  const screen = renderer.getSize(new THREE.Vector2());
+  if (screen.x !== Math.floor(width) || screen.y !== Math.floor(height)) renderer.setSize(Math.floor(width),Math.floor(height),false);
+  renderer.setScissorTest(false);
+  renderer.clear();
+  renderer.setScissorTest(true);
+  for (const view of views) {
+    if (!view.scene) continue;
+    const rect = view.tile.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) continue;
+    if (view.clip) {
+      const action = view.mixer.existingAction(view.clip);
+      action.paused = false;
+      action.enabled = true;
+      view.mixer.setTime(clipTime(view,clock));
+    }
+    view.clone.updateMatrixWorld(true);
+    frameCamera(view,rect.width / rect.height);
+    renderer.setViewport(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
+    renderer.setScissor(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
+    renderer.render(view.scene,view.camera);
+  }
+}
+stage.addEventListener("wheel", event => {
+  if (!asset) return;
+  event.preventDefault();
+  zoom = clamp(zoom * Math.exp(-event.deltaY * .002),.5,5);
+}, {passive:false});
+pointerDrag(stage, event => {
+  if (!asset) return false;
+  modelDrag = [event.clientX,event.clientY];
+  return true;
+}, event => {
+  yaw -= (event.clientX-modelDrag[0]) * .009;
+  pitch = clamp(pitch + (event.clientY-modelDrag[1]) * .008,-1.38,1.30);
+  modelDrag = [event.clientX,event.clientY];
+});
+stage.addEventListener("dblclick",resetCamera);
+
+const version = $("version");
+const defaultKey = "local:" + defaultModel;
+const defaultLocal = {subject, path:defaultModel, version:"20261129-temple-light", references:[]};
+const options = new Map();
+let localSources = localReview ? [defaultLocal] : [];
+let currentKey = "", currentSubject = "", selectedFile, reviewWindow = window.opener, reviewPoll;
+const temporaryRefs = [];
+const reviewUrl = new URL("index.html",location.href);
+const labels = {ok:"已通過",approved:"已通過",provisional:"暫時採用"};
+const repoFile = path => path.split("/").map(encodeURIComponent).join("/");
+
+function reviewServices() {
+  if (!reviewWindow) return null;
+  try {
+    const href = new URL(reviewWindow.location.href);
+    const expectedPath = reviewUrl.pathname;
+    if (href.origin !== reviewUrl.origin || ![expectedPath,expectedPath.replace(/index\\.html$/,"")].includes(href.pathname)) return null;
+    return {
+      forge:reviewWindow.COSMI_FORGE,
+      drive:reviewWindow.COSMI_DRIVE,
+      selector:reviewWindow.COSMI_MODEL_REVIEW,
+      status:reviewWindow.document.getElementById("driveStatus"),
+      authorized:reviewWindow.document.getElementById("driveApp")?.hidden === false,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function connectDrive() {
+  if (location.protocol === "file:") {
+    sourceNote("請由成果審查台開啟展示，以連結 Drive。");
+    return;
+  }
+  if (!reviewWindow || reviewWindow.closed || !reviewServices()) {
+    reviewWindow = window.open(reviewUrl.href,"_blank");
+  } else {
+    reviewWindow.focus();
+  }
+  if (!reviewWindow) {
+    sourceNote("瀏覽器封鎖新分頁。請由成果審查台開啟展示。");
+    return;
+  }
+  startDrivePoll();
+  updateVersions();
+}
+
+function startDrivePoll() {
+  if (reviewPoll) clearInterval(reviewPoll);
+  if (reviewWindow) reviewPoll = setInterval(() => {
+    if (reviewWindow.closed) {
+      reviewWindow = null;
+      clearInterval(reviewPoll);
+      reviewPoll = null;
+    }
+    updateVersions();
+  },1500);
+}
+
+function sourceNote(message) {
+  $("sourceNote").hidden = !message;
+  $("sourceNote").textContent = message;
+}
+
+function updateVersions() {
+  const services = reviewServices();
+  const remote = services?.authorized ? services.forge?.characterSkillSources?.() || [] : [];
+  const local = localSources.map(item => [ "local:" + item.path, {
+    ...item, label:(item.subject === subject ? "阿爾俊" : item.subject) + " · " + item.version,
+  } ]);
+  const drive = remote.map(({pkg,subject,images}) => [ "drive:" + pkg.driveFolderId + ":" + pkg.id, {
+    pkg,subject,images, label:subject + " · " + labels[pkg.status] + " · " + pkg.id,
+  } ]).sort((a,b) => a[1].label.localeCompare(b[1].label));
+  const groups = [
+    ["本機 · 調整中",local],
+    ["Drive · 已通過／暫時採用",drive],
+    ["本機檔案",selectedFile ? [["file",{label:selectedFile.name}]] : []],
+  ];
+  options.clear();
+  for (const [,entries] of groups) for (const [key,item] of entries) options.set(key,item);
+  if (currentKey && !options.has(currentKey) && currentKey.startsWith("drive:")) {
+    groups[1][1].push([currentKey,{label:"目前的 Drive 版本 · 清單尚未確認"}]);
+  }
+  const signature = JSON.stringify(groups.map(([group,items]) => [group,items.map(([key,item]) => [key,item.label])]));
+  if (version.dataset.signature !== signature) {
+    version.dataset.signature = signature;
+    const hint = new Option("選擇角色版本","");
+    hint.disabled = true;
+    version.replaceChildren(hint);
+    for (const [label,entries] of groups) {
+      if (!entries.length) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const [key,item] of entries) group.append(new Option(item.label,key));
+      version.append(group);
+    }
+  }
+  version.value = options.has(currentKey) || currentKey.startsWith("drive:") ? currentKey : "";
+  const synced = services?.status?.textContent || "";
+  setButton("connect-drive","開啟成果審查台以連結 Drive");
+  $("connect-drive-status").textContent = drive.length ? "Drive " + drive.length + " 版"
+    : services?.authorized ? (synced.startsWith("Drive 正在") ? "Drive 載入中" : "Drive 未列出可展示版本")
+    : "Drive 尚未連結";
+}
+
+function referenceRole(name) {
+  const tag = pattern => new RegExp("(?:^|[_. -])(?:" + pattern + ")(?:[_. -]|$)","i").test(name);
+  if (tag("turnaround|three.?view|三視|轉面")) return "turnaround";
+  if (tag("front|正面|正視")) return "front";
+  if (tag("side|側面|側視")) return "side";
+  if (tag("back|背面|背視")) return "back";
+  if (tag("hero|main|keyart|portrait|立繪")) return "portrait";
+  return "";
+}
+function referenceMap(items, fill = false) {
+  const found = {}, unnamed = [];
+  for (const {name,url} of items) {
+    if (!url) continue;
+    const view = referenceRole(name);
+    if (view && !found[view]) found[view] = url;
+    else if (!view) unnamed.push(url);
+  }
+  if (fill) {
+    const gaps = ["portrait","front","turnaround","side","back"].filter(id => !found[id]);
+    gaps.forEach((id,i) => { if (unnamed[i]) found[id] = unnamed[i]; });
+  }
+  return found;
+}
+function useReferences(next, preserve = false) {
+  refs = next;
+  if (!preserve || !refs[state.view]) state.view = Object.keys(referenceViews).find(id => refs[id]) || "portrait";
+  showImage();
+}
+function localReferences(item) {
+  const next = referenceMap(item.references.map(({path,origin}) => ({
+    name:path.split("/").pop(),url:origin === "drive" ? mountedFile(path) : repoFile(path),
+  })));
+  if (item.path === defaultModel) {
+    const bundled = Object.fromEntries(Object.entries(referenceViews).map(([id,entry]) => [id,entry[2]]));
+    return {...bundled,...next};
+  }
+  return next;
+}
+async function remoteModel(pkg) {
+  const services = reviewServices();
+  if (!services?.authorized || !services.selector || !services.drive) throw new Error("請先連結成果審查台的 Drive。");
+  const {buffer} = await services.selector.readFourFormGlb(pkg,services.drive);
+  return new Blob([buffer],{type:"model/gltf-binary"});
+}
+function chooseVersion(key, force = false) {
+  const item = options.get(key);
+  if (!item || (!force && currentKey === key)) return;
+  if (key === "file") {
+    useFile(selectedFile, true);
+    return;
+  }
+  const sameCharacter = currentSubject === item.subject;
+  currentSubject = item.subject;
+  currentKey = key;
+  $("character").textContent = item.subject === subject ? "阿爾俊" : item.subject;
+  const isDrive = Boolean(item.pkg);
+  sourceNote(isDrive ? "Drive · " + labels[item.pkg.status] : "本機 · 調整中");
+  useReferences(isDrive ? referenceMap(item.images.map(image => ({
+    name:image.path.split("/").pop(),url:image.url,
+  }))) : localReferences(item), sameCharacter);
+  updateVersions();
+  if (isDrive) void loadModel(remoteModel(item.pkg),sameCharacter);
+  else void loadModel(repoFile(item.path) + "?v=" + (force ? Date.now() : item.modified || "current"),sameCharacter);
+}
+async function refreshLocal() {
+  if (!localReview) return true;
+  try {
+    const response = await fetch("/__local_review__/character-candidates",{cache:"no-store"});
+    if (!response.ok) throw Error("無法讀取本機候選清單");
+    const {candidates} = await response.json();
+    localSources = candidates;
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function refreshVersions() {
+  const localOk = await refreshLocal();
+  updateVersions();
+  if (!currentKey && localSources.length) chooseVersion(options.has(defaultKey) ? defaultKey : "local:" + localSources[0].path);
+  if (!localOk && localReview) sourceNote("無法更新本機候選清單。");
+}
+version.addEventListener("change",() => chooseVersion(version.value));
+
+$("files").addEventListener("change", event => {
+  const files = [...event.target.files];
+  event.target.value = "";
+  const model = files.find(file => /\\.glb$/i.test(file.name));
+  const images = files.filter(file => file.type.startsWith("image/"));
+  if (model) {
+    selectedFile = {model,images,name:model.name};
+    useFile(selectedFile,true);
+  } else if (images.length) {
+    if (currentKey === "file" && selectedFile) selectedFile.images = images;
+    useLocalImages(images);
+  }
+});
+function useFile(file, replaceImages) {
+  currentKey = "file";
+  currentSubject = "";
+  $("character").textContent = file.name.replace(/\\.glb$/i,"");
+  sourceNote("本機 · 手動載入");
+  if (replaceImages) useLocalImages(file.images);
+  updateVersions();
+  void loadModel(file.model);
+}
+function useLocalImages(images) {
+  temporaryRefs.splice(0).forEach(url => URL.revokeObjectURL(url));
+  const items = images.map(file => {
+    const url = URL.createObjectURL(file);
+    temporaryRefs.push(url);
+    return {name:file.name,url};
+  });
+  useReferences(referenceMap(items,true));
+}
+
+const driveState = document.createElement("span");
+driveState.id = "connect-drive-status";
+driveState.style.cssText = "color:var(--muted);font-size:.78rem";
+driveState.setAttribute("role","status");
+$("sourceTools").append(driveState);
+iconButton("sourceTools","connect-drive","開啟成果審查台以連結 Drive","drive",connectDrive);
+iconButton("sourceTools","refresh-sources","重讀本機候選與目前版本","reset",async () => {
+  await refreshVersions();
+  if (options.has(currentKey)) chooseVersion(currentKey,true);
+});
+iconButton("sourceTools","open","選取本機 GLB 與 2D 參考圖","folder",() => $("files").click());
+for (const [id,[label,icon]] of Object.entries(referenceViews)) {
+  iconButton("views","view-"+id,label,icon,() => { state.view = id; showImage(); },false);
+}
+for (const [id,[label,icon]] of Object.entries({...parts,...garments,other:["其他衣件","clothes"]})) {
+  iconButton("parts","part-"+id,label,icon,() => selectPart(id),false);
+}
+for (const [id,[label,icon]] of Object.entries(layers)) iconButton("layers","layer-"+id,label,icon,() => selectLayer(id),false);
+for (const [id,[label,icon]] of Object.entries({...motions,quad:["四動作","quad"]})) {
+  iconButton("motions","motion-"+id,label,icon,() => { state.motion = id; orbitStarted = 0; buildViews(); },false);
+}
+iconButton("cameraTools","orbit","自動運鏡","orbit",() => {
+  if (state.orbit) yaw += (clock-orbitStarted) * .48;
+  orbitStarted = clock;
+  state.orbit = !state.orbit;
+  updateControls();
+},false);
+iconButton("cameraTools","camera-reset","重設鏡頭","reset",resetCamera);
+for (const [side,icon] of [["reference","left"],["model","right"]]) {
+  iconButton("splitTools","split-"+side,"展開",icon,() => { focus = focus === side ? "" : side; updateSplit(); },false);
+}
+updateSplit();
+showImage();
+updateControls();
+updateVersions();
+startDrivePoll();
+if (localReview) {
+  chooseVersion(defaultKey);
+  void refreshVersions();
+} else {
+  $("modelMessage").textContent = "選擇 Drive 版本，或用右上角圖示開啟本機 GLB。";
+}
+</script>
+</body>
+</html>

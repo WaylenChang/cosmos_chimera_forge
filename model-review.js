@@ -390,7 +390,7 @@
   }
 
   return Object.freeze({
-    CHARACTER_ALIASES, isHighComplexityCharacterModel, isSimpleCharacterModel, preferHighComplexityCharacters,
+    CHARACTER_ALIASES, isCharacterModelPkg, isHighComplexityCharacterModel, isSimpleCharacterModel, preferHighComplexityCharacters,
     selectRootManifest, selectModelFile, descriptorFor, packageFiles, matchesCategory, unifiedEntries, preferredVisiblePackage, creatureReviewGroups, reviewStage,
     captureReviewCamera, applyReviewCamera, matchingReviewClip,
     exactBuffer, validateReviewGlb, readFourFormGlb, relative, orbitFor, open, onPackagesChanged, install

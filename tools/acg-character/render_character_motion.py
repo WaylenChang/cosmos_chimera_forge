@@ -138,7 +138,7 @@ def render_objects(layer_collection):
     return objects
 
 
-def run(source, directory, size, preview_fps, yaw):
+def run(source, directory, size, preview_fps, yaw, requested=None):
     is_blend = source.suffix.lower() == ".blend"
     if is_blend:
         bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False)
@@ -164,7 +164,7 @@ def run(source, directory, size, preview_fps, yaw):
     bindings = clip_bindings([*objects, *shapes], find_unassigned=is_blend)
     actions = {action.name: action for action in bindings}
     selected = choose_clips({name: action.frame_range[1] > action.frame_range[0] + 1
-                             for name, action in actions.items()})
+                             for name, action in actions.items()}, requested)
     camera, rotation = configure_scene(scene, size, math.radians(yaw))
     clips = {}
     for clip_id, name in enumerate(dict.fromkeys(name for name, _ in selected)):
@@ -194,5 +194,5 @@ def run(source, directory, size, preview_fps, yaw):
 
 
 if __name__ == "__main__":
-    source, directory, size, fps, yaw = sys.argv[sys.argv.index("--") + 1:]
-    run(Path(source), Path(directory), int(size), int(fps), float(yaw))
+    source, directory, size, fps, yaw, *requested = sys.argv[sys.argv.index("--") + 1:]
+    run(Path(source), Path(directory), int(size), int(fps), float(yaw), requested)
