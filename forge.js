@@ -7478,6 +7478,16 @@
     },
     versionInfo: () => ({tool:TOOL_VERSION,catalog:C.version,spec:SPEC,templates:Object.fromEntries(TASKS.map(t=>[t.id,t.version]))}),
     packages: () => reviewState.packages,
+    characterSkillSources: () => reviewState.packages
+      .filter(pkg => pkg.driveFolderId && pkg.glbFile && isAcceptedStatus(pkg.status) && window.COSMI_MODEL_REVIEW.isCharacterModelPkg(pkg))
+      .map(pkg => {
+        const subject = pkg.subjectId || pkg.manifest?.subject_id || pkg.drivePath?.split("/").pop() || pkg.id;
+        const linked = linkedAssetPackages(subject);
+        const source = reviewState.packages.find(p => p.id === (pkg.sourcePack || pkg.manifest?.source_pack));
+        const reference = source?.driveFolderId && source.images?.length ? source
+          : linked.find(p => p.driveFolderId && !is3dType(p.type) && isAcceptedStatus(p.status) && p.images?.length);
+        return {pkg, subject, images:reference?.images || pkg.images || []};
+      }),
     priorityDriveTargets: getSelectedDriveTargets,
     removePackage: id => { reviewState.packages = reviewState.packages.filter(p => p.id !== id); },
     clearDrivePackages: () => { reviewState.packages = reviewState.packages.filter(p => !p.driveFolderId); },

@@ -26,7 +26,13 @@ PANELS = tuple(f"{PREFERRED[i][0]} / {PREFERRED[i + 1][0]}"
                for i in range(0, len(PREFERRED), 2))
 
 
-def choose_clips(clips):
+def choose_clips(clips, requested=None):
+    if requested:
+        missing = [name for name in requested if name not in clips]
+        if missing:
+            raise ValueError("Missing authored clips: " + ", ".join(missing))
+        return [(name, False) for name in requested]
+
     if not clips:
         raise ValueError("No authored action could be bound to this character.")
 
@@ -73,7 +79,7 @@ def blender_executable(explicit):
     raise ValueError("Blender not found. Set BLENDER or pass --blender.")
 
 
-def compose_gif(directory, output, selected, clips, size, fps):
+def compose_gif(directory, output, selected, clips, size, fps, ordered=False):
     from PIL import Image, ImageDraw, ImageFont
 
     fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
@@ -84,8 +90,9 @@ def compose_gif(directory, output, selected, clips, size, fps):
     gutter, header = 8, 46
     tile_height = size + header
     frames = []
-    for phase in range(2):
-        pairs = selected[phase::2]
+    groups = ([selected[start:start + 4] for start in range(0, len(selected), 4)]
+              if ordered else [selected[::2], selected[1::2]])
+    for phase, pairs in enumerate(groups):
         length = max(clips[name]["frames"] for name, _ in pairs)
         for frame in range(length):
             canvas = Image.new("RGB", (2 * size + 3 * gutter, 2 * tile_height + 3 * gutter), "#101720")
@@ -94,9 +101,11 @@ def compose_gif(directory, output, selected, clips, size, fps):
                 x = gutter + (panel % 2) * (size + gutter)
                 y = gutter + (panel // 2) * (tile_height + gutter)
                 draw.rectangle((x, y, x + size - 1, y + tile_height - 1), fill="#202d3a")
-                draw.text((x + 8, y + 3), PANELS[panel], font=font, fill="#dce6f0")
-                requested = PREFERRED[2 * panel + phase][0]
-                caption = f"{requested}{' alt' if fallback else ''}: {name}"
+                draw.text((x + 8, y + 3), (f"Clip {4 * phase + panel + 1}" if ordered else PANELS[panel]), font=font, fill="#dce6f0")
+                caption = name
+                if not ordered:
+                    requested = PREFERRED[2 * panel + phase][0]
+                    caption = f"{requested}{' alt' if fallback else ''}: {name}"
                 caption_font = next((candidate for candidate in reversed(fonts_by_size.values())
                                      if draw.textlength(caption, font=candidate) <= size - 16),
                                     fonts_by_size[11])
@@ -127,6 +136,7 @@ def main():
     parser.add_argument("--size", type=int, default=320, help="Square render size per panel (default: 320)")
     parser.add_argument("--fps", type=int, default=12, help="Preview sample rate (default: 12)")
     parser.add_argument("--yaw", type=float, default=25, help="Camera angle from character front")
+    parser.add_argument("--clips", nargs="+", metavar="ID", help="Preview only these exact action names, in order")
     args = parser.parse_args()
     source = args.source.resolve()
     output = (args.output or source.with_name(source.stem + "_motion.gif")).resolve()
@@ -148,15 +158,20 @@ def main():
                    "--disable-autoexec", "--python-exit-code", "1", "--python",
                    str(Path(__file__).with_name("render_character_motion.py")), "--",
                    str(source), temp, str(args.size), str(args.fps), str(args.yaw)]
+        command.extend(args.clips or [])
         subprocess.run(command, check=True)
         manifest = json.loads((directory / "clips.json").read_text(encoding="utf-8"))
         selected = manifest["selected"]
         candidate = directory / "preview.gif"
-        compose_gif(directory, candidate, selected, manifest["clips"], args.size, args.fps)
+        compose_gif(directory, candidate, selected, manifest["clips"], args.size, args.fps, ordered=bool(args.clips))
         candidate.replace(output)
-    for (requested, _), (actual, fallback) in zip(PREFERRED, selected):
-        note = " (fallback)" if fallback else ""
-        print(f"{requested}: {actual}{note}")
+    if args.clips:
+        for name in args.clips:
+            print(name)
+    else:
+        for (requested, _), (actual, fallback) in zip(PREFERRED, selected):
+            note = " (fallback)" if fallback else ""
+            print(f"{requested}: {actual}{note}")
     print(output)
 
 

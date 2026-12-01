@@ -10,6 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
 import os
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -79,6 +80,61 @@ def drive_has_data() -> tuple[bool, int]:
     return count > 0, count
 
 
+CHARACTER_CANDIDATE = re.compile(r"(chr_[a-z0-9_]+?)(?:_03b_blender(?:_[a-z0-9_-]+)?)?\.glb", re.I)
+LOD_NAME = re.compile(r"(?:^|[_-])(?:game_lod|lod\d*)(?:[_-]|$)", re.I)
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def character_candidates(repo: Path, drive: Path) -> list[dict]:
+    incoming = repo / "Art" / "_incoming"
+    resolved_incoming = incoming.resolve()
+    if not resolved_incoming.is_relative_to(repo.resolve()):
+        return []
+    entries = []
+    for folder, dirs, files in os.walk(incoming):
+        base = Path(folder)
+        if not base.resolve().is_relative_to(resolved_incoming):
+            dirs.clear()
+            continue
+        if base.name.casefold() != "candidate":
+            dirs[:] = [
+                name for name in dirs
+                if not name.startswith(".")
+                and name.casefold() not in {"baseline", "qa", "__pycache__"}
+                and not (base / name).is_symlink()
+            ] if len(base.relative_to(incoming).parts) < 6 else []
+            continue
+        dirs.clear()
+        for filename in files:
+            match = CHARACTER_CANDIDATE.fullmatch(filename)
+            model = base / filename
+            if not match or LOD_NAME.search(model.stem) or model.is_symlink():
+                continue
+            try:
+                modified = model.stat().st_mtime_ns
+            except FileNotFoundError:
+                continue
+            subject = match[1].lower()
+            ref_dir = drive / "characters" / subject
+            references = []
+            for directory, root, origin in ((base, repo, "local"), (ref_dir, drive, "drive")):
+                if not directory.is_dir() or not directory.resolve().is_relative_to(root.resolve()):
+                    continue
+                references.extend(
+                    {"path": file.relative_to(root).as_posix(), "origin": origin}
+                    for file in sorted(directory.iterdir())
+                    if file.suffix.lower() in IMAGE_SUFFIXES and file.is_file() and not file.is_symlink()
+                )
+            entries.append({
+                "subject": subject,
+                "path": model.relative_to(repo).as_posix(),
+                "version": base.parent.relative_to(incoming).as_posix(),
+                "modified": modified,
+                "references": references,
+            })
+    return sorted(entries, key=lambda entry: (-entry["modified"], entry["path"]))
+
+
 class LocalDriveHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(REPO_ROOT), **kwargs)
@@ -105,6 +161,15 @@ class LocalDriveHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == "/__local_review__/character-candidates":
+            if not self._is_loopback():
+                self._send_error_json(HTTPStatus.FORBIDDEN, "Loopback access only")
+                return
+            try:
+                self._send_json(HTTPStatus.OK, {"candidates": character_candidates(REPO_ROOT, LOCAL_DRIVE_ROOT)})
+            except OSError as exc:
+                self._send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, str(exc))
+            return
         if parsed.path.startswith("/__local_drive__/"):
             if not self._is_loopback():
                 self._send_error_json(HTTPStatus.FORBIDDEN, "Loopback access only")
