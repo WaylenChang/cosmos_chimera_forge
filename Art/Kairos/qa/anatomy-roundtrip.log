@@ -1,8 +1,0 @@
-00:01.735  blend            | Read blend: "C:\Users\user\Documents\app\cosmos_chimera_forge\Art\Kairos\Kairos-anatomy.blend"
-BlenderMCP addon registered
-Add-on not loaded: "bl_ext.user_default.mpfb", cause: No module named 'bl_ext.user_default.mpfb'
-Verified 37 actions, 70 joints, three poses each, maximum positional deviation in metres 1.5172865463921851e-06
-BlenderMCP addon unregistered
-Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
-
-Blender quit
