@@ -18,8 +18,10 @@ python tools/acg-character/character_motion_gif.py "<最終角色.glb>" --clips 
 
 ## 互動式 2D／3D 展示
 
-從成果審查台名冊工具列開啟「Blender 角色建模展示」，或啟動本機審查台後開啟 [character-skill-demo.html](../../../../character-skill-demo.html)。版本選單同時列出本機 Art/_incoming 任務內 candidate/ 的完整角色 GLB，以及成果審查台中 Drive 已通過或暫時採用的 GLB。直接開展示頁時，用雲朵圖示連結成果審查台。選取角色的另一版本時會保留來源皆支援的部位、動作與鏡位。Agent 更新本機檔案後，可用重新讀取圖示更新清單及畫面。
+在專案根目錄執行 `./start_local.ps1`，從成果審查台名冊工具列開啟「Blender 角色建模展示」，或開啟本機的 `/character-skill-demo.html?character=<角色ID>`。未指定角色時，頁面依完整 GLB 的檔案修改時間選擇最新候選。版本選單顯示角色與任務 ID，重新讀取圖示會重掃並重載目前角色的最新候選，也能讀取原路徑覆寫的新模型。
 
-本機預設展示阿爾俊。候選目錄的 2D 圖片優先，同角色的 Drive 參考圖可補足缺項。右上角資料夾圖示可手動選取 GLB 和 2D 圖片，圖片檔名中的 hero／portrait、front、side、back、turnaround 用於配對視圖。
+新增候選必須使用 `Art/_incoming/<task-id>/<角色ID>/candidate/<角色ID>.glb`。掃描器略過 LOD、基準、QA、額外迭代目錄與角色 ID 不一致的匯出。相容讀取固定角色目錄中既有的 `<角色ID>_03b_blender.glb`，兩者並存時以標準檔名為準。阿爾俊的既有單角色候選在轉入標準目錄前可讀取。驗收時核對選單與瀏覽器實際請求的 GLB 路徑，播放或檢視本輪調整項，並將實際版本記回檢查表。
+
+將角色正面圖和多視圖放在候選目錄，分別命名為 `<角色ID>_front.png`、`<角色ID>_turnaround.png`。展示台優先採用本機的對應圖片，同角色的 Drive 合規圖片可補足缺項。手動選取使用相同規則。主立繪、未標明視圖的圖片與單獨的側面或背面檔案一律略過。缺圖時記為待確認。雲朵圖示連結成果審查台，可選取 Drive 已通過或暫時採用的 GLB。
 
 預設四格同時播放跑步、翻滾、跳躍與蹲下起立。可切換單一片段、待機、運鏡、身體特寫或衣件。GLB 若有拆件，可在網格節點附 glTF extras 的 reviewLayer（body、clothes 或 hair）供展示切換。衣件可用 reviewGarment 選擇 crown、tunic、stole、arms、girdle、skirt、trousers、sandals 或 censer 對應的圖示。片段與網格分層取自實際 GLB，缺項以停用圖示或格內訊息標示。
