@@ -343,6 +343,14 @@ async function inspectAsset(gltf) {
   const meshInfo = await Promise.all(definitions.map(async definition => {
     const [layer,garment] = classify(definition,namedArjun);
     const mesh = definition.mesh;
+    const {coveredBySlot,uncoveredMesh} = definition.userData;
+    if (coveredBySlot && Number.isInteger(uncoveredMesh)) {
+      if (!variants.has(uncoveredMesh)) variants.set(uncoveredMesh,gltf.parser.getDependency("mesh",uncoveredMesh));
+      const body = await variants.get(uncoveredMesh);
+      const part = body.isMesh ? body : body.children[mesh.parent.children.indexOf(mesh)];
+      if (!part?.isMesh) throw new Error("遮體缺少對應的完整皮膚網格");
+      return {mesh,skin:definition.skin,layer,garment,coveredBySlot,baseGeometry:mesh.geometry,uncoveredGeometry:part.geometry};
+    }
     const slot = definition.userData.wardrobeSlot;
     const pair = definition.userData.wardrobeMeshes;
     if (!slot || !Array.isArray(pair)) return {mesh,skin:definition.skin,layer,garment};
@@ -448,8 +456,60 @@ function createView(id, clip) {
   return {id, clip, scene, clone, camera, mixer, meshes, bones, root, restRoot,skeletons};
 }
 
+// r128 has four shader slots when morph normals are enabled, or eight for positions alone.
+function prepareMorphDraw(entry) {
+  const mesh = entry.mesh;
+  const weights = mesh.morphTargetInfluences;
+  const geometry = mesh.geometry;
+  const limit = mesh.material.morphNormals ? 4 : 8;
+  if (!mesh.visible || !weights || weights.length <= limit || !geometry.morphTargetsRelative) return;
+  const active = [];
+  for (let i = 0; i < weights.length; i++) if (weights[i]) active.push(i);
+  if (active.length <= limit) return;
+
+  entry.morphDraws ||= new Map();
+  let draw = entry.morphDraws.get(geometry);
+  if (!draw) {
+    draw = new THREE.BufferGeometry();
+    draw.setIndex(geometry.index);
+    for (const [name, attribute] of Object.entries(geometry.attributes)) {
+      if (!/^morph(Target|Normal)\d+$/.test(name)) draw.setAttribute(name, attribute);
+    }
+    draw.groups = geometry.groups;
+    draw.drawRange = geometry.drawRange;
+    draw.boundingSphere = geometry.boundingSphere;
+    draw.morphTargetsRelative = true;
+    for (const name of ["position","normal"]) {
+      if (!geometry.morphAttributes[name]) continue;
+      const attribute = new THREE.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
+      draw.morphAttributes[name] = [attribute.setUsage(THREE.DynamicDrawUsage)];
+    }
+    entry.morphDraws.set(geometry,draw);
+  }
+  for (const [name,[combined]] of Object.entries(draw.morphAttributes)) {
+    combined.array.fill(0);
+    for (const i of active) {
+      const source = geometry.morphAttributes[name][i];
+      const weight = weights[i];
+      for (let j = 0, offset = 0; j < source.count; j++) {
+        combined.array[offset++] += weight * source.getX(j);
+        combined.array[offset++] += weight * source.getY(j);
+        combined.array[offset++] += weight * source.getZ(j);
+      }
+    }
+    combined.needsUpdate = true;
+  }
+  mesh.geometry = draw;
+  mesh.morphTargetInfluences = [1];
+  return () => {
+    mesh.geometry = geometry;
+    mesh.morphTargetInfluences = weights;
+  };
+}
+
 function clearViews() {
   for (const view of views) {
+    view.meshes?.forEach(entry => entry.morphDraws?.forEach(draw => draw.dispose()));
     view.mixer?.uncacheRoot(view.clone);
     view.skeletons?.forEach(skeleton => skeleton.dispose());
   }
@@ -521,6 +581,10 @@ function applyVisibility() {
       const {mesh,layer,garment} = entry;
       mesh.visible = state.layer === "dressed" || (layer === state.layer && (layer !== "clothes" || state.part === "full" || garment === state.part));
       if (state.layer === "body" && layer === "hair" && asset.hasWardrobe) mesh.visible = true;
+      if (entry.coveredBySlot) {
+        const uncovered = state.layer === "body" || asset.outfit.get(entry.coveredBySlot) === "off";
+        mesh.geometry = uncovered ? entry.uncoveredGeometry : entry.baseGeometry;
+      }
       if (entry.slot) {
         const style = asset.outfit.get(entry.slot) || "original";
         const geometry = style === "alternate" ? entry.alternateGeometry : entry.baseGeometry;
@@ -684,7 +748,16 @@ function draw(now) {
     frameCamera(view,rect.width / rect.height);
     renderer.setViewport(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
     renderer.setScissor(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
-    renderer.render(view.scene,view.camera);
+    const restores = [];
+    try {
+      for (const entry of view.meshes) {
+        const restore = prepareMorphDraw(entry);
+        if (restore) restores.push(restore);
+      }
+      renderer.render(view.scene,view.camera);
+    } finally {
+      for (const restore of restores) restore();
+    }
   }
 }
 stage.addEventListener("wheel", event => {
