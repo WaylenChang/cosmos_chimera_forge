@@ -1,0 +1,71 @@
+{
+  "item_minimum": 8,
+  "items": {
+    "wardrobe.swap": {
+      "assembly": 9,
+      "integrity": 9
+    },
+    "regression.clearance": {
+      "assembly": 9
+    },
+    "rig.skin": {
+      "integrity": 9
+    },
+    "delivery.package": {
+      "integrity": 9
+    },
+    "motion.coverage": {
+      "integrity": 9
+    },
+    "clothes_only.isolation": {
+      "assembly": 9,
+      "readability": 7
+    },
+    "body_only.isolation": {
+      "assembly": 9,
+      "readability": 7
+    },
+    "material.albedo": {
+      "color": 9
+    },
+    "delivery.lod_cost": {
+      "readability": 7
+    }
+  },
+  "parts": {
+    "wardrobe": {
+      "cloth": {
+        "fold": 9
+      },
+      "rigid": {
+        "detail": 9,
+        "readability": 7
+      },
+      "flexible": {
+        "assembly": 9
+      }
+    },
+    "hair": {
+      "flexible": {
+        "physics": 9
+      }
+    },
+    "motion": {
+      "roll": {
+        "temporal": 9
+      },
+      "run": {
+        "temporal": 9
+      },
+      "jump": {
+        "temporal": 9
+      },
+      "support": {
+        "temporal": 9
+      },
+      "idle": {
+        "temporal": 9
+      }
+    }
+  }
+}

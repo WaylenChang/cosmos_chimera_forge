@@ -1,0 +1,1328 @@
+{
+  "version": 8,
+  "maximum": 10,
+  "passing": 8,
+  "dimensions": {
+    "geometry": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
+    "spatial": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
+    "temporal": "骨架動作一致性｜逐幀核對主動作的節奏、承重、腳滑、姿勢跳變與末接首接縫。每個受測動作含翻滾都要完成一個循環。",
+    "color": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
+    "surface": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
+    "assembly": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
+    "readability": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
+    "integrity": "技術完整性｜用來源、綁定、重開或重匯紀錄核對該項的資料與依賴，確認目的端實際載入的版本。",
+    "detail": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
+    "fold": "皺摺立體與動態凹折｜每件可折材料在灰模或中性底色下換光，驗證脊谷的受光與遮蔽；固定光向播放受力、彎折及卸力，查摺線位置、深度、方向與回復。只有固定色紋或靜態凹凸時不能通過。",
+    "physics": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。"
+  },
+  "items": {
+    "reference": {
+      "name": "參考與對位"
+    },
+    "body": {
+      "name": "素體、比例與解剖"
+    },
+    "face": {
+      "name": "頭形、臉型、五官與表情"
+    },
+    "hair": {
+      "name": "髮型與頭飾"
+    },
+    "limbs": {
+      "name": "四肢與手足"
+    },
+    "wardrobe": {
+      "name": "服裝、鞋靴、配件與裝備"
+    },
+    "material": {
+      "name": "材質、色彩與貼圖"
+    },
+    "rig": {
+      "name": "骨架與蒙皮"
+    },
+    "motion": {
+      "name": "動作、轉場與次級動態"
+    },
+    "regression": {
+      "name": "全身回歸與多視角"
+    },
+    "delivery": {
+      "name": "匯出、LOD 與展示"
+    },
+    "clothes_only": {
+      "name": "純服裝（人體透明）"
+    },
+    "body_only": {
+      "name": "空身（全卸裝）"
+    },
+    "reference.brief": {
+      "parent": "reference",
+      "name": "逐條設定與實作位置",
+      "sources": [
+        "SKILL.md#角色對照圖",
+        "SKILL.md#新建角色的處理順序"
+      ],
+      "criteria": [
+        "將核准正面 prompt 每個特徵連到網格、材質或貼圖及同向影像，遮擋、左右與文字衝突逐條交代。只使用核准的正面與多視圖。"
+      ],
+      "weights": {
+        "geometry": 4,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 3,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 4,
+        "detail": 5,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "reference.library": {
+      "parent": "reference",
+      "name": "參考庫來源、選樣與適用範圍",
+      "sources": [
+        "SKILL.md#先查 Drive 建模參考庫"
+      ],
+      "criteria": [
+        "列出實際使用的庫版本、章節、樣本 ID、適用部位與缺項；核對零污染、年齡體型分布及力學單位、材料、參數依據。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "涉及解剖、骨架、髮型基底或力學參考",
+      "share": 3
+    },
+    "reference.baseline": {
+      "parent": "reference",
+      "name": "來源、版本與保留要求",
+      "sources": [
+        "SKILL.md#鎖定工作目錄與版本",
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "criteria": [
+        "確認來源、工作目錄、候選命名、基準留存及保留項。盲建時序由盲建列驗證。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "body.proportions": {
+      "parent": "body",
+      "name": "解剖頭身與同系列地標",
+      "sources": [
+        "references/body-and-wardrobe.md#用已完成的模型定頭身比",
+        "references/body-and-wardrobe.md#人體與換裝結構",
+        "references/mocap-retarget.md#先建立修前基準，再調骨架"
+      ],
+      "criteria": [
+        "赤腳排除毛髮帽飾量腳底、顱頂、頦底、肩胸、骨盆及肢長。列比較檔、角色目標、底座參數、成品實測及差異。"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 3,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 2,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "body.joint_volume": {
+      "parent": "body",
+      "name": "頸肩、腋窩與屈肢量感",
+      "sources": [
+        "references/body-and-wardrobe.md#人體量感、關節與試裝",
+        "references/body-motion-fitting.md#骨架來源與素體"
+      ],
+      "criteria": [
+        "裸身抬臂、承重和深屈時分左右追蹤鎖骨至上臂、髖膝與肌腹體積；同幀重穿並查塌陷、拉絲與接縫。"
+      ],
+      "weights": {
+        "geometry": 4,
+        "spatial": 0,
+        "temporal": 5,
+        "color": 0,
+        "surface": 0,
+        "assembly": 4,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "body_only.tissue": {
+      "parent": "body_only",
+      "name": "軟組織相對宿主的反應",
+      "sources": [
+        "references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
+        "references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
+      ],
+      "criteria": [
+        "分開胸腹、臀、上臂與大腿的支撐區和自由區；依角色體型追蹤加速、制動、回穩與體積恢復，另驗服裝支撐。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 2,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 5
+      },
+      "share": 5
+    },
+    "face.profile": {
+      "parent": "face",
+      "name": "頭形、頰鼻唇頦側影",
+      "sources": [
+        "references/head-and-expressions.md#1. 讀正側面，先校準輪廓",
+        "references/head-and-expressions.md#鼻尖、嘴唇與下巴的側影",
+        "references/character-fit.md#臉頰、鼻樑、眼睛與耳朵"
+      ],
+      "criteria": [
+        "眼心、頦底對位，左右斜側比鼻尖高度與前突、鼻唇下巴、頰部深度及頦頸過渡，保留本角辨識特徵。"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 5,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 2,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "face.ears": {
+      "parent": "face",
+      "name": "耳廓與顱側接合",
+      "sources": [
+        "references/head-and-expressions.md#耳廓與頦底的側影",
+        "references/character-fit.md#臉頰、鼻樑、眼睛與耳朵"
+      ],
+      "criteria": [
+        "雙側及後斜面核對耳根貼頭、耳輪開口、耳甲深度與髮際遮擋。"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 4,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 4,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "face.eyes": {
+      "parent": "face",
+      "name": "眉眼貼面與眼瞼包覆",
+      "sources": [
+        "references/head-and-expressions.md#眉眼貼面與臉部條痕",
+        "references/character-fit.md#臉頰、鼻樑、眼睛與耳朵"
+      ],
+      "criteria": [
+        "正面、斜側及灰模核對眉毛、眼球與眼瞼，換光辨別貼面條痕、眼裂或法線瑕疵。"
+      ],
+      "weights": {
+        "geometry": 4,
+        "spatial": 4,
+        "temporal": 0,
+        "color": 0,
+        "surface": 3,
+        "assembly": 4,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "face.mouth": {
+      "parent": "face",
+      "name": "唇緣、口腔與臉頰",
+      "sources": [
+        "references/head-and-expressions.md#鼻尖、嘴唇與下巴的側影",
+        "references/head-and-expressions.md#3. 中性臉穩定後做可編輯表情",
+        "references/character-fit.md#唇緣與口腔開口"
+      ],
+      "criteria": [
+        "固定中性與指定張口姿勢，量唇厚、口腔深度與牙舌穿插。控制混合及輸出同步歸形態鍵列。"
+      ],
+      "weights": {
+        "geometry": 4,
+        "spatial": 4,
+        "temporal": 3,
+        "color": 0,
+        "surface": 0,
+        "assembly": 5,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "face.morphs": {
+      "parent": "face",
+      "name": "表情口型控制與匯出",
+      "sources": [
+        "references/head-and-expressions.md#3. 中性臉穩定後做可編輯表情"
+      ],
+      "criteria": [
+        "按表情清單逐鍵驗中性零值、眼瞼與口腔同步；測母音和合唇的 25/50/75% 混合、眨眼疊張口，重匯各格式確認身體 Action 未覆寫。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 5,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 4,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "任務或資產包含說話、表情或可編輯形態鍵",
+      "share": 5
+    },
+    "hair.flow": {
+      "parent": "hair",
+      "name": "髮冠、髮流與側後束型",
+      "sources": [
+        "references/character-fit.md#從頭頂到耳側的整體髮流",
+        "references/head-and-expressions.md#髮型分件與材質驗收",
+        "references/head-and-expressions.md#髮束側弧與角色辨識特徵",
+        "references/head-and-expressions.md#固有色、頭頂與側面髮束"
+      ],
+      "criteria": [
+        "底髮及整髮分拍雙側、頂、後斜視；查髮根、旋向、外翻、辮向、瀏海厚度、後腦空隙與高光連續。"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 5,
+        "temporal": 0,
+        "color": 0,
+        "surface": 3,
+        "assembly": 0,
+        "readability": 4,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "角色有受測髮型",
+      "share": 5
+    },
+    "limbs.hands": {
+      "parent": "limbs",
+      "name": "雙手五指與掌指連續",
+      "sources": [
+        "references/body-and-wardrobe.md#雙手的五指與掌部接合",
+        "references/character-fit.md#持物、虎口與職業動作"
+      ],
+      "criteria": [
+        "左右裸手、帶手套（如有）分查指蹼、大魚際、掌指接合、彎指與拇指對掌；重驗張手、握拳及極值。"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 0,
+        "temporal": 4,
+        "color": 0,
+        "surface": 0,
+        "assembly": 5,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "limbs.feet": {
+      "parent": "limbs",
+      "name": "赤腳足弓、鞋床與足底",
+      "sources": [
+        "references/body-motion-fitting.md#赤腳、鞋床與鞋底的分層",
+        "references/body-and-wardrobe.md#門襟與鞋靴比例",
+        "references/character-fit.md#腿長、承重與遊戲動作"
+      ],
+      "criteria": [
+        "雙側核對腳跟、足弓、前掌與五趾。穿鞋角色另以赤腳、鞋件、穿著同幀檢查鞋床、底厚、靴筒與承托。"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 3,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 5,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "wardrobe.swap": {
+      "parent": "wardrobe",
+      "name": "獨立換裝、還原與殘影",
+      "sources": [
+        "references/body-and-wardrobe.md#換裝與空身素體實測",
+        "references/character-fit.md#裁片、靴面與紋路"
+      ],
+      "criteria": [
+        "各槽保持其餘件穿著，卸下、換入相容件、動作後換回；逐格式核對底層網格、貼圖、遮體及其餘件。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 3,
+        "color": 0,
+        "surface": 0,
+        "assembly": 5,
+        "readability": 0,
+        "integrity": 4,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "material.albedo": {
+      "parent": "material",
+      "name": "固有色、光照與材質歸屬",
+      "sources": [
+        "references/head-and-expressions.md#2. 分離膚色、光照與配件材質",
+        "references/head-and-expressions.md#固有色、頭頂與側面髮束",
+        "references/body-and-wardrobe.md#分件與材質清單"
+      ],
+      "criteria": [
+        "核對固有色、方向性烘影、UV 圖案、色區占比與跨層殘色。光源變化下的材質反應另評。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 5,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "rig.source": {
+      "parent": "rig",
+      "name": "骨架出處、對骨與休止座標",
+      "sources": [
+        "references/body-motion-fitting.md#骨架來源與素體",
+        "references/mocap-retarget.md#先建立修前基準，再調骨架",
+        "references/mocap-retarget.md#把來源動作套到每一副目標骨架"
+      ],
+      "criteria": [
+        "核對來源、單位、骨長、關節中心、休止軸向與輔助骨對應。"
+      ],
+      "weights": {
+        "geometry": 3,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "rig.retarget": {
+      "parent": "rig",
+      "name": "實際動捕重定向與採用比較",
+      "sources": [
+        "references/mocap-retarget.md#把來源動作套到每一副目標骨架",
+        "references/mocap-retarget.md#角色對照與正式輸出驗收"
+      ],
+      "criteria": [
+        "記錄 take、軸向、FPS、根位移與來源類別；在目標角色對照修前與烘焙候選，從正常入口核對別名及實際軌跡。"
+      ],
+      "weights": {
+        "geometry": 3,
+        "spatial": 0,
+        "temporal": 5,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 4,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "本次涉及動捕採用、替換或重定向",
+      "share": 3
+    },
+    "motion.coverage": {
+      "parent": "motion",
+      "name": "動作功能與實際播放入口",
+      "sources": [
+        "SKILL.md#遊戲動作範圍",
+        "references/motion-and-clearance.md#遊戲動作的逐段參考與角色表演",
+        "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因"
+      ],
+      "criteria": [
+        "列翻滾、跳躍、奔跑、蹲下、站姿待機五功能的實際 ID、來源、時長、幀率與入口；蹲下起立與低姿待機分開，缺少功能須留缺項。展示定格另列。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 3,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "motion.acting": {
+      "parent": "motion",
+      "name": "角色表演與姿態幅度",
+      "sources": [
+        "references/motion-and-clearance.md#遊戲動作的逐段參考與角色表演",
+        "references/motion-and-clearance.md#畏縮、貼身停滯與開合過大",
+        "references/motion-and-clearance.md#先校正肢體，再處理衣物"
+      ],
+      "criteria": [
+        "只判角色職業、意圖與表演辨識，對照相近負重與速度的人體參考；承重、腕腳技術及片段接縫在實際動作列計分。"
+      ],
+      "weights": {
+        "geometry": 3,
+        "spatial": 0,
+        "temporal": 4,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 5,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "motion.transition": {
+      "parent": "motion",
+      "name": "轉場、播放顫抖與殘留通道",
+      "sources": [
+        "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因",
+        "references/motion-and-clearance.md#服裝問題幀與動作切換",
+        "SKILL.md#遊戲動作範圍"
+      ],
+      "criteria": [
+        "只驗五項基本動作範圍內受測片段的交接，量混合長度、支撐腳、上一段通道殘留。單段循環接縫在實際片段列驗收。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 5,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 4,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "受測範圍含動作切換或轉場",
+      "share": 3
+    },
+    "motion.grip": {
+      "parent": "motion",
+      "name": "持物握點與職業事件",
+      "sources": [
+        "references/character-fit.md#持物、虎口與職業動作"
+      ],
+      "criteria": [
+        "比對掌側、虎口、指腹與握柄有號距離，逐幀查道具相對掌骨、另一手操作、事件及收納狀態。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 4,
+        "color": 0,
+        "surface": 0,
+        "assembly": 5,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 3,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "角色有受測持物或職業互動",
+      "share": 3
+    },
+    "regression.clearance": {
+      "parent": "regression",
+      "name": "穿模、自交與問題幀",
+      "sources": [
+        "references/motion-and-clearance.md#驗證與停止條件",
+        "references/motion-and-clearance.md#全動作逐幀修形與驗收",
+        "references/motion-and-clearance.md#服裝問題幀與動作切換",
+        "references/body-motion-fitting.md#試裝與逐幀判定"
+      ],
+      "criteria": [
+        "分開有意接點、自由區碰撞、自交與原姿勢阻礙。逐格式記部件對、失敗幀／實查幀、峰值前後與全段複驗。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 4,
+        "color": 0,
+        "surface": 0,
+        "assembly": 5,
+        "readability": 0,
+        "integrity": 2,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "regression.orbit": {
+      "parent": "regression",
+      "name": "空間覆蓋與原有特徵保留",
+      "sources": [
+        "SKILL.md#建立基準、精修與交付驗收",
+        "SKILL.md#局部修改後的全身複查"
+      ],
+      "criteria": [
+        "定稿依適用部位覆蓋八水平、八俯仰及要求的矩陣；同鏡位比穿衣及去衣灰模、遠端地標、保留區的權重或動作。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 5,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 3,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "regression.art": {
+      "parent": "regression",
+      "name": "戰鬥全身與對話近景美術",
+      "sources": [
+        "SKILL.md#美術檢查條件",
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "criteria": [
+        "按指定美術品質目標分全身及對話景別，在固定尺度、曝光、姿勢下評剪影、明暗、口型及轉折可讀性。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 3,
+        "temporal": 0,
+        "color": 0,
+        "surface": 3,
+        "assembly": 0,
+        "readability": 5,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "regression.pilot": {
+      "parent": "regression",
+      "name": "多角色代表例與逐人回歸",
+      "sources": [
+        "references/motion-and-clearance.md#多角色先做代表案例",
+        "references/mocap-retarget.md#角色對照與正式輸出驗收",
+        "references/motion-preview.md#多角色同動作比較"
+      ],
+      "criteria": [
+        "先用代表角色校準，再逐人核對自己設定、色區、接點與裝備；同功能片段同速同步，記角色特有的異常。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 3,
+        "temporal": 4,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 4,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "多角色聯合驗收或批次套用",
+      "share": 3
+    },
+    "delivery.package": {
+      "parent": "delivery",
+      "name": "可攜依賴、重建與獨立重開",
+      "sources": [
+        "SKILL.md#交付"
+      ],
+      "criteria": [
+        "另開交付目錄，驗依賴、相對 URI、圖檔、共享來源及可獨立載入。輸出外觀和播放差異歸重匯一致性。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "delivery.lod_cost": {
+      "parent": "delivery",
+      "name": "LOD 或合批的目的端代價",
+      "sources": [
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "criteria": [
+        "在同一目的端量前後幀時間及輪廓，保留表情、換裝與可編輯來源。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 3,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "比較 LOD 效能或合批方案",
+      "share": 3
+    },
+    "delivery.gif": {
+      "parent": "delivery",
+      "name": "最終檔四格循環預覽",
+      "sources": [
+        "references/motion-preview.md#四格動作 GIF 預覽"
+      ],
+      "criteria": [
+        "重開每位角色的 GIF，核對最終候選、實際片段標籤、全身取景、幀延時、分組切換與循環，列缺項與連結。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 3,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 4,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "建模、精修或要求交付預覽",
+      "share": 3
+    },
+    "delivery.viewer": {
+      "parent": "delivery",
+      "name": "使用者驗收入口與版本",
+      "sources": [
+        "references/motion-preview.md#互動式 2D／3D 展示",
+        "SKILL.md#交付"
+      ],
+      "criteria": [
+        "從本機清單重載並核對實際 GLB、對照圖與套裝／動作切換；指定只用 Blender 時，重開驗收場景、鏡位及幀號。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 3,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "delivery.publish": {
+      "parent": "delivery",
+      "name": "發布讀回與可回復留存",
+      "sources": [
+        "SKILL.md#鎖定工作目錄與版本",
+        "SKILL.md#交付"
+      ],
+      "criteria": [
+        "核對獲授權的現用路徑、目錄同步、整組大小與雜湊；讀回成功後才按留存要求撤出舊版。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "本次獲授權且包含發布或替換",
+      "share": 3
+    },
+    "delivery.shared_scene": {
+      "parent": "delivery",
+      "name": "多人共用 Blender 驗收場景",
+      "sources": [
+        "SKILL.md#交付",
+        "references/motion-preview.md#多角色同動作比較"
+      ],
+      "criteria": [
+        "同場共用鏡頭與曝光驗正斜面、代表動作，打包貼圖、重開，若發布則核對 Drive 路徑及 SHA-256。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 3,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 2,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "要求多人共用驗收場景",
+      "share": 3
+    },
+    "regression.iteration": {
+      "parent": "regression",
+      "name": "問題追溯、保留項與複驗",
+      "sources": [
+        "SKILL.md#每一階段的迭代與美術檢查表",
+        "SKILL.md#先找這次要改的部位",
+        "SKILL.md#建立基準、精修與交付驗收",
+        "SKILL.md#局部修改後的全身複查"
+      ],
+      "criteria": [
+        "逐列記規則、版本、觀察、修正與同條件結果；換候選重開受影響列，複查未改區與有意保留的特徵。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "regression.format_coverage": {
+      "parent": "regression",
+      "name": "逐格式與逐動作實查覆蓋",
+      "sources": [
+        "references/motion-and-clearance.md#驗證與停止條件",
+        "references/motion-and-clearance.md#全動作逐幀修形與驗收",
+        "references/motion-and-clearance.md#服裝問題幀與動作切換",
+        "references/body-motion-fitting.md#試裝與逐幀判定"
+      ],
+      "criteria": [
+        "逐格式核對應驗與實驗片段、幀數與配對。證據缺口影響覆蓋；已觀察缺陷由其負責列評分。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 4,
+        "color": 0,
+        "surface": 0,
+        "assembly": 5,
+        "readability": 0,
+        "integrity": 2,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "delivery.rebuild": {
+      "parent": "delivery",
+      "name": "可編輯生成來源與參數",
+      "sources": [
+        "SKILL.md#新建角色的處理順序",
+        "SKILL.md#交付"
+      ],
+      "criteria": [
+        "保存底座版本、形變參數、曲線控制點、截面、厚度、原點及左右差異；依來源重建後，以原地標核對位置與剪影。"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "when": "使用參數化底座、截面或生成器",
+      "share": 3
+    },
+    "reference.blind": {
+      "parent": "reference",
+      "name": "盲建初稿與推估區",
+      "sources": [
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "criteria": [
+        "確認未看現版前已有鎖定的初稿、輸入與時間紀錄，未畫出的深度與光澤標明推估。"
+      ],
+      "when": "任務明確指定盲建",
+      "share": 3
+    },
+    "clothes_only.isolation": {
+      "parent": "clothes_only",
+      "name": "純服裝（人體透明）・隔離狀態",
+      "criteria": [
+        "隱去皮膚、五官、頭髮與身體投影，保留骨架驅動全部應受測衣件。查袖口、內層、固定端、衣襬和吊物。",
+        "使用該狀態專屬的正側背與連續動作證據，記錄交付格式、動作、幀段及最差部位。",
+        "動作中無異常拉扯、塌陷、翻面、跳變或錯位。依部位及材質量測變形並在峰值前後回看輪廓，發現異常修正後重測。",
+        "只評此狀態顯露的本地形變、輪廓及跨層關係。共用骨架缺陷引用片段列。"
+      ],
+      "weights": {
+        "geometry": 3,
+        "spatial": 3,
+        "temporal": 4,
+        "color": 2,
+        "surface": 3,
+        "assembly": 5,
+        "readability": 2,
+        "integrity": 4,
+        "detail": 4,
+        "fold": 5,
+        "physics": 5
+      },
+      "sources": [
+        "references/body-and-wardrobe.md#換裝與空身素體實測"
+      ],
+      "share": 5,
+      "targets": {
+        "temporal": "隔離狀態本地動作一致性｜逐幀追蹤該狀態皮面或衣層相對宿主的變形、錯層與回復；共用骨姿接縫引用負責片段。"
+      }
+    },
+    "body_only.isolation": {
+      "parent": "body_only",
+      "name": "空身（全卸裝）・隔離狀態",
+      "criteria": [
+        "卸除衣物鞋襪與所有穿戴件並還原遮體，保留頭身、雙手足與正常骨架。查肩腋、肘腕、骨盆臀、膝踝及手足。",
+        "使用該狀態專屬的正側背與連續動作證據，記錄交付格式、動作、幀段及最差部位。",
+        "動作中無異常拉扯、塌陷、翻面、跳變或錯位。依部位及材質量測變形並在峰值前後回看輪廓，發現異常修正後重測。",
+        "只評此狀態顯露的本地形變、輪廓及跨層關係。共用骨架缺陷引用片段列。"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 4,
+        "temporal": 5,
+        "color": 2,
+        "surface": 2,
+        "assembly": 4,
+        "readability": 2,
+        "integrity": 3,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "sources": [
+        "references/body-and-wardrobe.md#換裝與空身素體實測"
+      ],
+      "share": 5,
+      "targets": {
+        "temporal": "隔離狀態本地動作一致性｜逐幀追蹤該狀態皮面或衣層相對宿主的變形、錯層與回復；共用骨姿接縫引用負責片段。"
+      }
+    },
+    "rig.skin": {
+      "parent": "rig",
+      "name": "蒙皮權重與固定姿勢變形",
+      "weights": {
+        "geometry": 3,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 4,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "sources": [
+        "references/body-motion-fitting.md#骨架來源與素體",
+        "references/mocap-retarget.md#先建立修前基準，再調骨架",
+        "references/mocap-retarget.md#把來源動作套到每一副目標骨架"
+      ],
+      "criteria": [
+        "檢查未綁點、權重正規化及骨段影響範圍；鎖定骨姿評蒙皮特有的崩形。素體輪廓和片段骨姿接縫各回其負責列。"
+      ],
+      "share": 5
+    },
+    "reference.alignment": {
+      "parent": "reference",
+      "name": "參考圖同向與地標對位",
+      "criteria": [
+        "記錄眼心、頦底等地標、比例尺、遮擋、相機曝光及可複拍條件。"
+      ],
+      "sources": [
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 4,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5
+    },
+    "limbs.segments": {
+      "parent": "limbs",
+      "name": "四肢局部比例與左右對稱",
+      "criteria": [
+        "逐側量上下臂、大小腿、腕踝截面，核對綁定姿勢與設定地標；全身頭身比歸素體。"
+      ],
+      "sources": [
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "weights": {
+        "geometry": 5,
+        "spatial": 4,
+        "temporal": 0,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "material.response": {
+      "parent": "material",
+      "name": "反光、透明度與材質層次",
+      "criteria": [
+        "固定底色換光，比皮膚、髮、布、皮革與金屬的反光、粗糙度、法線及透光。"
+      ],
+      "sources": [
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 0,
+        "color": 0,
+        "surface": 5,
+        "assembly": 0,
+        "readability": 2,
+        "integrity": 0,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 3
+    },
+    "delivery.parity": {
+      "parent": "delivery",
+      "name": "重匯後的外觀與播放差異",
+      "criteria": [
+        "比對原生與各交付格式的尺度、姿勢、材質、套裝與播放；只對輸出後新增的差異給低分。"
+      ],
+      "sources": [
+        "SKILL.md#建立基準、精修與交付驗收"
+      ],
+      "weights": {
+        "geometry": 0,
+        "spatial": 3,
+        "temporal": 4,
+        "color": 0,
+        "surface": 3,
+        "assembly": 0,
+        "readability": 0,
+        "integrity": 5,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "share": 5,
+      "targets": {
+        "temporal": "匯出播放一致性｜逐幀比較來源和重匯資料，只評匯出引入的差異。"
+      }
+    }
+  },
+  "part_weight_overrides": {
+    "rigid": {
+      "fold": 0,
+      "assembly": 5,
+      "detail": 5
+    },
+    "flexible": {
+      "fold": 0,
+      "physics": 5
+    },
+    "cloth": {
+      "fold": 5,
+      "physics": 5
+    },
+    "cycle": {}
+  },
+  "inventory_templates": {
+    "motion": {
+      "name": "動作、轉場與次級動態",
+      "weights": {
+        "geometry": 0,
+        "spatial": 0,
+        "temporal": 5,
+        "color": 0,
+        "surface": 0,
+        "assembly": 0,
+        "readability": 3,
+        "integrity": 3,
+        "detail": 0,
+        "fold": 0,
+        "physics": 0
+      },
+      "criteria": [
+        "對齊來源與輸出時間、循環標記及事件前後幀，比局部角速度、支撐腳切換、重取樣與烘焙，追蹤實際播放路徑。",
+        "逐幀驗該實際片段完整循環、末接首姿勢與速度、根位移與事件；依功能套用專項。"
+      ],
+      "sources": [
+        "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因"
+      ],
+      "share": 5
+    },
+    "hair": {
+      "name": "髮型與頭飾",
+      "weights": {
+        "geometry": 5,
+        "spatial": 5,
+        "temporal": 3,
+        "color": 3,
+        "surface": 2,
+        "assembly": 4,
+        "readability": 3,
+        "integrity": 0,
+        "detail": 4,
+        "fold": 0,
+        "physics": 4
+      },
+      "criteria": [
+        "只對該件量厚度、外形及宿主接合。固定端量嵌入與漂移，自由端量加速、制動與回穩；可拆件驗拆回，與整髮束群剪影分開。"
+      ],
+      "sources": [
+        "references/character-fit.md#頭帶與穿戴層次",
+        "references/contact-check.md#在 Blender 中驗證接點",
+        "references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
+      ],
+      "share": 5,
+      "targets": {
+        "temporal": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。"
+      }
+    },
+    "wardrobe": {
+      "name": "服裝、鞋靴、配件與裝備",
+      "weights": {
+        "geometry": 3,
+        "spatial": 3,
+        "temporal": 3,
+        "color": 3,
+        "surface": 3,
+        "assembly": 5,
+        "readability": 2,
+        "integrity": 0,
+        "detail": 5,
+        "fold": 4,
+        "physics": 4
+      },
+      "criteria": [
+        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。"
+      ],
+      "sources": [
+        "references/body-and-wardrobe.md#先放固定端，再做自由端",
+        "references/contact-check.md#在 Blender 中驗證接點",
+        "references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
+        "references/body-and-wardrobe.md#分件與材質清單",
+        "references/body-and-wardrobe.md#裁片與材質",
+        "references/body-and-wardrobe.md#門襟與鞋靴比例",
+        "references/character-fit.md#裁片、靴面與紋路",
+        "references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
+      ],
+      "share": 5,
+      "targets": {
+        "temporal": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。"
+      }
+    }
+  },
+  "clip_profiles": {
+    "run": {
+      "criteria": [
+        "檢查承重與騰空、肩髖反向、沉肩、視線、肘距、拳眼與擺腳間隙。"
+      ],
+      "sources": [
+        "references/motion-and-clearance.md#跑步擺臂與五指",
+        "references/mocap-retarget.md#把來源動作套到每一副目標骨架"
+      ]
+    },
+    "jump": {
+      "criteria": [
+        "分起跳、頂點、落地及恢復觀測骨盆水平漂移、垂直起伏與左右足支撐。"
+      ],
+      "sources": [
+        "references/mocap-retarget.md#把來源動作套到每一副目標骨架",
+        "references/character-fit.md#腿長、承重與遊戲動作"
+      ]
+    },
+    "support": {
+      "criteria": [
+        "分蹲下、承重、起身追蹤左右髖膝踝與腳尖方向，量赤腳或鞋底支點、漂移及內腿超限邊數；峰值前後連看雙側與全身。"
+      ],
+      "sources": [
+        "references/body-motion-fitting.md#深蹲、翻滾與起身",
+        "references/character-fit.md#腿長、承重與遊戲動作",
+        "references/quality-gate.md#完整循環與逐層檢查"
+      ]
+    },
+    "idle": {
+      "criteria": [
+        "固定側面與臉部近照，逐幀量頭頸俯仰、骨盆偏移、胸廓呼吸及雙腳對地漂移，含首尾。"
+      ],
+      "sources": [
+        "references/motion-and-clearance.md#待機視線、承重與接地",
+        "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因"
+      ]
+    },
+    "roll": {
+      "criteria": [
+        "逐幀記起勢、收身、滾轉、接地、起身與可再次翻滾的恢復；核對末接首局部姿勢、速度及世界根位移。"
+      ],
+      "sources": [
+        "references/body-motion-fitting.md#深蹲、翻滾與起身",
+        "references/character-fit.md#腿長、承重與遊戲動作",
+        "references/quality-gate.md#完整循環與逐層檢查"
+      ]
+    }
+  },
+  "clip_aliases": {
+    "chr_run": "run",
+    "chr_jump": "jump",
+    "deep_squat": "support",
+    "chr_idle": "idle",
+    "squat_to_stand": "support",
+    "chr_roll_dodge": "roll"
+  }
+}

@@ -110,3 +110,9 @@ blender -b -t 4 --python build_character.py -- --spec parameters.json
 優先 P0/P1，建立穩定 A 底座，再用 C 實現服裝與特殊造型；D 的開源 AI 配件後端只在 GPU、授權及品質驗證通過後啟用。若只允許 Astra 一種 AI 模型，D 採 A+C，不部署額外權重。此路線保留現行角色 Image-to-3D 的立繪導向，不會把文字生成的粗略人形當正式成果。
 
 待決：通用模板是否准許、研發 Drive 隔離位置、目標遊戲效能預算、骨架映射及相依版本。本文尚未安裝或運行 Blender/Colab、尚未驗證模型授權的所有相依項或實際產出；不代表已修改正式管線或完成遊戲資產。
+
+## 現有實作與建模入口
+
+[共用 ACG 生成器](../../tools/acg-character/build.py) 已使用 MPFB 參數與骨架建立人體，再用 Blender 腳本建立髮衣，具備本文 D 的 A+C 組合。個別角色也可能由截面網格起建，判定時應追溯該候選的來源及後續編修。上述工程比較尚待同條件實測。
+
+實作沿用[角色建模技能](../../.agents/skills/blender-anime-character/SKILL.md)的一套流程，由同一素體依序完成部件、試裝與動作複驗。後續比較以該角色基準和本輪候選為一組。

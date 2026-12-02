@@ -58,6 +58,10 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
   <div id="sourceTools" class="tools" role="group" aria-label="展示來源">
     <label for="version">版本</label>
     <select id="version"><option value="">選擇角色版本</option></select>
+    <span id="wardrobeTools" hidden>
+      <select id="wardrobeSlot" aria-label="換裝部位"></select>
+      <select id="wardrobeStyle" aria-label="衣件款式"><option value="original">原款</option><option value="alternate">旅行款</option><option value="off">卸下</option></select>
+    </span>
     <span id="sourceNote" role="status" hidden></span>
   </div>
   <input id="files" type="file" accept=".glb,image/*" multiple hidden>
@@ -315,7 +319,7 @@ function classify(mesh, arjun) {
   return garment ? ["clothes",garment] : ["unspecified",""];
 }
 
-function inspectAsset(gltf) {
+async function inspectAsset(gltf) {
   const model = gltf.scene;
   model.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(model);
@@ -335,18 +339,39 @@ function inspectAsset(gltf) {
   });
   const namedArjun = definitions.some(({name}) => /^Ivory sleeveless standing-collar tunic/i.test(name))
     && definitions.some(({name}) => /^Layered sandal sole/i.test(name));
-  const meshInfo = definitions.map(definition => {
+  const variants = new Map();
+  const meshInfo = await Promise.all(definitions.map(async definition => {
     const [layer,garment] = classify(definition,namedArjun);
-    return {mesh:definition.mesh,skin:definition.skin,layer,garment};
-  });
+    const mesh = definition.mesh;
+    const slot = definition.userData.wardrobeSlot;
+    const pair = definition.userData.wardrobeMeshes;
+    if (!slot || !Array.isArray(pair)) return {mesh,skin:definition.skin,layer,garment};
+    const alternateId = pair[1];
+    if (!variants.has(alternateId)) variants.set(alternateId,gltf.parser.getDependency("mesh",alternateId));
+    const alternate = await variants.get(alternateId);
+    const part = alternate.isMesh ? alternate : alternate.children[mesh.parent.children.indexOf(mesh)];
+    if (!part?.isMesh) throw new Error("替代衣件缺少對應裁片 " + slot);
+    const material = part.material.clone();
+    for (const flag of ["skinning","morphTargets","morphNormals"]) material[flag] = mesh.material[flag];
+    return {mesh,skin:definition.skin,layer,garment,slot,baseGeometry:mesh.geometry,baseMaterial:mesh.material,
+      alternateGeometry:part.geometry,alternateMaterial:material};
+  }));
   const names = new Map(gltf.animations.map(clip => [clip.name.toLowerCase().replace(/[\s.-]+/g,"_"),clip]));
   const clips = Object.fromEntries(Object.entries(motions).map(([id,[,,aliases]]) => [id,aliases.map(name => names.get(name)).find(Boolean)]));
   return {
-    model, meshInfo, bones, clips,
+    model, meshInfo, bones, clips, outfit:new Map(), hasWardrobe:variants.size > 0, variantSources:await Promise.all(variants.values()),
     center:bounds.getCenter(new THREE.Vector3()), height:bounds.getSize(new THREE.Vector3()).y || 1,
     layers:new Set(meshInfo.map(info => info.layer)),
     garments:new Set(meshInfo.map(info => info.garment).filter(Boolean)),
   };
+}
+
+function disposeWardrobeAsset(item) {
+  $("wardrobeTools").hidden = true;
+  if (!item) return;
+  disposeModel(item.model);
+  item.variantSources.forEach(disposeModel);
+  item.meshInfo.forEach(entry => entry.alternateMaterial?.dispose());
 }
 
 function disposeModel(model) {
@@ -485,12 +510,25 @@ function updateControls() {
   setButton("camera-reset","重設鏡頭",undefined,!asset ? "等待模型載入" : "");
 }
 
+const wardrobeLabels = {scarf:"領巾",ribbon:"髮結",hairpin:"髮夾",earrings:"耳飾",cap:"帽子",hood:"帽兜",shirt:"上衣／內搭",jacket:"外套",sleeves:"袖件",skirt:"褶裙",shorts:"短褲",waistwrap:"腰繩",belt:"腰帶",bedroll:"睡墊",backpack:"背包",pouch:"腰包",legbag:"腿包",cargo:"工裝袋",watch:"腕帶",gloves:"手套",socks:"襪子",boots:"鞋靴",headphones:"耳機",console:"掌機",charm:"吊飾",cup:"掛杯",gems:"繩網寶石"};
+$("wardrobeSlot").onchange = () => { $("wardrobeStyle").value = asset?.outfit.get($("wardrobeSlot").value) || "original"; };
+$("wardrobeStyle").onchange = () => { if (asset) { asset.outfit.set($("wardrobeSlot").value,$("wardrobeStyle").value); applyVisibility(); } };
+
 function applyVisibility() {
   for (const view of views.filter(view => view.scene)) {
     view.garmentMeshes = [];
     for (const entry of view.meshes) {
       const {mesh,layer,garment} = entry;
       mesh.visible = state.layer === "dressed" || (layer === state.layer && (layer !== "clothes" || state.part === "full" || garment === state.part));
+      if (state.layer === "body" && layer === "hair" && asset.hasWardrobe) mesh.visible = true;
+      if (entry.slot) {
+        const style = asset.outfit.get(entry.slot) || "original";
+        const geometry = style === "alternate" ? entry.alternateGeometry : entry.baseGeometry;
+        if (mesh.geometry !== geometry) entry.samples = undefined;
+        mesh.geometry = geometry;
+        mesh.material = style === "alternate" ? entry.alternateMaterial : entry.baseMaterial;
+        mesh.visible &&= style !== "off";
+      }
       if (mesh.visible && state.layer === "clothes" && state.part !== "full") {
         view.garmentMeshes.push(entry);
         entry.samples ||= poseSamples(mesh.geometry);
@@ -506,7 +544,7 @@ function selectPart(id) { state.part = id; zoom = 1; applyVisibility(); }
 async function loadModel(source, preserve = false) {
   const revision = ++loadRevision;
   clearViews();
-  if (asset) disposeModel(asset.model);
+  disposeWardrobeAsset(asset);
   asset = null;
   updateControls();
   $("modelMessage").hidden = false;
@@ -520,7 +558,13 @@ async function loadModel(source, preserve = false) {
     if (data instanceof Blob) blobUrl = URL.createObjectURL(data);
     gltf = await new THREE.GLTFLoader().loadAsync(blobUrl || data);
     if (revision !== loadRevision) { disposeModel(gltf.scene); return; }
-    asset = inspectAsset(gltf);
+    const nextAsset = await inspectAsset(gltf);
+    if (revision !== loadRevision) { disposeModel(nextAsset.model); nextAsset.variantSources.forEach(disposeModel); nextAsset.meshInfo.forEach(e => e.alternateMaterial?.dispose()); return; }
+    asset = nextAsset;
+    const slots = [...new Set(asset.meshInfo.map(e => e.slot).filter(Boolean))];
+    $("wardrobeSlot").replaceChildren(...slots.map(id => new Option(wardrobeLabels[id] || id,id)));
+    $("wardrobeStyle").value = "original";
+    $("wardrobeTools").hidden = !slots.length;
     if (!preserve) {
       state.layer = "dressed";
       state.part = "full";
@@ -848,7 +892,7 @@ async function refreshVersions(force = false) {
     }
     ++loadRevision;
     clearViews();
-    if (asset) disposeModel(asset.model);
+    disposeWardrobeAsset(asset);
     asset = null;
     currentKey = "";
     currentSubject = target || "";

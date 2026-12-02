@@ -1,0 +1,413 @@
+import contextlib
+import importlib.util
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+tool = Path(__file__).resolve().parents[1] / "acg-character/quality_gate.py"
+spec = importlib.util.spec_from_file_location("quality_gate", tool)
+gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gate)
+
+
+class CharacterQualityGateTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        base = Path(tmp.name)
+        asset, proof = base / "candidate", base / "render"
+        asset.write_bytes(b"model")
+        proof.write_bytes(b"evidence")
+        self.path = base / "card.json"
+        self.rubric = json.loads(gate.RUBRIC.read_text(encoding="utf8"))
+        manifest = base / "inventory.json"
+        manifest.write_text(json.dumps({"wardrobe": {"Coat": "cloth", "Clasp": "rigid"},
+                                        "hair": {"Locks": "flexible"}, "motion": {"Roll": "roll", "chr_jump": "cycle", "chr_run": "cycle", "squat_to_stand": "cycle", "chr_idle": "cycle"}}), encoding="utf8")
+        gate.create(SimpleNamespace(inventory=manifest, card=self.path, scope="full", items=["all"],
+                                    assets=[asset], evidence=[proof]), self.rubric)
+        self.card = json.loads(self.path.read_text(encoding="utf8"))
+        self.card["reviewer"] = "reviewer"
+        for item, row in self.card["review"].items():
+            row["issues"] = []
+            for dim in row.keys() - {"issues", "criteria"}:
+                row[dim].update(score=10, note="Verified at designated view", evidence=["render"])
+
+    def result(self):
+        self.path.write_text(json.dumps(self.card), encoding="utf8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            return gate.check(self.path, self.rubric)
+
+    def test_all_dimensions_and_items_required(self):
+        self.assertEqual(self.result(), 0)
+        cell = self.card["review"]["hair/Locks"]["spatial"]
+        for score in (0, 4, 7, None):
+            with self.subTest(score=score):
+                cell["score"] = score
+                self.assertEqual(self.result(), 1)
+        cell["score"] = 8
+        self.assertEqual(self.result(), 0)
+        cell["evidence"] = []
+        self.assertEqual(self.result(), 1)
+
+    def test_weighted_grade_and_excluded_dimensions(self):
+        row = self.card["review"]["reference.alignment"]
+        self.assertNotIn("fold", row)
+        row["geometry"]["score"] = 8
+        self.path.write_text(json.dumps(self.card), encoding="utf8")
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(gate.check(self.path, self.rubric), 0)
+        self.assertIn("reference.alignment　通過　加權分 8.89/10", output.getvalue())
+        row["fold"] = row["geometry"].copy()
+        with self.assertRaisesRegex(ValueError, "dimensions mismatch"):
+            self.result()
+
+    def test_card_cannot_override_weights(self):
+        self.card["review"]["motion/Roll"]["temporal"]["weight"] = 0
+        with self.assertRaisesRegex(ValueError, "weight mismatch"):
+            self.result()
+
+    def test_open_and_unreviewed_existing_issues(self):
+        for issues in (["clipping"], None):
+            self.card["review"]["motion/Roll"]["issues"] = issues
+            self.assertEqual(self.result(), 1)
+
+    def test_no_dropped_item_in_full_review(self):
+        self.card["items"].remove("hair")
+        self.assertNotIn("hair", self.card["review"])
+        with self.assertRaises(ValueError):
+            self.result()
+
+    def test_replaced_evidence_or_asset_invalidates_reviews(self):
+        for name in ("candidate", "render"):
+            with self.subTest(name=name):
+                path = self.path.parent / name
+                original = path.read_bytes()
+                path.write_bytes(b"replaced")
+                with self.assertRaises(ValueError):
+                    self.result()
+                path.write_bytes(original)
+
+    def test_invalid_scores_and_unknown_evidence(self):
+        cell = self.card["review"]["hair/Locks"]["geometry"]
+        for invalid in (True, 11, -1, "3"):
+            cell["score"] = invalid
+            with self.assertRaises(ValueError):
+                self.result()
+        cell.update(score=8, evidence=["unregistered"])
+        with self.assertRaises(ValueError):
+            self.result()
+
+
+    def test_each_required_hair_dimension_blocks_independently(self):
+        for dim in ("geometry", "spatial", "temporal", "color", "surface", "assembly", "readability"):
+            with self.subTest(dim=dim):
+                cell = self.card["review"]["hair/Locks"][dim]
+                cell["score"] = 7
+                self.assertEqual(self.result(), 1)
+                cell["score"] = 10
+
+    def test_isolated_wardrobe_and_body_require_separate_motion_evidence(self):
+        for item in ("clothes_only", "body_only"):
+            with self.subTest(item=item):
+                self.assertGreater(self.rubric["items"]["body_only.tissue" if item == "body_only" else item + ".isolation"]["weights"]["physics"], 0)
+                cell = self.card["review"][item + ".isolation"]["temporal"]
+                proof = cell["evidence"]
+                cell["evidence"] = []
+                self.assertEqual(self.result(), 1)
+                cell["evidence"] = proof
+                self.assertEqual(self.result(), 0)
+
+    def test_part_and_motion_grades_block_independently(self):
+        for item, dimension in (("wardrobe/Coat", "fold"), ("wardrobe/Clasp", "detail"),
+                                ("hair/Locks", "physics"), ("motion/Roll", "temporal")):
+            cell = self.card["review"][item][dimension]
+            cell["score"] = 7
+            self.assertEqual(self.result(), 1)
+            cell["score"] = cell["minimum"]
+        self.assertNotIn("fold", self.card["review"]["wardrobe/Clasp"])
+        self.assertEqual(self.result(), 0)
+        del self.card["review"]["wardrobe/Coat"]
+        with self.assertRaises(ValueError):
+            self.result()
+
+    def test_missing_inventory_cannot_pass_an_aggregate_review(self):
+        del self.card["inventory"]
+        self.card["review"] = {k: v for k, v in self.card["review"].items() if "/" not in k}
+        self.assertEqual(self.result(), 1)
+
+    def test_partial_scope_expands_and_cannot_drop_a_specialist_check(self):
+        args = SimpleNamespace(card=self.path.with_name("face.json"), scope="face", items=["face"],
+                               assets=[self.path.parent / "candidate"], evidence=[self.path.parent / "render"])
+        gate.create(args, self.rubric)
+        card = json.loads(args.card.read_text(encoding="utf8"))
+        expected = {k for k, v in self.rubric["items"].items() if v.get("parent") == "face"}
+        self.assertEqual(set(card["items"]), {"face", *expected})
+        self.assertIn("face.morphs", expected)
+        card["items"].remove("face.morphs")
+        del card["review"]["face.morphs"]
+        args.card.write_text(json.dumps(card), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "Missing checks"):
+            gate.check(args.card, self.rubric)
+
+    def test_specialist_low_or_missing_score_blocks_a_passing_parent(self):
+        cell = self.card["review"]["face.morphs"]["temporal"]
+        for value in (7, None):
+            cell["score"] = value
+            self.assertEqual(self.result(), 1)
+
+    def test_optional_scope_requires_reason_and_bound_evidence(self):
+        item = "rig.retarget"
+        for dim in self.card["review"][item].keys() - {"issues", "criteria"}:
+            self.card["review"][item][dim]["score"] = None
+        self.assertEqual(self.result(), 1)
+        self.card["not_applicable"][item] = {"reason": "mesh-only edit", "evidence": ["render"]}
+        self.assertEqual(self.result(), 0)
+        self.card["not_applicable"][item]["evidence"] = ["absent"]
+        with self.assertRaisesRegex(ValueError, "registered evidence"):
+            self.result()
+        self.card["not_applicable"] = {"face.profile": {"reason": "skip", "evidence": ["render"]}}
+        with self.assertRaisesRegex(ValueError, "only conditional"):
+            self.result()
+
+    def test_section_sources_resolve_and_cover_subject_chapters(self):
+        base = gate.RUBRIC.parents[1]
+        chapters = {}
+        for path in [base / "SKILL.md", *(base / "references").glob("*.md")]:
+            sections = set()
+            fence = None
+            for line in path.read_text(encoding="utf8").splitlines():
+                if line.startswith(("```", "~~~")):
+                    fence = None if fence else line[:3]
+                elif not fence and line.startswith(("# ", "## ", "### ")):
+                    sections.add(line.split(" ", 1)[1])
+            chapters[path.relative_to(base).as_posix()] = sections
+        covered = set()
+        for key, spec in self.rubric["items"].items():
+            if "parent" not in spec:
+                continue
+            self.assertIn(spec["parent"], self.rubric["items"], key)
+            for source in spec["sources"]:
+                path, heading = source.split("#", 1)
+                self.assertIn(heading, chapters[path], key)
+                covered.add(source)
+        for spec in [*self.rubric["inventory_templates"].values(), *self.rubric["clip_profiles"].values()]:
+            for source in spec["sources"]:
+                path, heading = source.split("#", 1)
+                self.assertIn(heading, chapters[path])
+                covered.add(source)
+        for path, headings in chapters.items():
+            if path.endswith("quality-gate.md"):
+                continue  # Defines scoring mechanics shared by every row.
+            text = (base / path).read_text(encoding="utf8")
+            for heading in headings:
+                if ("## " + heading) in text or len(headings) == 1:
+                    self.assertIn(path + "#" + heading, covered)
+
+    def report(self):
+        self.path.write_text(json.dumps(self.card), encoding="utf8")
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            status = gate.check(self.path, self.rubric)
+        return status, output.getvalue()
+
+    def test_parent_grade_and_acceptance_are_independent(self):
+        # Alignment and brief have different shares; other reference checks stay at ten.
+        row = self.card["review"]["reference.alignment"]
+        row["geometry"].update(score=6, finding="landmark-offset")
+        expected_leaf = (6 * 5 + 10 * 4) / 9
+        specs = self.rubric["items"]
+        total = sum(spec["share"] for spec in specs.values() if spec.get("parent") == "reference")
+        expected = 10 - (10 - expected_leaf) * specs["reference.alignment"]["share"] / total
+        status, report = self.report()
+        self.assertEqual(status, 1)
+        self.assertIn(f"參考與對位　待修　加權分 {expected:.2f}/10", report)
+        row["geometry"].update(score=None, finding="")
+        self.assertIn("參考與對位　待補證　加權分 待補證", self.report()[1])
+
+    def test_parent_cannot_be_excluded(self):
+        self.card["not_applicable"]["wardrobe"] = {"reason": "skip", "evidence": ["render"]}
+        with self.assertRaisesRegex(ValueError, "Invalid exclusions"):
+            self.result()
+
+    def test_one_owner_and_cross_state_blocker(self):
+        roll = self.card["review"]["motion/Roll"]["temporal"]
+        roll.update(score=5, finding="roll-seam")
+        self.card["blocked_by"]["clothes_only.isolation"] = ["motion/Roll"]
+        status, report = self.report()
+        self.assertEqual(status, 1)
+        self.assertIn("純服裝（人體透明）　受阻於 motion/Roll　加權分 10.00/10", report)
+        self.card["review"]["body_only.isolation"]["temporal"].update(score=6, finding="roll-seam")
+        with self.assertRaisesRegex(ValueError, "duplicate finding"):
+            self.result()
+
+    def test_same_kind_mesh_count_does_not_change_group_share(self):
+        self.card["review"]["wardrobe/Clasp"]["detail"]["score"] = 8
+        before = self.report()[1]
+        manifest = self.path.parent / "inventory.json"
+        data = json.loads(manifest.read_text())
+        data["wardrobe"]["Clasp2"] = "rigid"
+        manifest.write_text(json.dumps(data))
+        self.card["evidence"]["inventory.json"] = gate.digest(manifest)
+        self.card["review"]["wardrobe/Clasp2"] = self.card["review"]["wardrobe/Clasp"].copy()
+        after = self.report()[1]
+        label = self.rubric["items"]["wardrobe"]["name"] + "　"
+        self.assertEqual(next(x for x in before.splitlines() if x.startswith(label)),
+                         next(x for x in after.splitlines() if x.startswith(label)))
+
+    def test_extra_actions_do_not_score_and_missing_basic_action_blocks(self):
+        manifest = self.path.parent / "inventory.json"
+        data = json.loads(manifest.read_text())
+        data["motion"]["chr_knockdown"] = "cycle"
+        del data["motion"]["squat_to_stand"]
+        manifest.write_text(json.dumps(data))
+        self.card["evidence"]["inventory.json"] = gate.digest(manifest)
+        del self.card["review"]["motion/squat_to_stand"]
+        status, report = self.report()
+        self.assertEqual(status, 1)
+        self.assertIn("待補基本動作 support", report)
+        self.assertNotIn("motion/chr_knockdown", report)
+
+    def test_custom_clip_expands_profile_once(self):
+        rows = gate.inspection_rows(self.rubric, ["motion"], {"motion": {"Dive": "roll"}})
+        self.assertEqual(list(rows), ["motion/Dive"])
+        self.assertIn(self.rubric["clip_profiles"]["roll"]["criteria"][0], rows["motion/Dive"]["criteria"])
+        self.assertNotIn("motion.roll", self.card["review"])
+
+    def test_v4_card_requires_new_grades(self):
+        self.card["version"] = 4
+        with self.assertRaisesRegex(ValueError, "version"):
+            self.result()
+
+    def test_legacy_card_requires_reassessment(self):
+        del self.card["version"]
+        with self.assertRaisesRegex(ValueError, "version"):
+            self.result()
+
+    def test_separate_floor_and_weighted_average(self):
+        cell = self.card["review"]["wardrobe/Clasp"]["readability"]
+        self.assertEqual(cell["minimum"], 7)
+        cell["score"] = 7
+        self.assertEqual(self.result(), 0)
+        cell["minimum"] = 6
+        with self.assertRaisesRegex(ValueError, "minimum mismatch"):
+            self.result()
+        cell["minimum"] = 7
+        row = self.card["review"]["delivery.lod_cost"]
+        for dim in row.keys() - {"issues", "criteria"}:
+            row[dim]["score"] = row[dim]["minimum"]
+        self.assertEqual(self.result(), 1)
+
+    def test_group_coverage_and_member_failure(self):
+        self.result()
+        groups = self.path.with_name("groups.json")
+        groups.write_text(json.dumps({"kit": ["wardrobe/Coat","wardrobe/Clasp"], "locks": ["hair/Locks"]}))
+        target = self.path.with_name("grouped.json")
+        gate.regroup(SimpleNamespace(card=target, source=self.path, groups=groups), self.rubric)
+        self.path = target
+        self.card = json.loads(target.read_text(encoding="utf8"))
+        self.assertEqual(self.result(), 1)
+        for label,members in json.loads(groups.read_text()).items():
+            self.card["group_review"][label]["checked_members"] = members
+        row = self.card["review"]["wardrobe/Clasp"]
+        cell = row.pop("detail")
+        self.card["group_review"]["kit"]["dimensions"]["detail"].update(score=9,note="Checked all fasteners",evidence=["render"])
+        self.assertEqual(self.result(), 0)
+        row["detail"] = {**cell, "score": 8, "finding": "clasp outline"}
+        self.assertEqual(self.result(), 1)
+        row["detail"] = cell
+        row["issues"] = ["Cannot swap the clasp"]
+        self.assertEqual(self.result(), 1)
+
+    def test_fixed_eight_legacy_card(self):
+        self.card.pop("policy_sha256")
+        for row in self.card["review"].values():
+            for dim in row.keys() - {"issues", "criteria"}:
+                row[dim].pop("minimum")
+        self.card["review"]["wardrobe/Clasp"]["detail"]["score"] = 8
+        self.assertEqual(self.result(), 0)
+
+    def test_grouped_init_is_sparse_and_preserves_material_applicability(self):
+        groups = self.path.with_name("groups.json")
+        args = SimpleNamespace(card=self.path.with_name("kit.json"), groups=groups, scope="wardrobe",
+                               items=["wardrobe"], assets=[self.path.parent / "candidate"],
+                               evidence=[self.path.parent / "render"], inventory=self.path.with_name("kit-inventory.json"))
+        args.inventory.write_text(json.dumps({"wardrobe": {"Coat": "cloth", "Clasp": "rigid"}}))
+        groups.write_text(json.dumps({"kit": ["wardrobe/Coat", "wardrobe/Clasp"]}))
+        gate.create(args, self.rubric)
+        card = json.loads(args.card.read_text(encoding="utf8"))
+        self.assertEqual(set(card["review"]["wardrobe/Clasp"]), {"issues", "criteria"})
+        cells = card["group_review"]["kit"]["dimensions"]
+        self.assertIn("fold", cells)
+        rows = gate.inspection_rows(self.rubric, card["items"], json.loads(args.inventory.read_text()))
+        gate.apply_groups(card, self.path.parent, rows, self.rubric, json.loads(gate.POLICY.read_text()))
+        self.assertNotIn("fold", card["review"]["wardrobe/Clasp"])
+        self.assertEqual(card["review"]["wardrobe/Coat"]["fold"]["minimum"], 9)
+        groups.write_text(json.dumps({"kit": ["wardrobe/Coat"]}))
+        with self.assertRaisesRegex(ValueError, "cover every"):
+            gate.create(args, self.rubric)
+        groups.write_text(json.dumps({"kit": ["wardrobe/Coat","wardrobe/Clasp"], "clip": ["wardrobe/Clasp"]}))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            gate.create(args, self.rubric)
+
+    def workflow(self, *args):
+        return subprocess.run([sys.executable, "-X", "utf8", str(tool), *map(str, args)],
+                              capture_output=True, encoding="utf8")
+
+    def test_direct_pair_matrix_and_worst_member(self):
+        base = self.path.parent
+        record = dict(item="wardrobe/Coat", baseline="v1", candidate="v2", target="fit",
+                      worst_member="clasp", worst_condition="roll",
+                      contacts=[{"slots": ["coat", "clasp"], "styles": {"coat": ["a", "b"], "clasp": ["x", "y"]}}])
+        cases = [["overall"], ["worst"]] + [["coat", a, "clasp", b, pose] for a in "ab"
+                                             for b in "xy" for pose in ("static", "worst_pose")]
+        record["observations"] = [dict(case=case, result="pass", note="same camera", evidence=["render"]) for case in cases]
+        def outcome():
+            self.path.write_text(json.dumps(record))
+            return self.workflow("preflight", self.path).returncode
+        self.assertEqual(outcome(), 0)
+        record["observations"][-1]["result"] = "fail"
+        self.assertEqual(outcome(), 1)
+        record["observations"].pop()
+        self.assertEqual(outcome(), 1)
+        (base / "render").unlink()
+        self.assertEqual(outcome(), 2)
+
+    def test_retention_and_evidence_reuse(self):
+        base = self.path.parent
+        record = dict(evidence="render", evidence_sha256=self.card["evidence"]["render"])
+        specs = {k: "c"*64 for k in ("component", "material", "rig", "motion", "capture")}
+        for side in ("source", "candidate"):
+            manifest = base / (side + "-inputs.json")
+            binding = dict(assets=self.card["assets"], evidence_sha256=record["evidence_sha256"], dependencies=specs)
+            manifest.write_text(json.dumps(binding))
+            self.card["evidence"][manifest.name] = gate.digest(manifest)
+            path = base / (side + ".json")
+            path.write_text(json.dumps(self.card))
+            record[side] = dict(card=path.name, manifest=manifest.name)
+        self.path.write_text(json.dumps(record))
+        self.assertEqual(self.workflow("reuse", self.path).returncode, 0)
+        specs["rig"] = "e"*64
+        manifest.write_text(json.dumps(binding))
+        self.assertEqual(self.workflow("reuse", self.path).returncode, 2)
+        self.card["evidence"][manifest.name] = gate.digest(manifest)
+        path.write_text(json.dumps(self.card))
+        self.assertEqual(self.workflow("reuse", self.path).returncode, 1)
+        self.assertEqual(self.workflow("retention", "--cards", path, "--expire", base / "render").returncode, 1)
+        self.assertEqual(self.workflow("retention", "--cards", path, "--expire", base / "expired").returncode, 0)
+        self.assertTrue((base / "render").is_file())
+
+    def test_progress_compares_actual_threshold_crossings(self):
+        old = self.path.with_name("previous.json")
+        cell = self.card["review"]["hair/Locks"]["spatial"]
+        cell.update(score=7, finding="shape", note="inspected")
+        old.write_text(json.dumps(self.card))
+        cell.update(score=8, finding="")
+        self.result()
+        result = self.workflow("progress", self.path, "--previous", old)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("hair/Locks/spatial 8/10", result.stdout)
+        self.assertIn("待補證 0", result.stdout)
