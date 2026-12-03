@@ -41,6 +41,7 @@ def inventory(files, parent):
 
 
 DETAIL_GROUPS = {"wardrobe", "hair", "motion"}
+PENDANT_LIMIT = 2
 
 
 def inspection_rows(rubric, items, source):
@@ -60,7 +61,22 @@ def inspection_rows(rubric, items, source):
             criteria = list(template["criteria"])
             sources = list(template["sources"])
             targets = dict(template.get("targets", {}))
-            if group == "wardrobe" and isinstance(kind, dict):
+            role = None
+            if group == "wardrobe" and isinstance(kind, dict) and "role" in kind:
+                require({"type", "role"} <= kind.keys() <= {"type", "role", "components"},
+                        f"{name}: independent parts cannot be garment details")
+                role = kind["role"]
+                require(role in ("backpack", "pendant"), f"{name}: unknown independent part role")
+                components = kind.get("components", [])
+                require(isinstance(components, list) and all(words(p) for p in components)
+                        and len(set(components)) == len(components)
+                        and not set(components).intersection(entries.keys() | part_names),
+                        f"{name}: invalid or reused independent part component")
+                part_names.update(components)
+                label = "背包" if role == "backpack" else "吊飾"
+                criteria.append(f"獨立{label}，整件驗收。" + (" 包含：" + "、".join(components) if components else ""))
+                kind = kind["type"]
+            elif group == "wardrobe" and isinstance(kind, dict):
                 require(set(kind) == {"type", "details"}, f"{name}: expected type and details")
                 details = kind["details"]
                 require(isinstance(details, list) and details and
@@ -98,7 +114,7 @@ def inspection_rows(rubric, items, source):
                 bucket = kind
             weights = {**template["weights"], **rubric["part_weight_overrides"][kind]}
             rows[f"{group}/{name}"] = {**template, "parent": group, "name": name, "weights": weights,
-                                      "criteria": criteria, "sources": sources, "bucket": bucket, "targets": targets}
+                                      "criteria": criteria, "sources": sources, "bucket": bucket, "targets": targets, "role": role}
     for item, row in rows.items():
         weights = row["weights"]
         require(set(weights) == set(rubric["dimensions"]) and
@@ -136,6 +152,8 @@ def configure_groups(card, path, base, rows):
         require(len(set(members)) == len(members) and set(members) <= eligible - seen,
                 f"{label}: unknown or duplicate member")
         require(len({rows[k]["parent"] for k in members}) == 1, f"{label}: mixed inventory categories")
+        require(len(members) == 1 or not any(rows[k].get("role") for k in members),
+                f"{label}: backpacks and pendants require individual review")
         seen.update(members)
         dimensions = dict.fromkeys(dim for k in members for dim, w in rows[k]["weights"].items() if w)
         shared[label] = {"checked_members": [], "dimensions": {
@@ -268,6 +286,10 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
             pending.add("motion")
             print("待補基本動作", ", ".join(sorted(missing_profiles)))
     passed = not pending
+    pendants = [row["name"] for row in rows.values() if row.get("role") == "pendant"]
+    if len(pendants) > PENDANT_LIMIT:
+        print(f"吊飾數量未通過：{len(pendants)} 件，上限 {PENDANT_LIMIT} 件。", "、".join(pendants))
+        passed = False
     if pending:
         print("待補逐項清單", ", ".join(sorted(pending)))
     exclusions = card["not_applicable"]

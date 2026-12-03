@@ -174,6 +174,29 @@ class CharacterQualityGateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "only conditional"):
             self.result()
 
+    def test_equipped_pendant_limit_counts_assemblies_and_excludes_backpack(self):
+        for count in (0, 1, 2, 3):
+            with self.subTest(count=count):
+                wardrobe = {"Pack": {"type": "flexible", "role": "backpack", "components": ["strap"]}}
+                for i in range(count):
+                    wardrobe[f"Charm {i}"] = {"type": "rigid", "role": "pendant", "components": [f"cord {i}"]}
+                manifest = self.path.parent / f"parts-{count}.json"
+                manifest.write_text(json.dumps({"wardrobe": wardrobe}), encoding="utf8")
+                path = self.path.parent / f"equipment-{count}.json"
+                gate.create(SimpleNamespace(inventory=manifest, card=path, scope="equipment", items=["wardrobe"],
+                                            assets=[self.path.parent/"candidate"], evidence=[self.path.parent/"render"]),
+                            self.rubric)
+                card = json.loads(path.read_text(encoding="utf8"))
+                card["reviewer"] = "reviewer"
+                for row in card["review"].values():
+                    row["issues"] = []
+                    for dim in row.keys() - {"issues", "criteria"}:
+                        row[dim].update(score=10, note="Checked", evidence=["render"])
+                path.write_text(json.dumps(card), encoding="utf8")
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(gate.check(path, self.rubric), int(count > 2))
+                self.assertEqual("吊飾數量未通過" in output.getvalue(), count > 2)
+
     def test_fixed_garment_details_share_only_owner_shape_and_color(self):
         owners = {"Coat": {"type": "cloth", "details": ["Pocket", "Belt"]}, "Cup": "rigid"}
         rows = gate.inspection_rows(self.rubric, ["wardrobe"], {"wardrobe": owners})

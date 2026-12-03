@@ -1,27 +1,37 @@
 {
   "wardrobe": {
-    "Backpack": "flexible",
+    "Backpack": {
+      "type": "flexible",
+      "role": "backpack",
+      "components": [
+        "Left pack strap",
+        "Left pack strap slider",
+        "Right pack strap",
+        "Right pack strap slider"
+      ]
+    },
     "Bow knot": "cloth",
     "Bow lower loop": "cloth",
     "Bow tail": "cloth",
     "Bow upper loop": "cloth",
     "CapPin": "rigid",
-    "CupHanger": "flexible",
-    "CupHanger ferrule": "rigid",
-    "FieldCup": "rigid",
+    "FieldCup": {
+      "type": "rigid",
+      "role": "pendant",
+      "components": [
+        "CupHanger",
+        "CupHanger ferrule"
+      ]
+    },
     "L_Boot": "flexible",
     "L_Cuff": "flexible",
     "L_Glove": "cloth",
     "L_Sock": "cloth",
-    "Left pack strap": "flexible",
-    "Left pack strap slider": "rigid",
     "North star hair pin": "rigid",
     "R_Boot": "flexible",
     "R_Cuff": "flexible",
     "R_Glove": "cloth",
     "R_Sock": "cloth",
-    "Right pack strap": "flexible",
-    "Right pack strap slider": "rigid",
     "SailorCap": "cloth",
     "ShortsWaist": {
       "type": "cloth",
@@ -30,7 +40,11 @@
         "Belt buckle"
       ]
     },
-    "Knotted crystal net and gems": "rigid",
+    "Knotted crystal net and gems": {
+      "type": "rigid",
+      "role": "pendant",
+      "components": []
+    },
     "Neckerchief": "cloth",
     "Bodice": {
       "type": "cloth",
@@ -52,7 +66,14 @@
       ]
     },
     "Charcoal cropped tank": "cloth",
-    "Sailor collar insert": "cloth"
+    "Sailor collar insert": "cloth",
+    "Compass pendant": {
+      "type": "rigid",
+      "role": "pendant",
+      "components": [
+        "Waist belt / compass chain, case and dial"
+      ]
+    }
   },
   "hair": {
     "Hair": "flexible",

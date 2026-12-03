@@ -143,7 +143,8 @@
     "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/compass-inseam-fit/chr_protagonist_yeh_chengxi.blend.skin-weights.json": "71da8fc06486658cde3e2b81f8d2dfb6322fe463e2ff28194e81f2050cd3e944",
     "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/compass-inseam-fit/chr_protagonist_yeh_chengxi.glb.skin-weights.json": "80c189965f1898f3e822a03a911221fc0f2d964d45f3f2851929dc86701913dc",
     "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/compass-inseam-fit/chr_protagonist_yeh_chengxi_LOD1.glb.skin-weights.json": "c1c3f2e5fcc21205cc15f8fddc8d4134942443637e0dfd7417332772335bfff3",
-    "inventory.json": "e466fb4fd4f82c67b482af459e0922f1b5eef886bfce93de1736f8cea5701b84"
+    "inventory.json": "3bc71dddad28cb939a3297247e83bd13829dff08b23b1c425ed8b298ccb255b1",
+    "equipped-waist.png": "67d8932fa52e0ec9e7ecd3eaa5d5a978835500155b97516104bd9adaba283648"
   },
   "reviewer": "Codex／Blender 5.2.2",
   "review": {
@@ -1684,6 +1685,7 @@
     "wardrobe/Backpack": {
       "criteria": [
         "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
+        "獨立背包，整件驗收。 包含：Left pack strap、Left pack strap slider、Right pack strap、Right pack strap slider",
         "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
@@ -2287,199 +2289,10 @@
         "finding": ""
       }
     },
-    "wardrobe/CupHanger": {
-      "criteria": [
-        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
-        "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
-        "查核章節：references/contact-check.md#在 Blender 中驗證接點",
-        "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
-        "查核章節：references/body-and-wardrobe.md#分件與材質清單",
-        "查核章節：references/body-and-wardrobe.md#裁片與材質",
-        "查核章節：references/body-and-wardrobe.md#門襟與鞋靴比例",
-        "查核章節：references/character-fit.md#裁片、靴面與紋路",
-        "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
-      ],
-      "issues": null,
-      "geometry": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "spatial": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "temporal": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "color": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "surface": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "assembly": {
-        "weight": 5,
-        "minimum": 9,
-        "target": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "readability": {
-        "weight": 2,
-        "minimum": 8,
-        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "detail": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "physics": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      }
-    },
-    "wardrobe/CupHanger ferrule": {
-      "criteria": [
-        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
-        "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
-        "查核章節：references/contact-check.md#在 Blender 中驗證接點",
-        "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
-        "查核章節：references/body-and-wardrobe.md#分件與材質清單",
-        "查核章節：references/body-and-wardrobe.md#裁片與材質",
-        "查核章節：references/body-and-wardrobe.md#門襟與鞋靴比例",
-        "查核章節：references/character-fit.md#裁片、靴面與紋路",
-        "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
-      ],
-      "issues": null,
-      "geometry": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "spatial": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "temporal": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "color": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "surface": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "assembly": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "readability": {
-        "weight": 2,
-        "minimum": 7,
-        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "detail": {
-        "weight": 5,
-        "minimum": 9,
-        "target": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "physics": {
-        "weight": 4,
-        "minimum": 8,
-        "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      }
-    },
     "wardrobe/FieldCup": {
       "criteria": [
         "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
+        "獨立吊飾，整件驗收。 包含：CupHanger、CupHanger ferrule",
         "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
@@ -2969,196 +2782,6 @@
       },
       "physics": {
         "weight": 5,
-        "minimum": 8,
-        "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      }
-    },
-    "wardrobe/Left pack strap": {
-      "criteria": [
-        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
-        "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
-        "查核章節：references/contact-check.md#在 Blender 中驗證接點",
-        "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
-        "查核章節：references/body-and-wardrobe.md#分件與材質清單",
-        "查核章節：references/body-and-wardrobe.md#裁片與材質",
-        "查核章節：references/body-and-wardrobe.md#門襟與鞋靴比例",
-        "查核章節：references/character-fit.md#裁片、靴面與紋路",
-        "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
-      ],
-      "issues": null,
-      "geometry": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "spatial": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "temporal": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "color": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "surface": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "assembly": {
-        "weight": 5,
-        "minimum": 9,
-        "target": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "readability": {
-        "weight": 2,
-        "minimum": 8,
-        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "detail": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "physics": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      }
-    },
-    "wardrobe/Left pack strap slider": {
-      "criteria": [
-        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
-        "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
-        "查核章節：references/contact-check.md#在 Blender 中驗證接點",
-        "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
-        "查核章節：references/body-and-wardrobe.md#分件與材質清單",
-        "查核章節：references/body-and-wardrobe.md#裁片與材質",
-        "查核章節：references/body-and-wardrobe.md#門襟與鞋靴比例",
-        "查核章節：references/character-fit.md#裁片、靴面與紋路",
-        "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
-      ],
-      "issues": null,
-      "geometry": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "spatial": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "temporal": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "color": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "surface": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "assembly": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "readability": {
-        "weight": 2,
-        "minimum": 7,
-        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "detail": {
-        "weight": 5,
-        "minimum": 9,
-        "target": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "physics": {
-        "weight": 4,
         "minimum": 8,
         "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
         "score": null,
@@ -3667,196 +3290,6 @@
         "finding": ""
       }
     },
-    "wardrobe/Right pack strap": {
-      "criteria": [
-        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
-        "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
-        "查核章節：references/contact-check.md#在 Blender 中驗證接點",
-        "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
-        "查核章節：references/body-and-wardrobe.md#分件與材質清單",
-        "查核章節：references/body-and-wardrobe.md#裁片與材質",
-        "查核章節：references/body-and-wardrobe.md#門襟與鞋靴比例",
-        "查核章節：references/character-fit.md#裁片、靴面與紋路",
-        "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
-      ],
-      "issues": null,
-      "geometry": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "spatial": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "temporal": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "color": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "surface": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "assembly": {
-        "weight": 5,
-        "minimum": 9,
-        "target": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "readability": {
-        "weight": 2,
-        "minimum": 8,
-        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "detail": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "physics": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      }
-    },
-    "wardrobe/Right pack strap slider": {
-      "criteria": [
-        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
-        "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
-        "查核章節：references/contact-check.md#在 Blender 中驗證接點",
-        "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
-        "查核章節：references/body-and-wardrobe.md#分件與材質清單",
-        "查核章節：references/body-and-wardrobe.md#裁片與材質",
-        "查核章節：references/body-and-wardrobe.md#門襟與鞋靴比例",
-        "查核章節：references/character-fit.md#裁片、靴面與紋路",
-        "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
-      ],
-      "issues": null,
-      "geometry": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "spatial": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "temporal": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "color": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "surface": {
-        "weight": 3,
-        "minimum": 8,
-        "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "assembly": {
-        "weight": 5,
-        "minimum": 8,
-        "target": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "readability": {
-        "weight": 2,
-        "minimum": 7,
-        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "detail": {
-        "weight": 5,
-        "minimum": 9,
-        "target": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      },
-      "physics": {
-        "weight": 4,
-        "minimum": 8,
-        "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
-      }
-    },
     "wardrobe/SailorCap": {
       "criteria": [
         "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
@@ -4071,6 +3504,7 @@
     "wardrobe/Knotted crystal net and gems": {
       "criteria": [
         "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
+        "獨立吊飾，整件驗收。",
         "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
@@ -7535,6 +6969,102 @@
         "evidence": [],
         "finding": ""
       }
+    },
+    "wardrobe/Compass pendant": {
+      "criteria": [
+        "逐件核對配件輪廓、裁片開口與厚度、固定端漂移、剛性或自由端回擺。可折材質另驗換光下的脊谷及受力、卸力時的摺線。",
+        "獨立吊飾，整件驗收。 包含：Waist belt / compass chain, case and dial",
+        "查核章節：references/body-and-wardrobe.md#先放固定端，再做自由端",
+        "查核章節：references/contact-check.md#在 Blender 中驗證接點",
+        "查核章節：references/mocap-retarget.md#將軟組織、布料和硬裝備分開處理",
+        "查核章節：references/body-and-wardrobe.md#分件與材質清單",
+        "查核章節：references/body-and-wardrobe.md#裁片與材質",
+        "查核章節：references/body-and-wardrobe.md#門襟與鞋靴比例",
+        "查核章節：references/character-fit.md#裁片、靴面與紋路",
+        "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
+      ],
+      "issues": null,
+      "geometry": {
+        "weight": 3,
+        "minimum": 8,
+        "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "spatial": {
+        "weight": 3,
+        "minimum": 8,
+        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "temporal": {
+        "weight": 3,
+        "minimum": 8,
+        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "color": {
+        "weight": 3,
+        "minimum": 8,
+        "target": "色彩匹配度｜固定色彩空間、曝光與視圖轉換，對照設定圖和候選相應區域的固有色；記錄取樣位置、色值及主輔色關係，避開陰影與高光。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "surface": {
+        "weight": 3,
+        "minimum": 8,
+        "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "assembly": {
+        "weight": 5,
+        "minimum": 8,
+        "target": "構造與接合｜逐層拆下、單件轉面、裝回。查單件缺面、輪廓破損、附屬件完整性及整套層序；全循環追蹤縫合線與掛點的相對位移、錯層、穿插和異常變形。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "readability": {
+        "weight": 2,
+        "minimum": 7,
+        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "detail": {
+        "weight": 5,
+        "minimum": 9,
+        "target": "配件形狀忠實度｜逐一對照設定中的口袋、袋蓋、皮帶、扣框、繫帶、吊飾與髮飾，查輪廓、厚度、開口、截面、左右及數量。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      },
+      "physics": {
+        "weight": 4,
+        "minimum": 8,
+        "target": "物理表現｜依質量、剛性、支撐與固定端，追蹤髮尾、胸臀軟組織、衣襬或緞帶相對宿主的滯後、回擺、阻尼與收斂。查軟組織體積、布長與固定區，剔除無故振盪、拉長、脫節或塌陷。",
+        "score": null,
+        "note": "",
+        "evidence": [],
+        "finding": ""
+      }
     }
   },
   "not_applicable": {},
@@ -7558,6 +7088,18 @@
       "wardrobe/Bodice": [
         "geometry",
         "color"
+      ]
+    },
+    "independent_parts": {
+      "previous_commit": "80fec848284c6c93e2b6b0bc8938b98a208421e6",
+      "outfit": "原套裝",
+      "observed_pendants": [
+        "FieldCup",
+        "Knotted crystal net and gems",
+        "Compass pendant"
+      ],
+      "evidence": [
+        "equipped-waist.png"
       ]
     }
   }
