@@ -423,6 +423,7 @@ def regroup(args, rubric):
 def adjustment_status(rounds):
     """Replay one character's completed adjustment rounds in production order."""
     require(isinstance(rounds, list), "Expected a chronological list of adjustments")
+    skip_after = 4
     streaks = {}
     seen = set()
     for row in rounds:
@@ -432,9 +433,9 @@ def adjustment_status(rounds):
         seen.add((item, iteration))
         require(row["result"] in ("improved", "no_improvement"), "Unknown adjustment outcome")
         count = streaks.get(item, 0)
-        require(count < 3, f"{item}: already skipped after three rounds")
+        require(count < skip_after, f"{item}: already skipped after {skip_after} rounds without significant improvement")
         streaks[item] = 0 if row["result"] == "improved" else count + 1
-    return {item: {"consecutive_no_improvement": count, "skip": count == 3}
+    return {item: {"consecutive_no_improvement": count, "skip": count == skip_after}
             for item, count in streaks.items()}
 
 
