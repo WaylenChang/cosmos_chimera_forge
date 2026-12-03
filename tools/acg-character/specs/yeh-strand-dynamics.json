@@ -292,6 +292,7 @@
     },
     {
       "profile": "fringe",
+      "surface_contact": "Head",
       "bones": [
         "Swing_HairLockFringe",
         "Swing_HairLockFringe_Tip"

@@ -1,0 +1,92 @@
+{
+  "wardrobe": {
+    "Backpack": "flexible",
+    "Bow knot": "cloth",
+    "Bow lower loop": "cloth",
+    "Bow tail": "cloth",
+    "Bow upper loop": "cloth",
+    "CapPin": "rigid",
+    "CupHanger": "flexible",
+    "CupHanger ferrule": "rigid",
+    "FieldCup": "rigid",
+    "L_Boot": "flexible",
+    "L_Cuff": "flexible",
+    "L_Glove": "cloth",
+    "L_Sock": "cloth",
+    "Left pack strap": "flexible",
+    "Left pack strap slider": "rigid",
+    "North star hair pin": "rigid",
+    "R_Boot": "flexible",
+    "R_Cuff": "flexible",
+    "R_Glove": "cloth",
+    "R_Sock": "cloth",
+    "Right pack strap": "flexible",
+    "Right pack strap slider": "rigid",
+    "SailorCap": "cloth",
+    "ShortsWaist": {
+      "type": "cloth",
+      "details": [
+        "Waist belt",
+        "Belt buckle"
+      ]
+    },
+    "Knotted crystal net and gems": "rigid",
+    "Neckerchief": "cloth",
+    "Bodice": {
+      "type": "cloth",
+      "details": [
+        "Bodice collar binding"
+      ]
+    },
+    "L_RolledSleeve": "cloth",
+    "L_ShortLeg": "cloth",
+    "R_RolledSleeve": "cloth",
+    "R_ShortLeg": {
+      "type": "cloth",
+      "details": [
+        "R_ThighBand",
+        "R_ThighPouch",
+        "R_ThighPouch folded flap",
+        "R_ThighPouch press stud",
+        "R_ThighPouch flap accents"
+      ]
+    },
+    "Charcoal cropped tank": "cloth",
+    "Sailor collar insert": "cloth"
+  },
+  "hair": {
+    "Hair": "flexible",
+    "HairLock1": "flexible",
+    "HairLock2": "flexible",
+    "HairLock3": "flexible",
+    "HairLock4": "flexible",
+    "HairLock5": "flexible",
+    "HairLock6": "flexible",
+    "HairLock7": "flexible",
+    "HairLock8": "flexible",
+    "HairLock9": "flexible",
+    "HairLock10": "flexible",
+    "HairLock11": "flexible",
+    "HairLockFringe": "flexible",
+    "HairLockNape": "flexible",
+    "HairLockTempleL": "flexible",
+    "HairLockTempleR": "flexible",
+    "Sand temple strand": "flexible",
+    "Fitted strand 1": "flexible",
+    "Fitted strand 2": "flexible",
+    "Fitted strand 3": "flexible",
+    "Fitted strand 4": "flexible",
+    "Fitted strand 5": "flexible",
+    "Fitted strand 6": "flexible",
+    "Fringe pigment 1": "flexible",
+    "Fringe pigment 2": "flexible",
+    "TiedHair.001": "flexible"
+  },
+  "motion": {
+    "chr_roll_dodge": "roll",
+    "chr_jump": "jump",
+    "chr_run": "run",
+    "squat_to_stand": "support",
+    "chr_idle": "idle"
+  }
+}

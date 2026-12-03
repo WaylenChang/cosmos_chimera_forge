@@ -153,11 +153,50 @@ def make_guides(rig, item):
         groups[idx+1].add([i],weight-idx,"REPLACE")
 
 
+def attach_surface_contact(obj, target, root_to_tip):
+    """Project the distal surface out of a posed collider after bone deformation."""
+    if obj == target or target.type != "MESH" or obj.type != "MESH":
+        raise ValueError("surface contact requires distinct garment/hair and collider meshes")
+    axis = Vector(root_to_tip).normalized()
+    coords = [(obj.matrix_world @ v.co).dot(axis) for v in obj.data.vertices]
+    lo, hi = min(coords), max(coords)
+    if hi-lo < 1e-8:
+        raise ValueError("surface contact requires a nonzero guide span")
+    group_name = "ACG Distal Contact"
+    group = obj.vertex_groups.get(group_name) or obj.vertex_groups.new(name=group_name)
+    for i,position in enumerate(coords):
+        weight = max(0.,min(1.,((position-lo)/(hi-lo)-.10)/.25))
+        group.add([i],weight,"REPLACE")
+    name = "ACG Outer Surface Contact"
+    mod = obj.modifiers.get(name) or obj.modifiers.new(name,"SHRINKWRAP")
+    if mod.type != "SHRINKWRAP":
+        raise ValueError(f"{obj.name}: {name} already in use")
+    mod.target = target
+    mod.wrap_method = "NEAREST_SURFACEPOINT"
+    mod.wrap_mode = "OUTSIDE"
+    mod.vertex_group = group_name
+    mod.offset = 0.0005
+
+
 def bake(rig, spec):
     chains = spec["chains"]
+    driven = {bone for item in chains for bone in item["bones"]}
+    if len(driven) != sum(len(item["bones"]) for item in chains):
+        raise ValueError("each driven bone must belong to one guide")
+    for name in spec.get("static", []):
+        obj = bpy.data.objects[name]
+        if any(group.name in driven for group in obj.vertex_groups):
+            raise ValueError(f"{name}: fixed scalp region is bound to a dynamic guide")
     for item in chains:
         if item.get("root_to_tip"):
             make_guides(rig,item)
+    for item in chains:
+        if item.get("surface_contact"):
+            attach_surface_contact(bpy.data.objects[item["mesh"]], bpy.data.objects[item["surface_contact"]],
+                                   item["root_to_tip"])
+        chain = [rig.data.bones[name] for name in item["bones"]]
+        if not chain[0].parent or any(b.parent != a for a,b in zip(chain,chain[1:])):
+            raise ValueError(f"{chain[0].name}: guide requires a rooted parent-child chain")
     bindings = clip_bindings([rig],True)
     clips = {a.name:a for a in bindings}
     scene = bpy.context.scene

@@ -1,6 +1,6 @@
 # ACG 角色規格（ADR-0013）
 
-每個 `<id>.json` 由 `tools/acg-character/build.py` 讀取，重跑即重建模型；不手改輸出的 FBX。
+角色規格 `chr_*.json` 由 `tools/acg-character/build.py` 讀取，重跑即可重建模型；不手改輸出的 FBX。`yeh-strand-dynamics.json` 是葉的骨鏈、碰撞體與烘焙動作規格，由 `strand_dynamics.py` 套用到既有 Blender 模型。操作方式見[共用角色工具](../共用角色工具.md)。
 
 | 欄位 | 內容 |
 |---|---|

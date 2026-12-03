@@ -174,6 +174,21 @@ class CharacterQualityGateTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "only conditional"):
             self.result()
 
+    def test_fixed_garment_details_share_only_owner_shape_and_color(self):
+        owners = {"Coat": {"type": "cloth", "details": ["Pocket", "Belt"]}, "Cup": "rigid"}
+        rows = gate.inspection_rows(self.rubric, ["wardrobe"], {"wardrobe": owners})
+        self.assertEqual(set(rows), {"wardrobe/Coat", "wardrobe/Cup"})
+        coat = rows["wardrobe/Coat"]
+        included = {dim for dim, target in coat["targets"].items() if "Pocket" in target}
+        self.assertEqual(included, {"geometry", "color"})
+        for dim in included:
+            target = coat["targets"][dim]
+            self.assertIn("Pocket", target)
+            self.assertIn("Belt", target)
+        for conflict in ({"Pocket": "cloth"}, {"Skirt": {"type": "cloth", "details": ["Belt"]}}):
+            with self.assertRaises(ValueError):
+                gate.inspection_rows(self.rubric, ["wardrobe"], {"wardrobe": owners | conflict})
+
     def test_section_sources_resolve_and_cover_subject_chapters(self):
         base = gate.RUBRIC.parents[1]
         chapters = {}

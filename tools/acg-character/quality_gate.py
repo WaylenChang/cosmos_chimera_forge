@@ -59,6 +59,23 @@ def inspection_rows(rubric, items, source):
             template = rubric["inventory_templates"][group]
             criteria = list(template["criteria"])
             sources = list(template["sources"])
+            targets = dict(template.get("targets", {}))
+            if group == "wardrobe" and isinstance(kind, dict):
+                require(set(kind) == {"type", "details"}, f"{name}: expected type and details")
+                details = kind["details"]
+                require(isinstance(details, list) and details and
+                        all(words(part) and "/" not in part for part in details),
+                        f"{name}: invalid garment details")
+                require(len(set(details)) == len(details) and
+                        not set(details).intersection(entries.keys() | part_names),
+                        f"{name}: garment detail has multiple owners or a separate row")
+                part_names.update(details)
+                kind = kind["type"]
+                members = "、".join(details)
+                criteria.append(f"隨本件服裝核對附屬件的形狀與顏色：{members}。")
+                for dim, label in (("geometry", "形狀"), ("color", "顏色")):
+                    base = targets.get(dim, rubric["dimensions"][dim])
+                    targets[dim] = f"{base} 同一衣件對照圖須涵蓋 {members} 的{label}。"
             require(isinstance(kind, str), f"{group}/{name}: invalid inspection type")
             if group == "motion":
                 alias = rubric["clip_aliases"].get(name)
@@ -81,7 +98,7 @@ def inspection_rows(rubric, items, source):
                 bucket = kind
             weights = {**template["weights"], **rubric["part_weight_overrides"][kind]}
             rows[f"{group}/{name}"] = {**template, "parent": group, "name": name, "weights": weights,
-                                      "criteria": criteria, "sources": sources, "bucket": bucket}
+                                      "criteria": criteria, "sources": sources, "bucket": bucket, "targets": targets}
     for item, row in rows.items():
         weights = row["weights"]
         require(set(weights) == set(rubric["dimensions"]) and
