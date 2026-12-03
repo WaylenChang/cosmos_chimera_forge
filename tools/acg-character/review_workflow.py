@@ -50,9 +50,29 @@ def progress(args, rubric, check, minimum):
     cells = dict(cell_states(current, rubric, minimum))
     prior = {}
     if args.previous:
-        _, previous = verified(args.previous, rubric, check)
+        migration = current["card"].get("migration", {})
+        if migration and args.previous.resolve() == (args.card.parent / migration["source"]).resolve():
+            from quality_gate import digest
+            require(digest(args.previous) == migration["source_sha256"], "Migration source changed")
+            old_path = args.card.parent / migration["previous_rubric"]
+            previous = {}
+            with contextlib.redirect_stdout(io.StringIO()):
+                check(args.previous, load_json(old_path), snapshot=previous, rubric_path=old_path)
+        else:
+            _, previous = verified(args.previous, rubric, check)
         require(previous["card"]["scope"] == current["card"]["scope"], "Previous review scope differs")
         prior = dict(cell_states(previous, rubric, minimum))
+    from quality_gate import adjustment_status
+    ledger = args.card.parent / "adjustment-rounds.json"
+    states = adjustment_status(load_json(ledger)) if ledger.exists() else {}
+    skipped = {item for item, state in states.items() if state["skip"]}
+    print("已記錄調整副項", len(states), "本次排程跳過", ", ".join(sorted(skipped)) or "無")
+    if not ledger.exists():
+        print("尚無調整紀錄，首輪修改後使用 record-round")
+    available = [key for key, (grade, failed) in current["results"].items()
+                 if (grade is None or failed) and key not in skipped
+                 and key not in current["card"]["blocked_by"]]
+    print("可繼續驗收副項", ", ".join(available))
     functional = {"assembly", "temporal", "physics", "integrity"}
     print("功能缺陷與受阻項")
     for (key, dim), (_, score, floor, finding, _) in cells.items():

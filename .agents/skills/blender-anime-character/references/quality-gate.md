@@ -115,6 +115,15 @@ v8 的 13 個主項作為彙總欄，十一個維度用於有適用權重的副�
 新卡使用 `init ... --groups 分組表.json`；已有逐件 v8 卡使用 `regroup 原卡.json 新卡.json --groups 分組表.json`。兩種模式皆將分組表雜湊綁入卡片。於 group_review 的 dimensions 填共用 score、note、evidence，註明鏡位、最差成員及幀號。有例外時在 review 的該成員列填獨立維度格（weight、minimum、target、score、note、evidence、finding 與逐件卡相同）。原有已評格優先保留；使用新證據取代舊格須先重新檢視該成員。共用格只套用至成員適用且沒有獨立紀錄的維度。漏查成員會待補證，任一適用格低於門檻會待修。父項保留材質分類及原始成員權重，分組只減少人工重複填寫。舊卡沿用原本固定 8 分規則；遷移後重新判定，不更改原分。
 
 
+## 換版與分階段驗收
+
+以下命令以 `tools/acg-character/quality_gate.py` 為入口。
+
+1. **量表換版。** 使用 `migrate 舊卡 新卡 --previous-rubric 原量表 --reassess 依賴舊判準的副項ID …`。將原量表留存在 QA 目錄，檔案指紋（含換行）須符合舊卡。新舊卡放在同一目錄；工具先核對舊卡的模型、證據、門檻及量表，再將判準有變與指定的相依列轉成待複判。逐一將仍成立的獨立缺陷記回新卡。結構或權重變更需要重評。後續一律以新卡執行 `check`、`progress`；用 `progress 新卡 --previous 舊卡` 對照。
+2. **逐幀穿模。** 以 `contacts 掃描.json --review 複判.json` 核對。沒有交面的掃描可直接檢查。複判檔須包含 `scan_sha256`、`model_sha256` 和 `observations`；每筆填 `clip`、`frame`、`pair`（沿用掃描配對順序）、`result`、`note`、`evidence`（相對複判檔的截面或交線證據）與 `evidence_sha256`。一般掃描的 frame 是片段內從 0 起算的索引，鞋襪掃描沿用紀錄中的實際幀號。依逐幀判讀填 inner_local、outer_crossing、large_overlap 或 unknown。只有已證明的 inner_local 可放行；缺證保持待判，物件間碰撞與自交依原專項規則處理。採用腳本呼叫 `contact_review.require_adoptable` 時，將複判檔放在掃描檔旁，沿用檔名並將 .json 換成 .contacts.json。
+3. **修正排程。** 每次完成實際修正，執行 `record-round 新卡 副項ID 輪次ID improved或no_improvement --evidence 證據檔 --note 比較結果`。沒有顯著改善時再填 `--alternative 成因與替代修法`。同一角色的卡共用 QA 目錄的 adjustment-rounds.json；跨格式只計一輪。progress 列出跳過項和可繼續驗收的副項，跳過項保留在評分卡。既有歷史只回補有實際比較證據者。
+4. **發布門檻。** 本機卡執行 `check 新卡 --phase local`；delivery.publish 留待發布後核對，不參與本機總分。發布或替換獲授權後，登錄目的端讀回證據，再執行 `check 新卡 --phase publish`。發布階段要求 delivery.publish 達標。驗收結束碼 0 表示該階段通過，1 表示卡有效但有缺項或未通過，2 表示輸入或指紋無效。
+
 ## 單項調整輪次
 
 以角色與評分卡副項 ID 為單位，分組內獨立零件沿用自己的 ID。同一輪調整同一副項僅計一次，跨格式、款式、動作、維度或重跑檢查皆沿用該輪。單純檢查及未調整的輪次略過。每輪先寫明目標缺陷及判定顯著改善的依據，再與既有最佳可用版在相同條件對照。目標缺陷在交付視距下明顯減輕，或關鍵量測達到事先說明的實質改善，且沒有抵銷改善的退化，才記為 improved 並歸零。微幅改善、持平及退步均記為 no_improvement。每次遇到這類結果，在 evidence 記下成因判斷及考慮過的替代修法；同一副項改用其他修法時延續計數。連續第四次即跳過該副項，先處理下一項。證據未齊的輪次先補查。

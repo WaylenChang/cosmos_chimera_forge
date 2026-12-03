@@ -181,6 +181,7 @@ def create(args, rubric):
         "assets": inventory(args.assets, parent), "evidence": inventory(args.evidence, parent),
         "reviewer": "", "review": {}, "not_applicable": {}, "blocked_by": {},
     }
+    card["phase"] = getattr(args, "phase", "local")
     source = {}
     if getattr(args, "inventory", None) is not None:
         bound = inventory([args.inventory], parent)
@@ -211,11 +212,13 @@ def create(args, rubric):
         stream.write("\n")
 
 
-def check(card_path, rubric, explain=False, snapshot=None):
+def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC, phase=None):
     card = json.loads(card_path.read_text(encoding="utf-8-sig"))
     require(card.get("version") == rubric["version"], "Earlier or unknown rubric version; create a new card and reassess the evidence")
     catalog = rubric["items"]
-    require(card["rubric_sha256"] == digest(RUBRIC), "Rubric changed; review again")
+    require(card["rubric_sha256"] == digest(rubric_path), "Rubric changed; review again")
+    phase = phase or card.get("phase", "all")
+    require(phase in {"local", "publish", "all"}, "Invalid review phase")
     items = card["items"]
     require(words(card["scope"]) and type(card["full"]) is bool and isinstance(items, list) and items, "Missing scope")
     require(len(items) == len(set(items)) and set(items) <= catalog.keys(), "Scope and review items differ")
@@ -296,6 +299,11 @@ def check(card_path, rubric, explain=False, snapshot=None):
             terms = [f"{dim}={row[dim]['score'] if row[dim]['score'] is not None else '待評'}×{w} (門檻 {minimum(policy, rubric, item, rows[item], dim)})"
                      for dim, w in active.items()]
             print(f"{item}　維度明細　" + " + ".join(terms) + f"　權重合計 {sum(active.values())}")
+        if item == "delivery.publish" and phase == "local":
+            print("delivery.publish　留待發布後核對")
+            continue
+        if item == "delivery.publish" and phase == "publish":
+            require(item not in exclusions, "Publication verification cannot exclude delivery.publish")
         if item in exclusions:
             exclusion = exclusions[item]
             require(rows[item].get("when") and isinstance(exclusion, dict)
@@ -365,7 +373,8 @@ def check(card_path, rubric, explain=False, snapshot=None):
         failed = any(results[k][1] for k in children)
         blockers = sorted({owner for k in children for owner in dependencies.get(k, [])})
         report_grade(catalog[parent]["name"], None if missing else total / weight, failed, blockers)
-    print(card["scope"], "驗收成功" if passed else "未通過")
+    require(phase != "publish" or "delivery.publish" in results, "Publication row missing")
+    print(card["scope"], {"local":"本機階段", "publish":"含發布讀回", "all":""}[phase], "驗收成功" if passed else "未通過")
     return 0 if passed else 1
 
 
@@ -445,6 +454,7 @@ def main():
     init = commands.add_parser("init")
     init.add_argument("card", type=Path)
     init.add_argument("--scope", required=True)
+    init.add_argument("--phase", choices=("local","publish","all"), default="local")
     init.add_argument("--inventory", type=Path, help="JSON inventory of individual layers, parts and motion cycles")
     init.add_argument("--groups", type=Path, help="JSON group names mapped to inventory member IDs")
     init.add_argument("--items", nargs="+", required=True)
@@ -458,6 +468,7 @@ def main():
     attempts.add_argument("ledger", type=Path)
     checker = commands.add_parser("check")
     checker.add_argument("card", type=Path)
+    checker.add_argument("--phase", choices=("local","publish","all"))
     checker.add_argument("--explain", action="store_true", help="Show dimension weights, parent shares and inventory groups")
     commands.add_parser("catalog", help="List item IDs, applicability and source sections")
     progress = commands.add_parser("progress", help="Report functional findings, newly passed cells and remaining coverage")
@@ -470,6 +481,8 @@ def main():
     retention = commands.add_parser("retention", help="Check retained cards against proposed cleanup paths without deleting files")
     retention.add_argument("--cards", type=Path, nargs="+", required=True)
     retention.add_argument("--expire", type=Path, nargs="+", required=True)
+    from review_iterations import add_commands
+    add_commands(commands)
     args = parser.parse_args()
     try:
         if args.command == "adjustments":
@@ -477,6 +490,15 @@ def main():
             print(json.dumps(statuses, ensure_ascii=False, indent=2))
             return 0
         rubric = json.loads(RUBRIC.read_text(encoding="utf8"))
+        if args.command == "migrate":
+            from review_iterations import migrate
+            return migrate(args, rubric, check, inspection_rows, review_criteria, digest)
+        if args.command == "record-round":
+            from review_iterations import record_round
+            return record_round(args, rubric, check, adjustment_status)
+        if args.command == "contacts":
+            from contact_review import command
+            return command(args)
         if args.command in {"progress", "preflight", "reuse", "retention"}:
             from review_workflow import run
             return run(args, rubric, check, minimum)
@@ -507,7 +529,7 @@ def main():
         if args.command == "init":
             create(args, rubric)
             return 0
-        return check(args.card, rubric, explain=args.explain)
+        return check(args.card, rubric, explain=args.explain, phase=args.phase)
     except (OSError, ValueError, TypeError, KeyError) as error:
         print(f"Invalid review: {error}", file=sys.stderr)
         return 2

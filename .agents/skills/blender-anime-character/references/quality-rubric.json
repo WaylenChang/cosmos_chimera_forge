@@ -623,6 +623,7 @@
       "parent": "regression",
       "name": "穿模、自交與問題幀",
       "sources": [
+        "references/motion-and-clearance.md#內側重疊與外側穿透",
         "references/motion-and-clearance.md#驗證與停止條件",
         "references/motion-and-clearance.md#全動作逐幀修形與驗收",
         "references/motion-and-clearance.md#服裝問題幀與動作切換",

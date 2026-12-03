@@ -411,3 +411,48 @@ class CharacterQualityGateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("hair/Locks/spatial 8/10", result.stdout)
         self.assertIn("待補證 0", result.stdout)
+
+    def test_local_review_and_publication_readback(self):
+        self.card["review"]["delivery.publish"]["issues"] = None
+        self.assertEqual(self.result(), 0)
+        self.assertEqual(self.workflow("check", self.path, "--phase", "publish").returncode, 1)
+        self.card["review"]["delivery.publish"]["issues"] = []
+        self.result()
+        self.assertEqual(self.workflow("check", self.path, "--phase", "publish").returncode, 0)
+
+    def test_round_record_retry_and_fourth_skip(self):
+        self.result()
+        def attempt(n):
+            return self.workflow("record-round", self.path, "motion/Roll", n, "no_improvement",
+                                 "--note", "Same silhouette", "--alternative", "Retest binding",
+                                 "--evidence", self.path.parent / "render")
+        for n in ("1", "1", "2", "3"):
+            self.assertEqual(attempt(n).returncode, 0)
+        self.assertNotIn("'skip': True", attempt("3").stdout)
+        self.assertIn("'skip': True", attempt("4").stdout)
+        self.assertEqual(attempt("5").returncode, 2)
+        self.assertFalse((self.path.parent / "adjustment-rounds.lock").exists())
+        ledger = json.loads((self.path.parent / "adjustment-rounds.json").read_text(encoding="utf8"))
+        self.assertEqual(len(ledger), 4)
+        self.assertIn("本次排程跳過 motion/Roll", self.workflow("progress", self.path).stdout)
+
+    def test_contact_sides_require_matching_evidence(self):
+        base = self.path.parent
+        scan, review = base / "scan.json", base / "side.json"
+        scan.write_text(json.dumps({"sha256":gate.digest(base / "candidate"),
+                                   "pairs":[["coat","body"],["coat","coat"]],
+                                   "clips":{"run":[[3,0]]}}))
+        self.assertEqual(self.workflow("contacts", scan).returncode, 1)
+        row = dict(clip="run", frame=0, pair=["coat","body"], note="Inspected section",
+                   evidence="render", evidence_sha256=gate.digest(base / "render"))
+        for result, expected in (("inner_local",0), ("unknown",1), ("large_overlap",1), ("outer_crossing",1)):
+            record = dict(scan_sha256=gate.digest(scan), model_sha256=gate.digest(base / "candidate"),
+                          observations=[dict(row,result=result)])
+            review.write_text(json.dumps(record))
+            self.assertEqual(self.workflow("contacts", scan, "--review", review).returncode, expected)
+        data=json.loads(scan.read_text());data["clips"]["run"][0][1]=1
+        scan.write_text(json.dumps(data))
+        self.assertEqual(self.workflow("contacts", scan, "--review", review).returncode, 2)
+        record["scan_sha256"]=gate.digest(scan);record["observations"][0]["result"]="inner_local"
+        review.write_text(json.dumps(record))
+        self.assertEqual(self.workflow("contacts", scan, "--review", review).returncode, 1)
