@@ -357,7 +357,13 @@ async function inspectAsset(gltf) {
     const alternateId = pair[1];
     if (!variants.has(alternateId)) variants.set(alternateId,gltf.parser.getDependency("mesh",alternateId));
     const alternate = await variants.get(alternateId);
-    const part = alternate.isMesh ? alternate : alternate.children[mesh.parent.children.indexOf(mesh)];
+    const count = gltf.parser.json.meshes[pair[0]].primitives.length;
+    const index = count === 1 ? 0 : mesh.parent.children.indexOf(mesh);
+    const parts = alternate.isMesh ? [alternate] : alternate.children;
+    if (index >= parts.length && index < count) {
+      return {mesh,skin:definition.skin,layer,garment,slot,baseGeometry:mesh.geometry,baseMaterial:mesh.material};
+    }
+    const part = parts[index];
     if (!part?.isMesh) throw new Error("替代衣件缺少對應裁片 " + slot);
     const material = part.material.clone();
     for (const flag of ["skinning","morphTargets","morphNormals"]) material[flag] = mesh.material[flag];
@@ -367,7 +373,8 @@ async function inspectAsset(gltf) {
   const names = new Map(gltf.animations.map(clip => [clip.name.toLowerCase().replace(/[\s.-]+/g,"_"),clip]));
   const clips = Object.fromEntries(Object.entries(motions).map(([id,[,,aliases]]) => [id,aliases.map(name => names.get(name)).find(Boolean)]));
   return {
-    model, meshInfo, bones, clips, outfit:new Map(), hasWardrobe:variants.size > 0, variantSources:await Promise.all(variants.values()),
+    model, meshInfo, bones, clips, outfit:new Map(definitions.filter(d => d.userData.wardrobeDefault === "off")
+      .map(d => [d.userData.wardrobeSlot, "off"])), hasWardrobe:variants.size > 0, variantSources:await Promise.all(variants.values()),
     center:bounds.getCenter(new THREE.Vector3()), height:bounds.getSize(new THREE.Vector3()).y || 1,
     layers:new Set(meshInfo.map(info => info.layer)),
     garments:new Set(meshInfo.map(info => info.garment).filter(Boolean)),
@@ -588,6 +595,7 @@ function applyVisibility() {
       if (entry.slot) {
         const style = asset.outfit.get(entry.slot) || "original";
         const geometry = style === "alternate" ? entry.alternateGeometry : entry.baseGeometry;
+        if (!geometry) { mesh.visible = false; continue; }
         if (mesh.geometry !== geometry) entry.samples = undefined;
         mesh.geometry = geometry;
         mesh.material = style === "alternate" ? entry.alternateMaterial : entry.baseMaterial;
@@ -620,14 +628,26 @@ async function loadModel(source, preserve = false) {
     const data = await source;
     if (revision !== loadRevision) return;
     if (data instanceof Blob) blobUrl = URL.createObjectURL(data);
-    gltf = await new THREE.GLTFLoader().loadAsync(blobUrl || data);
+    const loader = new THREE.GLTFLoader();
+    loader.register(parser => {
+      // Keep unequipped pieces available to the wardrobe while ordinary glTF viewers show the authored outfit.
+      for (const node of parser.json.nodes || []) {
+        const saved = node.extras;
+        if (node.mesh === undefined && saved?.wardrobeDefault === "off" && Number.isInteger(saved.wardrobeMeshes?.[0])) {
+          node.mesh = saved.wardrobeMeshes[0];
+          if (Number.isInteger(saved.wardrobeSkin)) node.skin = saved.wardrobeSkin;
+        }
+      }
+      return {name:"WardrobeDefaults"};
+    });
+    gltf = await loader.loadAsync(blobUrl || data);
     if (revision !== loadRevision) { disposeModel(gltf.scene); return; }
     const nextAsset = await inspectAsset(gltf);
     if (revision !== loadRevision) { disposeModel(nextAsset.model); nextAsset.variantSources.forEach(disposeModel); nextAsset.meshInfo.forEach(e => e.alternateMaterial?.dispose()); return; }
     asset = nextAsset;
     const slots = [...new Set(asset.meshInfo.map(e => e.slot).filter(Boolean))];
     $("wardrobeSlot").replaceChildren(...slots.map(id => new Option(wardrobeLabels[id] || id,id)));
-    $("wardrobeStyle").value = "original";
+    $("wardrobeStyle").value = asset.outfit.get($("wardrobeSlot").value) || "original";
     $("wardrobeTools").hidden = !slots.length;
     if (!preserve) {
       state.layer = "dressed";
