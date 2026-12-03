@@ -62,14 +62,8 @@ def progress(args, rubric, check, minimum):
             _, previous = verified(args.previous, rubric, check)
         require(previous["card"]["scope"] == current["card"]["scope"], "Previous review scope differs")
         prior = dict(cell_states(previous, rubric, minimum))
-    from quality_gate import adjustment_status
-    from review_iterations import adjustment_ledger
-    ledger = adjustment_ledger(args.card)
-    states = adjustment_status(load_json(ledger)) if ledger.exists() else {}
-    skipped = {item for item, state in states.items() if state["skip"]}
-    print("已記錄調整副項", len(states), "本次排程跳過", ", ".join(sorted(skipped)) or "無")
-    if not ledger.exists():
-        print("尚無調整紀錄，首輪修改後使用 record-round")
+    from review_iterations import print_repair_table
+    skipped = print_repair_table(args.card, current)
     results = current["results"]
     passed = {key for key, (score, failed) in results.items() if score is not None and not failed}
     passed -= current["card"]["blocked_by"].keys()
@@ -87,10 +81,10 @@ def progress(args, rubric, check, minimum):
     else:
         print("本輪新增結案 未提供前版")
     for label, keys in (("已驗待整合", integrations), ("確認待修", defective),
-                        ("缺證", missing), ("已跳過", skipped & results.keys())):
+                        ("缺證", missing), ("已跳過缺陷", {f"{item}/{defect}" for item, defect in skipped})):
         print(f"{label} {len(keys)}", "、".join(sorted(keys)))
     available = [key for key, (grade, failed) in current["results"].items()
-                 if (grade is None or failed) and key not in skipped and key not in integrations
+                 if (grade is None or failed) and key not in integrations
                  and key not in current["card"]["blocked_by"]]
     print("可繼續驗收副項", ", ".join(available))
     functional = {"assembly", "temporal", "physics", "integrity"}

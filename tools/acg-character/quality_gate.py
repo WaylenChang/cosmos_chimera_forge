@@ -214,7 +214,7 @@ def create(args, rubric):
     card = {
         "version": rubric["version"], "rubric_sha256": digest(RUBRIC), "scope": args.scope, "full": full, "items": items,
         "assets": inventory(args.assets, parent), "evidence": inventory(args.evidence, parent),
-        "reviewer": "", "review": {}, "not_applicable": {}, "blocked_by": {},
+        "reviewer": "", "review": {}, "not_applicable": {}, "blocked_by": {}, "repair_defects": {},
     }
     card["phase"] = getattr(args, "phase", "local")
     source = {}
@@ -298,6 +298,11 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
     results = {}
     dependencies = card["blocked_by"]
     require(isinstance(dependencies, dict) and set(dependencies) <= rows.keys(), "Unknown blocked row")
+    defects = card.get("repair_defects", {})
+    require(isinstance(defects, dict) and defects.keys() <= rows.keys(), "Unknown repair item")
+    for item, names in defects.items():
+        require(isinstance(names, dict) and names and all(words(k) and words(v) for k, v in names.items())
+                and len(set(names.values())) == len(names), f"{item}: register each defect once")
     integrations = card.get("pending_integration", {})
     require(isinstance(integrations, dict) and integrations.keys() <= rows.keys(),
             "Unknown pending integration item")
@@ -500,23 +505,35 @@ def regroup(args, rubric):
 def adjustment_status(rounds):
     """Replay one character's completed adjustment rounds in production order."""
     require(isinstance(rounds, list), "Expected a chronological list of adjustments")
-    skip_after = 4
-    streaks = {}
+    states = {}
     seen = set()
+    rounds_by_item = {}
     for row in rounds:
         item, iteration = row["item"], row["round"]
         require(words(item) and words(iteration) and words(row["evidence"]), "Missing adjustment identity or evidence")
-        require((item, iteration) not in seen, "Duplicate adjustment round for item")
-        seen.add((item, iteration))
+        defect = row.get("defect")
+        require(defect is None or words(defect), "Missing defect ID")
+        identity = (item, defect, iteration)
+        require(identity not in seen, "Duplicate adjustment round for defect")
+        seen.add(identity)
         require(row["result"] in ("improved", "no_improvement"), "Unknown adjustment outcome")
-        count = streaks.get(item, 0)
+        state = states.setdefault(item, {"total": 0, "unassigned": 0, "defects": {}})
+        iterations = rounds_by_item.setdefault(item, set())
+        iterations.add(iteration)
+        state["total"] = len(iterations)
+        if defect is None:
+            state["unassigned"] += 1
+            continue
+        previous = state["defects"].get(defect, {})
+        count = previous.get("streak", 0)
         if "reopen" in row:
-            require(count == skip_after and words(row["reopen"]), f"{item}: reopening requires a skipped item and reason")
+            require(count == 4 and words(row["reopen"]), f"{item}/{defect}: invalid reopening")
             count = 0
-        require(count < skip_after, f"{item}: already skipped after {skip_after} rounds without significant improvement")
-        streaks[item] = 0 if row["result"] == "improved" else count + 1
-    return {item: {"consecutive_no_improvement": count, "skip": count == skip_after}
-            for item, count in streaks.items()}
+        require(count < 4, f"{item}/{defect}: already skipped")
+        count = 0 if row["result"] == "improved" else count + 1
+        state["defects"][defect] = {"streak": count, "skip": count == 4, "last": row}
+    return states
+
 
 
 def main():
@@ -564,9 +581,12 @@ def main():
         if args.command == "migrate":
             from review_iterations import migrate
             return migrate(args, rubric, check, inspection_rows, review_criteria, digest)
+        if args.command == "pre-repair":
+            from review_iterations import pre_repair
+            return pre_repair(args, rubric, check)
         if args.command == "record-round":
             from review_iterations import record_round
-            return record_round(args, rubric, check, adjustment_status)
+            return record_round(args, rubric, check)
         if args.command == "contacts":
             from contact_review import command
             return command(args)
@@ -600,7 +620,11 @@ def main():
         if args.command == "init":
             create(args, rubric)
             return 0
-        return check(args.card, rubric, explain=args.explain, phase=args.phase)
+        state = {}
+        result = check(args.card, rubric, explain=args.explain, phase=args.phase, snapshot=state)
+        from review_iterations import print_repair_table
+        print_repair_table(args.card, state)
+        return result
     except (OSError, ValueError, TypeError, KeyError) as error:
         print(f"Invalid review: {error}", file=sys.stderr)
         return 2

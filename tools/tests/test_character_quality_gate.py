@@ -458,27 +458,44 @@ class CharacterQualityGateTest(unittest.TestCase):
         self.result()
         self.assertEqual(self.workflow("check", self.path, "--phase", "publish").returncode, 0)
 
-    def test_round_record_retry_and_fourth_skip(self):
+    def test_pre_repair_and_per_defect_history(self):
+        item = "motion/Roll"
+        self.card["review"][item]["issues"] = ["slips", "clips"]
+        self.card["repair_defects"] = {item: {"slip": "slips", "clip": "clips"}}
         self.result()
-        def attempt(n):
-            return self.workflow("record-round", self.path, "motion/Roll", n, "no_improvement",
-                                 "--note", "Same silhouette", "--alternative", "Retest binding",
+        def prepare(r, defect, method, *extra):
+            return self.workflow("pre-repair", self.path, item, defect, r, "--method", method,
+                                 "--condition", "peak", "--target", "zero visible slips", "--begin", *extra)
+        def record(r, defect, result):
+            return self.workflow("record-round", self.path, item, r, result, "--defect", defect,
+                                 "--note", "same frames", "--alternative", "changed binding",
                                  "--evidence", self.path.parent / "render")
-        for n in ("1", "1", "2", "3"):
-            self.assertEqual(attempt(n).returncode, 0)
-        self.assertNotIn("'skip': True", attempt("3").stdout)
-        self.assertIn("'skip': True", attempt("4").stdout)
-        self.assertEqual(attempt("5").returncode, 2)
-        self.assertFalse((self.path.parent / "adjustment-rounds.lock").exists())
-        ledger = json.loads((self.path.parent / "adjustment-rounds.json").read_text(encoding="utf8"))
-        self.assertEqual(len(ledger), 4)
-        self.assertIn("本次排程跳過 motion/Roll", self.workflow("progress", self.path).stdout)
+        self.assertEqual(record("1", "slip", "no_improvement").returncode, 2)
+        for r in ["1", "2", "3", "4"]:
+            self.assertEqual(prepare(r, "slip", "method " + r).returncode, 0)
+            self.assertEqual(record(r, "slip", "no_improvement").returncode, 0)
+            if r == "1":
+                self.assertEqual(prepare("2", "slip", "method 1").returncode, 1)
+            if r == "3":
+                self.assertEqual(prepare(r, "clip", "new rig").returncode, 0)
+                self.assertEqual(record(r, "clip", "improved").returncode, 0)
+        self.assertEqual(record("4", "slip", "no_improvement").returncode, 0)
+        self.assertEqual(prepare("5", "slip", "method 5").returncode, 1)
+        for cmd in ["check", "progress"]:
+            report = self.workflow(cmd, self.path)
+            self.assertIn("motion/Roll｜4｜slip slips｜4｜method 4 / no_improvement｜跳過此缺陷", report.stdout)
+            self.assertIn("motion/Roll｜4｜clip clips｜0", report.stdout)
+        self.assertEqual(prepare("5", "slip", "method 5", "--reopen", "new rig binding").returncode, 0)
+        self.assertEqual(record("5", "slip", "improved").returncode, 0)
+        self.assertIn("motion/Roll｜5｜slip slips｜0", self.workflow("progress", self.path).stdout)
 
-        reopened = self.workflow("record-round", self.path, "motion/Roll", "5", "improved",
-                                 "--reopen", "New binding method", "--note", "Compared same frames",
-                                 "--evidence", self.path.parent / "render")
-        self.assertEqual(reopened.returncode, 0, reopened.stderr)
-        self.assertIn("'skip': False", reopened.stdout)
+    def test_legacy_rounds_count_only_toward_part_total(self):
+        rounds = [dict(item="coat", round=str(i), result="no_improvement", evidence="old comparison")
+                  for i in range(4)]
+        state = gate.adjustment_status(rounds)["coat"]
+        self.assertEqual(state, {"total": 4, "unassigned": 4, "defects": {}})
+        rounds.append(dict(item="coat", defect="hem", round="5", result="no_improvement", evidence="hem hit"))
+        self.assertEqual(gate.adjustment_status(rounds)["coat"]["defects"]["hem"]["streak"], 1)
 
     def test_pending_integration_requires_bound_readback_and_blocks_closure(self):
         key = "motion/Roll"
