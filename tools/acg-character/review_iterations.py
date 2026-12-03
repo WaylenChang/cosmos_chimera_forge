@@ -24,6 +24,7 @@ def add_commands(commands):
     p.add_argument("--evidence", required=True, type=Path)
     p.add_argument("--note", required=True)
     p.add_argument("--alternative")
+    p.add_argument("--reopen", help="Changed evidence, method or dependency justifying the first new attempt")
     p = commands.add_parser("contacts", help="Review a per-frame contact scan against classified evidence")
     p.add_argument("scan", type=Path)
     p.add_argument("--review", type=Path)
@@ -89,6 +90,18 @@ def migrate(args, rubric, check, inspection_rows, criteria, digest):
     return 0
 
 
+def adjustment_ledger(card):
+    base = card.resolve().parent
+    local = base / "adjustment-rounds.json"
+    qa = next((parent for parent in (base, *base.parents) if parent.name.lower() == "qa"), base)
+    shared = qa / local.name
+    if local != shared and local.exists():
+        if shared.exists():
+            raise ValueError("Conflicting adjustment ledgers; reconcile local and character QA history")
+        return local
+    return shared
+
+
 def record_round(args, rubric, check, status):
     with contextlib.redirect_stdout(io.StringIO()):
         check(args.card, rubric)
@@ -96,12 +109,14 @@ def record_round(args, rubric, check, status):
         raise ValueError("Unknown item or missing comparison")
     if args.result == "no_improvement" and not (args.alternative or "").strip():
         raise ValueError("Record the cause and alternative approach")
-    path = args.card.parent / "adjustment-rounds.json"
+    path = adjustment_ledger(args.card)
     evidence = args.evidence.resolve()
     with evidence.open("rb") as f:
         fingerprint = hashlib.file_digest(f, "sha256").hexdigest()
     row = dict(item=args.item, round=args.round, result=args.result,
                evidence=args.note, file=os.path.relpath(evidence, path.parent), sha256=fingerprint)
+    if args.reopen is not None:
+        row["reopen"] = args.reopen
     if args.alternative:
         row["alternative"] = args.alternative
     lock = path.with_suffix(".lock")

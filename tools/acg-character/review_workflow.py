@@ -63,14 +63,34 @@ def progress(args, rubric, check, minimum):
         require(previous["card"]["scope"] == current["card"]["scope"], "Previous review scope differs")
         prior = dict(cell_states(previous, rubric, minimum))
     from quality_gate import adjustment_status
-    ledger = args.card.parent / "adjustment-rounds.json"
+    from review_iterations import adjustment_ledger
+    ledger = adjustment_ledger(args.card)
     states = adjustment_status(load_json(ledger)) if ledger.exists() else {}
     skipped = {item for item, state in states.items() if state["skip"]}
     print("已記錄調整副項", len(states), "本次排程跳過", ", ".join(sorted(skipped)) or "無")
     if not ledger.exists():
         print("尚無調整紀錄，首輪修改後使用 record-round")
+    results = current["results"]
+    passed = {key for key, (score, failed) in results.items() if score is not None and not failed}
+    passed -= current["card"]["blocked_by"].keys()
+    integrations = current["card"].get("pending_integration", {}).keys() & results.keys()
+    defective = {key for key, (_, failed) in results.items() if failed}
+    missing = {key for (key, _), cell in cells.items() if cell[0] == "pending"}
+    missing.update(key for key in results if current["card"]["review"][key]["issues"] is None
+                   or not current["card"]["reviewer"].strip())
+    print(f"正式通過 {len(passed)}/{len(results)}")
+    if args.previous:
+        prior_passed = {key for key, (score, failed) in previous["results"].items() if score is not None and not failed}
+        prior_passed -= previous["card"]["blocked_by"].keys()
+        closed = sorted(passed - prior_passed)
+        print("本輪新增結案", len(closed), "、".join(closed))
+    else:
+        print("本輪新增結案 未提供前版")
+    for label, keys in (("已驗待整合", integrations), ("確認待修", defective),
+                        ("缺證", missing), ("已跳過", skipped & results.keys())):
+        print(f"{label} {len(keys)}", "、".join(sorted(keys)))
     available = [key for key, (grade, failed) in current["results"].items()
-                 if (grade is None or failed) and key not in skipped
+                 if (grade is None or failed) and key not in skipped and key not in integrations
                  and key not in current["card"]["blocked_by"]]
     print("可繼續驗收副項", ", ".join(available))
     functional = {"assembly", "temporal", "physics", "integrity"}

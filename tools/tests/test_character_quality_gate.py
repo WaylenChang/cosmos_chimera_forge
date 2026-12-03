@@ -474,6 +474,29 @@ class CharacterQualityGateTest(unittest.TestCase):
         self.assertEqual(len(ledger), 4)
         self.assertIn("本次排程跳過 motion/Roll", self.workflow("progress", self.path).stdout)
 
+        reopened = self.workflow("record-round", self.path, "motion/Roll", "5", "improved",
+                                 "--reopen", "New binding method", "--note", "Compared same frames",
+                                 "--evidence", self.path.parent / "render")
+        self.assertEqual(reopened.returncode, 0, reopened.stderr)
+        self.assertIn("'skip': False", reopened.stdout)
+
+    def test_pending_integration_requires_bound_readback_and_blocks_closure(self):
+        key = "motion/Roll"
+        self.card["pending_integration"] = {key: dict(coverage="full cycle",
+            outputs=["branch.glb"], readback=["render"])}
+        with self.assertRaisesRegex(ValueError, "outputs"):
+            self.result()
+        output = self.path.parent / "branch.glb"
+        output.write_bytes(b"export")
+        self.card["evidence"][output.name] = gate.digest(output)
+        self.assertEqual(self.result(), 1)
+        old = self.path.with_name("before-integration.json")
+        old.write_bytes(self.path.read_bytes())
+        self.assertIn("已驗待整合 1", self.workflow("progress", self.path).stdout)
+        del self.card["pending_integration"]
+        self.assertEqual(self.result(), 0)
+        self.assertIn("本輪新增結案 1 motion/Roll", self.workflow("progress", self.path, "--previous", old).stdout)
+
     def test_contact_sides_require_matching_evidence(self):
         base = self.path.parent
         scan, review = base / "scan.json", base / "side.json"

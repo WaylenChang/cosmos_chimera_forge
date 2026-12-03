@@ -298,11 +298,24 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
     results = {}
     dependencies = card["blocked_by"]
     require(isinstance(dependencies, dict) and set(dependencies) <= rows.keys(), "Unknown blocked row")
+    integrations = card.get("pending_integration", {})
+    require(isinstance(integrations, dict) and integrations.keys() <= rows.keys(),
+            "Unknown pending integration item")
+    for key, stage in integrations.items():
+        require(key not in exclusions and isinstance(stage, dict) and words(stage.get("coverage")),
+                f"{key}: integration needs reviewed coverage")
+        for field in ("outputs", "readback"):
+            refs = stage.get(field)
+            require(isinstance(refs, list) and refs and all(isinstance(ref, str) and ref in card["evidence"] for ref in refs),
+                    f"{key}: bind integration {field} to evidence")
+        require(set(stage["outputs"]).isdisjoint(stage["readback"]), f"{key}: separate outputs and readback")
     for item in rows:
         row = card["review"][item]
         issues = row["issues"]
         require(issues is None or (isinstance(issues, list) and all(map(words, issues))), f"{item}: invalid issues")
-        missing = issues is None or not words(card["reviewer"])
+        missing = issues is None or not words(card["reviewer"]) or item in integrations
+        if item in integrations:
+            print(f"{item}　已驗待整合　{integrations[item]['coverage']}")
         failed = bool(issues)
         require(row["criteria"] == review_criteria(rows[item]), f"{item}: criteria mismatch")
         active = {dim: w for dim, w in rows[item]["weights"].items() if w}
@@ -335,6 +348,19 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
                     findings.add(identity)
             failed |= low
         if explain and item not in exclusions:
+            gaps = []
+            if issues is None:
+                gaps.append("缺失欄未審")
+            if not words(card["reviewer"]):
+                gaps.append("缺審查人")
+            for dim in active:
+                cell = row[dim]
+                fields = [label for label, absent in (("評分", cell["score"] is None),
+                          ("觀察", not words(cell["note"])), ("證據", not cell["evidence"])) if absent]
+                if fields:
+                    gaps.append(f"{dim} 缺{'、'.join(fields)}")
+            if gaps:
+                print(f"{item}　待補　" + "；".join(gaps))
             terms = [f"{dim}={row[dim]['score'] if row[dim]['score'] is not None else '待評'}×{w} (門檻 {minimum(policy, rubric, item, rows[item], dim)})"
                      for dim, w in active.items()]
             print(f"{item}　維度明細　" + " + ".join(terms) + f"　權重合計 {sum(active.values())}")
@@ -447,6 +473,9 @@ def regroup(args, rubric):
     card["inventory"] = relocated(card["inventory"])
     for exclusion in card["not_applicable"].values():
         exclusion["evidence"] = [relocated(k) for k in exclusion["evidence"]]
+    for stage in card.get("pending_integration", {}).values():
+        for field in ("outputs", "readback"):
+            stage[field] = [relocated(k) for k in stage[field]]
     groups = configure_groups(card, args.groups, dest, rows)
     grouped = {key for members in groups.values() for key in members}
     policy = json.loads(POLICY.read_text(encoding="utf8"))
@@ -481,6 +510,9 @@ def adjustment_status(rounds):
         seen.add((item, iteration))
         require(row["result"] in ("improved", "no_improvement"), "Unknown adjustment outcome")
         count = streaks.get(item, 0)
+        if "reopen" in row:
+            require(count == skip_after and words(row["reopen"]), f"{item}: reopening requires a skipped item and reason")
+            count = 0
         require(count < skip_after, f"{item}: already skipped after {skip_after} rounds without significant improvement")
         streaks[item] = 0 if row["result"] == "improved" else count + 1
     return {item: {"consecutive_no_improvement": count, "skip": count == skip_after}
