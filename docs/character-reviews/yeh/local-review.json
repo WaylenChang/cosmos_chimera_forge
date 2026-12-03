@@ -62,9 +62,9 @@
     "delivery.parity"
   ],
   "assets": {
-    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/chr_protagonist_yeh_chengxi.glb": "42218bba0e9c6086ba9d5a5682b1b40f250529909a5c939d93578ff2fee8cd0b",
-    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/chr_protagonist_yeh_chengxi_LOD1.glb": "437e7a6a42736f6961e492dc487fc1ccaf3344857e06236ab1feefa1285cc2c7",
-    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/chr_protagonist_yeh_chengxi.blend": "066f358a7b763ac11fc988a999e506b61d59668b37a5790064db267b6c7ae050"
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/chr_protagonist_yeh_chengxi.glb": "cf0f7049caa1fe9587833f3cd582e6d4145335b1c062e97e4fea3f44d92db227",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/chr_protagonist_yeh_chengxi_LOD1.glb": "f696aa190d7bb03dbe75a450b462fd1ddaddfa1f6708c1f90d8dc24196952f84",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/chr_protagonist_yeh_chengxi.blend": "30014027ebb747bb5021fafd5dd8850c2746224854c0541dfc1562d2425b1c28"
   },
   "evidence": {
     "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/compass-rose-fit/retained-evidence/c94250c58f61-anchor-alignment.json": "c94250c58f615f928e34e60d88f728f4483aa29ed9a7ecd90d81b74b707d1f61",
@@ -352,8 +352,111 @@
     "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/viewer-asset.json": "5a35aa49fccf80c0dc483976cd6daf0169110a94c1985f2c85ca02ab0fb39d53",
     "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/preview-alternate.jpg": "b0721728728459b68c7246595c14fed86d0a1f2d28d59256620738fe863d4119",
     "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/preview-original.jpg": "eafbbea92efd09d49f63b4c57f3f8ee3afe92f72883c15882d67ff518ac2fc09",
-    "groups.json": "8a8bfa660f8652c751fc0a34723ddd9fe9910f053f8499926ea18f6477c997f6",
-    "inventory.json": "67e0e8d5f9c608a2825564991cfe60df15c5ecae748160f5b657d8a7e0a9d1a0"
+    "groups.json": "bc8d6960f8ccdf1022bf277785ab00245e302beb92709356c2575a87bbea90dd",
+    "inventory.json": "67e0e8d5f9c608a2825564991cfe60df15c5ecae748160f5b657d8a7e0a9d1a0",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/capture.py": "7581fb383972c5c2c4b45442329becf0f80bb094bc9bef899045c0d8538a24d2",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/capture.json": "9b40b47bee5956e115b88c5eff877ca2449929fd4859b36a1b77ced1785aff64",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/assembled-front.png": "953ec2c31221628ab5d8254f024b35c2fe318be25e99dd819e94a075d92d15d0",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/assembled-left.png": "fda1c3ead4a2b3a25244cfb54ab06a7b965e51010ab1b91b00a7a3868bd3fe25",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/assembled-rear.png": "a240ceacf38e3122343f94956b8cf8614113402cb83001b060491628eda8efc1",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/assembled-right.png": "9321ddc044fae178c6cf46c27dc30e15f334918caf6f00b99d1a39186ca6ab53",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/isolated-front.png": "05c29f3aae5376b1fb3491fe01a6f020b827cdfd70074bfa41bcefa21dd0e2ce",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/isolated-left.png": "a6a3a8258e3ab9808579885c0f5b32927d7586c33de9c341b8d0ac98ef24c3d9",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/isolated-rear.png": "7135165819d355a6e3134211cf9001a54bea47d942093b52c95e67705581fb8d",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/isolated-right.png": "e1a65458528b9e502ca888c43da6231d7a02cfc251755b5ff91d0e2d854e98f9",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/review.jpg": "e9c2d69eded5cf1c78612a1fbe324c7de6102bab60537689a64d22c0602cc13e",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/chr_protagonist_yeh_chengxi-head-relative-motion.json": "2754f01c5b10198fb882b2ecdd35d391280e1666e0fbb05261eabf56d6135959",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/chr_protagonist_yeh_chengxi_LOD1-head-relative-motion.json": "74a1725d17500a5dbe1d9d386212ee769b9882bda0b07389a258804d84a7e416",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/measure-motion.py": "975d479291dee72ac97051e26f0965ea2e3b511ada0ca6fd319c7d51889d158a",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/game-motion.py": "b0b8c375649552ac59dd96ecfe18c26004195056752352bdb011764148c2313a",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-loop-comparison.json": "e04976b0b4b5985d9340c66cf6dc5800c8e4a17febfd523bddc9fcfac6b07c68",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/seam.jpg": "1d2de88e18ecf9122199d54e8739ed5677a6ee02f923b794e6774639c6d16ea4",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-hair-comparison.gif": "4aa1624b99db60dd58a2f2dc1dab78d4816cec6ea567d2450c1a2f2a7a678f46",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-distal-head-crossings.json": "de3aa1499b6825f3fda1eba586a0e1b48326591faaf5291c79a5c0af19a782bb",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/game-scope.json": "9e28efde075975bae9009da36b7e432ca4e15afd35d9ce2fde36793834c95b00",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/native-change-scope.json": "b6e7e1094e25b9038d0b84950fd089c6ad3c85db55dec101cab6e7eb6617a545",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/baseline.json": "aa182e408d2e5743b31a0ba109eeb4c933b678921f17cb34f2b8c27223800a5f",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/isolated-package-readback.json": "20047fc7118eff90a3a3c034a9f2f2a314eed19a1cf78f0a2326c81416dd0431",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/browser-preview.json": "be107dc30e0217658cb7dc6fc608d8fada8a2e6aafd87f75da7ae7dab54a6429",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/viewer-asset.json": "709ea135fe6f42570a642e7bc960d59aa3c42e2113605da1010d2c951f367465",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/preview-original.jpg": "52b987533ca5a90f7a16f7b38bb793b23350b5fc598c177f82f7385260a7e109",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/preview-alternate.jpg": "6e0de4fbfea5be0310126cdfa2f788dd41b55474774474c304a248413c451e98",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/fringe-landmarks.json": "af26c3cff4b04cd3e5418f7eb2274fbfd4ad7b0fd06b8bf02e4ed27c329173f7",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/fringe-landmarks.jpg": "d4913add22bdae613f8043c15a2bea070098eada9412d860e7150c81f7a4e783",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg": "f043a49935100370230cf78ebeee7fd4d309b7211d4d9c984930014dc0320abd",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/base-crown.png": "361b65f4d09996674a76ebe21c7ace7eeb506349bb4decbfabe5dcb348570c5a",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-rear3q.png": "842fb84fef4c775ab1cb9a33543b48a5b50c563531cc4e768d0e3a2eba634bc7",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual-settings.json": "268bc06be3be2ef5e4cc1cbfab3fdae05ad026211b9d2e5ad2ba9b5b92833abe",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-rear3q-relit.png": "b401326f3021830f121f78eb645818c1c9da79489f91c33197b51b2611e59374",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual.py": "5005dfe51df327a512b4cdc2518fc799fde84a89a319ff1797b0e6efe3b15be6",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/chr_protagonist_yeh_chengxi.blend.json": "16a3b16e6f0b9281fe8d2612d487c965cabffc6df50545f41a259a03742ce074",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/chr_protagonist_yeh_chengxi.glb.json": "5aed79088ed6e8eef0c753531df9c7b7cfe22761f856ce9f4e5b932cf3941038",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/chr_protagonist_yeh_chengxi_LOD1.glb.json": "ab10726e0f81783f21c765073b6144acf26743e622bed179accf6d90acf36276",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/measure.py": "f4c117eb3fdb345e312003fb5ca8d9e6b3d52a8bfa90d2b36301565e0a8cb76f",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/base-rear3q.png": "aaafbf569b2bfe8c38dee26e7b57a2a08f9c6ee020159a42441bb18d7f753828",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-visibility.jpg": "1320390685452c6a0c3275696512469420603934514cbdc75b15621586e61ff9",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-pixels.json": "1e0d11a6c459643c122873009e998ebf279228d2823b6802a09fe71d1cc33ed9",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-ids.py": "53c2a3e67ad052942aac7a902700a88524414c9e09f8d95376a420bdb2f8f01e",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/palette.json": "27d72692aebeec92103cd78f322f77d49ea4b5750d91f9a037126e99c0e69a20",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-front.png": "e91d088768e5319b09cb410fc93a8cbdc49a05b2e66f878a4c29ca842ca474bc",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-left.png": "ab926bc05385640e31f576623f3c8ff1e705260cb1a03e0ce01c0d7d642ac3f1",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-right.png": "b1c5ab45ddd65b0eb6973bf41d32f31904ce10664f8f70470ddeabdf6cc935e9",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-rear3q.png": "10cf15fae1bc58b84e6ef99c2e681d616a92589520581e1c5e289d8447df2173",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-crown.png": "fbfe5368d37a2a33c79a5b6e08a329f3016d44d34c1aac066b7650cb99c9bd75",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-run-wrap.json": "0dddb193747926505dabe8a4238fb49ac9616a054bead322b6eb0958f28ee778",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-wrap.py": "fb7dec60647b906403c0c064c13d896b5c10fccff634f99c5eff4bd294f61569",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/run-game.gif": "e3af691e3e565a7c2266a43b5cc9979e759b94ad5afaadec7e1f4b91a19d94b3",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/wrap-phases.jpg": "4fc634567279a5010d0cb2fe6f66adc01875f90b51884be1cf8a76b3a7bfb7c9",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/game-view.py": "99ff20d26418b389c578399b3f38fe4944dbb2a3c47340ba12ab4dd0fd0cf3f2",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json": "41d1586b317b38afc609a87d269cbd5b33f67a1606abafbc6deaa3522b2a0a16",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/sample.py": "9ada54af60fc7d0a214a4ed106bcf1cfac8149d32fb96589455f1944703d77e4",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.blend.json": "a9c86108800362fa55ec02729482970e6fbc3439744ec9eef48c4eee4e04bf15",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.glb.json": "3ec8f70b99a2e762dc61f869bd4c40227955159ba44ce8bc30c927eee6613b95",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi_LOD1.glb.json": "644b556d845fdd588dd58d94d335073bca9cb2cbc7feaba907909ea60e8cbfd5",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_roll_dodge.mp4": "e9e91513567c5c4dfea8e86db1e4149b246c3e16b254b89e711ae6add6c39171",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json": "86cf9590dac18a1636bb114ae1bcc40d68a31676af2aa5a1d6855bb3ec35cfac",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/roll-recovery.json": "5953f1371547c5d6ccd4fc17d5f3dc827cb33d28c5d118daa696dd197d2b7d3c",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/observed-phases.jpg": "fe50ac6d5abf991baaa608462e7c8cf300797dc74d3a32f4d4a0989e0648ba38",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_jump.mp4": "cd485eda7bfaf570a63f8a326cce33244703c875378ad00ec2d14ecf643ff0f7",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/shoe-support.json": "d6aebd4af9b82d107a835ec65e88a7e3771b56ae2a43e96fd13a616df7ab7975",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/squat_to_stand.mp4": "1dd2fc3946b79cd59f371fa0083c113d486390f09bf0cdc5eb8f3758c2003462",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_run.mp4": "779b70dd1b50ee01599f61a8f38612a8000a8add71767d51184753afe9b04aef",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/transition.py": "96ff45be85db413eee256baee4b5e1f7ba34eebf9fe1afd873cb0bb24618c704",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/roll-into-idle.gif": "ddadf109185b41f6dcde5fc927a5c1aa81f9245d8d7c8600590f637b4d2a8820",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/recovery-before-after.jpg": "8fa8081cb4157fc6c9e15aede1c8df7d518904feaf5557180f163eb9f4361871",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/planted-recovery.json": "7192364b895fad51e9fe13238cd1713b25c913627a8bc05940cf2cf0cd975895",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/recovery-readback.json": "353f546a1dbdcb856133a980bb08fd3d903c614f2b399602b1aa239bd045a4a4",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/yeh-roll-to-idle.blend": "ab5a5dd11d348adc0cf4e2d008f345d0e217d4d37c4a674ac2fc2a32bbeb7108",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/support-events.json": "23ba56d4ec978eb8b4b29be3887c1ed839f138ac27b1e3f11cf46f742a3bea15",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/events.py": "4059773e8fbbc3f932e6aa23a8e629999ed2f761460837d2e3af0cf52a3a7386",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/planted-transition.py": "994226a481e41632e83816b11da02ebcfe157def93a00557e9d743983a7b0072",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-01/chr_protagonist_yeh_chengxi.glb": "43eb67ac0d6389f41f426b665ddc4a6e5cc41e6bf0d1dd37a00037814428ae87",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-01/chr_protagonist_yeh_chengxi_LOD1.glb": "fe93463e6b2ab67f790d835202a7dc071f103727789d454fa4909bfc983f722f",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-01/bridge-readback.json": "69bfbc203b9941e14e2069b7766f0894988a5ae2f5185098d2a5cf863cd1d781",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-01/native-change-scope.json": "67363db1554f6f13d8af427f006aa0f0bcb6972a734ec7a7b201f9da42ba8c85",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-native/baseline.json": "0cbbcab85664ed6131f43cb558adadcd609db27eade34a4b0e5ba6d1d5053447",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-native/isolated-package-readback.json": "1b8dcff6c8db290c2b783ba173e00a26978b7700ddd904bf20ba2fe05daf076a",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-native/browser-preview.json": "be107dc30e0217658cb7dc6fc608d8fada8a2e6aafd87f75da7ae7dab54a6429",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-native/viewer-asset.json": "709ea135fe6f42570a642e7bc960d59aa3c42e2113605da1010d2c951f367465",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-native/preview-original.jpg": "da1abcdbe6f7225cc8a1a0fbba13dd5b9491660ae58d9e80370701692c39b882",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-native/preview-alternate.jpg": "f968ed2b94ad4523497bb25ec5879ed4ead0a209e9b268cf7ee20692c09a21af",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/bridge-readback.json": "9a14f6ba9e29d7d6aaa5880ea560541e64caf6fb5ca88a93cedebe4b247e76a6",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/game-scope.json": "7a5dc541a48d959f61a55544916e6a684cdf2637679979f1cb9c4e6f30675559",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/preserved-game-idle.json": "6ae9383df9b1a9a8ff4b9d5dfdf46870e5df9e2ee2b756b96db588e126563eff",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/isolated-package-readback.json": "23ab32915b7a1801edc95e3c0593217462707d2f5b3d37a7a84b5067623cd993",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/viewer-asset.json": "8a6e5a75462dc5dddd4e61ff087b94b6ff3b13dbe58d677191d0592396ef92b7",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/browser-preview.json": "d1b3cc9e93b57c06aa2fbf5d78191e79d3ca63cde047482854ee859e39c3f12f",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/baseline.json": "6d5b25349dccf80e2549c31dd0db7dc2627717238b97e672c3769246f571a448",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/preview-original.jpg": "7f443f4b50d781c4188dc82fc59b7a6f20d3afe48526b3028cd0ac33aa2f20bb",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/preview-alternate.jpg": "bb849dbf01dd1710cc703c50dcabb83467880bab1c2411bc1f5a412c32c016fc",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/chr_protagonist_yeh_chengxi_motion.gif": "bde53cd3cbf733c0448d3aa24c8b6d6106b392bbd2f6a68a1069e886e52cfe24",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.json": "0e5ebf1c8209548a94fe1968d8beb9f97e6243d152be34b00a8e6a2d54754254",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.jpg": "d376381bd83f0ccd5928327b1d31710c0f7324a16270a8c0d81d3df6583377ec",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/support-summary.json": "981a803244d4f0596e30cf981faed87f944049d12f3ad8670e5d69e4f1191a64",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/route-support.py": "91e6e7567f2cd8291648970ae1448e91d9df10ce0309ba0530472c87d7c717c8",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/chr_protagonist_yeh_chengxi.blend-support.json": "7beff32e24a0a9f66047c297707fb88d15d5ae6e8f25cc518f80c651600dca7b",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/chr_protagonist_yeh_chengxi.glb-support.json": "54908eb64def63c8e4a557e393f08efeb96b5a117c0a8ae09827fb27c1c2236f",
+    "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/chr_protagonist_yeh_chengxi_LOD1.glb-support.json": "29494ad15dc69dff9912cbd5d2afedfa93e046e116d30528143413bece21100d"
   },
   "reviewer": "Codex 本機三格式回讀",
   "review": {
@@ -432,7 +535,7 @@
         "score": 9,
         "note": "兩張核准設定圖與角色說明逐檔比對 Drive 和交接來源。保留的 knit-motion 原檔、完整及 LOD1 交接備份的大小及雜湊與交接清單一致，候選另存並記錄各自 SHA-256。",
         "evidence": [
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/baseline.json"
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/baseline.json"
         ],
         "finding": ""
       }
@@ -926,41 +1029,58 @@
         "查核章節：references/head-and-expressions.md#髮束側弧與角色辨識特徵",
         "查核章節：references/head-and-expressions.md#固有色、頭頂與側面髮束"
       ],
-      "issues": null,
+      "issues": [],
       "geometry": {
         "weight": 5,
         "minimum": 8,
         "target": "造型與比例精確度｜在對應的設定視角量指定地標、輪廓與比例，記錄單位及偏差。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "以眼距正規化，中央瀏海尖端左右及高度差均約 0.02 眼距。兩側淺金鬢髮比設定外擴約 0.36、0.50 眼距；仍保留雙側垂束與側馬尾輪廓。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/fringe-landmarks.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/fringe-landmarks.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/neutral-alignment.jpg"
+        ],
         "finding": ""
       },
       "spatial": {
         "weight": 5,
         "minimum": 8,
         "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "同姿勢拆出底髮、整髮再對照戴帽狀態；頂視及後斜視可見底髮包覆後腦，耳側髮片向下收攏，右側束口以下向外分層。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/base-crown.png",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-rear3q.png",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual-settings.json"
+        ],
         "finding": ""
       },
       "surface": {
         "weight": 3,
         "minimum": 8,
         "target": "材質表現｜固定底色、改變光向，核對粗糙度、高光寬度、透明度、法線與 UV 接縫。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "在後斜同鏡位改變面光方向，底髮與馬尾呈寬而柔的高光；暗部仍能分辨層次。可見區域未見破面或跳色接縫。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-rear3q.png",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-rear3q-relit.png",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual.py"
+        ],
         "finding": ""
       },
       "readability": {
         "weight": 4,
         "minimum": 8,
         "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "全身遊戲景別及正側設定對照可辨斜瀏海、兩側淺金髮與側馬尾，戴帽後束口與外翻方向仍清楚。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/lod-comparison.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/neutral-alignment.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg"
+        ],
         "finding": ""
       }
     },
@@ -1238,23 +1358,44 @@
         "查核章節：references/motion-and-clearance.md#服裝問題幀與動作切換",
         "查核章節：SKILL.md#遊戲動作範圍"
       ],
-      "issues": null,
+      "issues": [
+        "奔跑支撐相接回待機及接跳躍的六幀 NLA 混合，靴底穿過地面約 33–39 mm。"
+      ],
       "temporal": {
         "weight": 5,
         "minimum": 8,
         "target": "骨架動作一致性｜逐幀核對主動作的節奏、承重、腳滑、姿勢跳變與末接首接縫。每個受測動作含翻滾都要完成一個循環。",
-        "score": null,
-        "note": "",
-        "evidence": [],
-        "finding": ""
+        "score": 7,
+        "note": "翻滾接待機已通過。另以待機、蹲起、奔跑與跳躍測六組轉場，三格式均在奔跑接待機及接跳躍重現明顯支撐高度下降。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/bridge-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/game-scope.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/preserved-game-idle.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/isolated-package-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/viewer-asset.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/browser-preview.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/support-summary.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/route-support.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/chr_protagonist_yeh_chengxi.blend-support.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/chr_protagonist_yeh_chengxi.glb-support.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/transition-audit/chr_protagonist_yeh_chengxi_LOD1.glb-support.json"
+        ],
+        "finding": "奔跑支撐相接回待機及接跳躍的六幀 NLA 混合，靴底穿過地面約 33–39 mm。"
       },
       "integrity": {
         "weight": 4,
         "minimum": 8,
         "target": "技術完整性｜用來源、綁定、重開或重匯紀錄核對該項的資料與依賴，確認目的端實際載入的版本。",
         "score": null,
-        "note": "",
-        "evidence": [],
+        "note": "三格式重新載入 45 幀轉場，展示台由本機候選入口實際選取同名片段。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/bridge-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/game-scope.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/preserved-game-idle.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/isolated-package-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/viewer-asset.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/browser-preview.json"
+        ],
         "finding": ""
       }
     },
@@ -1442,7 +1583,7 @@
         "score": 9,
         "note": "三檔依次移入全新目錄並獨立重開。核對骨架、網格、內嵌貼圖、外部依賴與 SHA-256。",
         "evidence": [
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/isolated-package-readback.json"
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/isolated-package-readback.json"
         ],
         "finding": ""
       }
@@ -1491,32 +1632,44 @@
         "適用條件：建模、精修或要求交付預覽",
         "查核章節：references/motion-preview.md#四格動作 GIF 預覽"
       ],
-      "issues": null,
+      "issues": [],
       "temporal": {
         "weight": 3,
         "minimum": 8,
         "target": "骨架動作一致性｜逐幀核對主動作的節奏、承重、腳滑、姿勢跳變與末接首接縫。每個受測動作含翻滾都要完成一個循環。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "從本次完整 GLB 依原速率取樣為 15 fps；首組四個動作並排，短片停在末姿，第二組播放完整待機。逐幀解碼 56 幀、總長 3.73 秒並循環。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/chr_protagonist_yeh_chengxi_motion.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.jpg"
+        ],
         "finding": ""
       },
       "readability": {
         "weight": 4,
         "minimum": 8,
         "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "翻滾、跳躍、奔跑、蹲起與待機均附實際動作 ID；固定全身景別，四格可分辨翻身、離地、換腳與站回。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/chr_protagonist_yeh_chengxi_motion.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.jpg"
+        ],
         "finding": ""
       },
       "integrity": {
         "weight": 5,
         "minimum": 8,
         "target": "技術完整性｜用來源、綁定、重開或重匯紀錄核對該項的資料與依賴，確認目的端實際載入的版本。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 9,
+        "note": "重開 624×716 GIF 核對分組、實際幀數、循環旗標、延時、完整 GLB 雜湊及輸出檔。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/chr_protagonist_yeh_chengxi_motion.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/gif-readback.jpg"
+        ],
         "finding": ""
       }
     },
@@ -1534,10 +1687,9 @@
         "score": 8,
         "note": "展示尺寸下兩套角色全身可見，頭飾、上衣與短褲可辨；左欄可同看核准正面圖。",
         "evidence": [
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/browser-preview.json",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/viewer-asset.json",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/preview-alternate.jpg",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/preview-original.jpg"
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/preview-original.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/preview-alternate.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/viewer-asset.json"
         ],
         "finding": ""
       },
@@ -1548,10 +1700,8 @@
         "score": 9,
         "note": "正式本機版本選單載入候選 GLB；兩張參考圖解碼、五動作切換，16 槽替代與還原完成。",
         "evidence": [
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/browser-preview.json",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/viewer-asset.json",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/preview-alternate.jpg",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/preview-original.jpg"
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/browser-preview.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/roll-transition-game-fit/viewer-asset.json"
         ],
         "finding": ""
       }
@@ -3065,7 +3215,49 @@
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
       ],
-      "issues": []
+      "issues": [],
+      "readability": {
+        "score": 8,
+        "note": "待機第 0 幀四向同鏡位拆出第一條，確認為馬尾下緣回鉤的外髮片。全身完整與 LOD 的右側馬尾輪廓均可讀，成組外形清楚。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/capture.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/review.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/lod-comparison.jpg"
+        ],
+        "weight": 3,
+        "minimum": 8,
+        "finding": "",
+        "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。"
+      },
+      "spatial": {
+        "score": 8,
+        "note": "四向裝回與隔離對照：前後是下彎後內收的細弧，側向顯示較寬的扁帶面。頭部轉向相對於世界前方，斜前方可見自由端，側向與其餘髮片自然遮擋。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/capture.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/fitted-strand-review/review.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/strap-clearance-01/lod-comparison.jpg"
+        ],
+        "weight": 5,
+        "minimum": 8,
+        "finding": "",
+        "target": "空間一致性｜固定姿勢轉動相機，核對相鄰角度的體積、遮擋、前後層次及剪影變化；保留最易露餡的斜角。"
+      },
+      "temporal": {
+        "score": null,
+        "note": "奔跑循環接縫已修正並在三格式逐幀驗證；本格仍待其餘動作完整判讀。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-loop-comparison.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/seam.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-hair-comparison.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-distal-head-crossings.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/game-scope.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/native-change-scope.json"
+        ],
+        "weight": 3,
+        "minimum": 8,
+        "finding": "",
+        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。"
+      }
     },
     "hair/Fitted strand 2": {
       "criteria": [
@@ -3074,7 +3266,23 @@
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
       ],
-      "issues": []
+      "issues": [],
+      "temporal": {
+        "score": null,
+        "note": "奔跑循環接縫已修正並在三格式逐幀驗證；本格仍待其餘動作完整判讀。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-loop-comparison.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/seam.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-hair-comparison.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-distal-head-crossings.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/game-scope.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/native-change-scope.json"
+        ],
+        "weight": 3,
+        "minimum": 8,
+        "finding": "",
+        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。"
+      }
     },
     "hair/Fitted strand 3": {
       "criteria": [
@@ -3083,7 +3291,23 @@
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
       ],
-      "issues": []
+      "issues": [],
+      "temporal": {
+        "score": null,
+        "note": "奔跑循環接縫已修正並在三格式逐幀驗證；本格仍待其餘動作完整判讀。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-loop-comparison.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/seam.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-hair-comparison.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-distal-head-crossings.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/game-scope.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/native-change-scope.json"
+        ],
+        "weight": 3,
+        "minimum": 8,
+        "finding": "",
+        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。"
+      }
     },
     "hair/Fitted strand 4": {
       "criteria": [
@@ -3101,7 +3325,23 @@
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
       ],
-      "issues": []
+      "issues": [],
+      "temporal": {
+        "score": null,
+        "note": "奔跑循環接縫已修正並在三格式逐幀驗證；本格仍待其餘動作完整判讀。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-loop-comparison.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/seam.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-hair-comparison.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-distal-head-crossings.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/game-scope.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/native-change-scope.json"
+        ],
+        "weight": 3,
+        "minimum": 8,
+        "finding": "",
+        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。"
+      }
     },
     "hair/Fitted strand 6": {
       "criteria": [
@@ -3110,7 +3350,23 @@
         "查核章節：references/contact-check.md#在 Blender 中驗證接點",
         "查核章節：references/motion-and-clearance.md#衣物、配件與頭髮的次級動態"
       ],
-      "issues": []
+      "issues": [],
+      "temporal": {
+        "score": null,
+        "note": "奔跑循環接縫已修正並在三格式逐幀驗證；本格仍待其餘動作完整判讀。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-loop-comparison.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/seam.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-hair-comparison.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/run-distal-head-crossings.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/game-scope.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/native-change-scope.json"
+        ],
+        "weight": 3,
+        "minimum": 8,
+        "finding": "",
+        "target": "部件動作一致性｜追蹤部件相對自身宿主的跳變與恢復；固定端持續偏移評接合，自由端材料反應評物理。"
+      }
     },
     "hair/Fringe pigment 1": {
       "criteria": [
@@ -3147,32 +3403,49 @@
         "查核章節：references/character-fit.md#腿長、承重與遊戲動作",
         "查核章節：references/quality-gate.md#完整循環與逐層檢查"
       ],
-      "issues": null,
+      "issues": [],
       "temporal": {
         "weight": 5,
         "minimum": 8,
         "target": "正常速度觀看完整翻滾，動作可辨、起身順暢，短暫局部偏差可接受。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "完整 33 幀可辨起滾、滾轉及起身。以原生來源動作建立可重開的六幀 NLA 回待機場景，保留水平根位移，支撐左腳水平漂移 0 mm。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_roll_dodge.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/roll-into-idle.gif",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/recovery-before-after.jpg",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/planted-recovery.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/recovery-readback.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/yeh-roll-to-idle.blend"
+        ],
         "finding": ""
       },
       "readability": {
         "weight": 3,
         "minimum": 8,
         "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "壓低身體後翻身滾過肩背，再由單膝支撐起身。全身景別以 30 fps 播畢，瀏覽器記錄掉幀 2。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_roll_dodge.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json"
+        ],
         "finding": ""
       },
       "integrity": {
         "weight": 3,
         "minimum": 8,
         "target": "技術完整性｜用來源、綁定、重開或重匯紀錄核對該項的資料與依賴，確認目的端實際載入的版本。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 9,
+        "note": "原生、重匯完整及 LOD 均含同名片段，33 幀對齊。共通檢查骨的頭端世界座標與原生最大差低於 0.01 mm。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/sample.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.blend.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.glb.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi_LOD1.glb.json"
+        ],
         "finding": ""
       }
     },
@@ -3185,32 +3458,48 @@
         "查核章節：references/mocap-retarget.md#把來源動作套到每一副目標骨架",
         "查核章節：references/character-fit.md#腿長、承重與遊戲動作"
       ],
-      "issues": null,
+      "issues": [],
       "temporal": {
         "weight": 5,
         "minimum": 9,
         "target": "骨架動作一致性｜逐幀核對主動作的節奏、承重、腳滑、姿勢跳變與末接首接縫。每個受測動作含翻滾都要完成一個循環。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 9,
+        "note": "第 10–21 幀雙靴皆離地逾 20 mm，先下蹲起跳、落地吸收後回起始姿勢。三格式雙膝角速度逐步差低於 0.003 度／秒，頭、髖、雙踝首尾位置差低於 0.001 mm。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/support-events.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/events.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/shoe-support.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_jump.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json"
+        ],
         "finding": ""
       },
       "readability": {
         "weight": 3,
         "minimum": 8,
         "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "先屈膝、雙足同時離地，上升至頂點後落地屈膝再伸直。全身景別以 30 fps 播畢，瀏覽器記錄掉幀 0。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_jump.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json"
+        ],
         "finding": ""
       },
       "integrity": {
         "weight": 3,
         "minimum": 8,
         "target": "技術完整性｜用來源、綁定、重開或重匯紀錄核對該項的資料與依賴，確認目的端實際載入的版本。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 9,
+        "note": "原生、重匯完整及 LOD 均含同名片段，41 幀對齊。共通檢查骨的頭端世界座標與原生最大差低於 0.01 mm。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/sample.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.blend.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.glb.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi_LOD1.glb.json"
+        ],
         "finding": ""
       }
     },
@@ -3223,32 +3512,48 @@
         "查核章節：references/motion-and-clearance.md#跑步擺臂與五指",
         "查核章節：references/mocap-retarget.md#把來源動作套到每一副目標骨架"
       ],
-      "issues": null,
+      "issues": [],
       "temporal": {
         "weight": 5,
         "minimum": 9,
         "target": "骨架動作一致性｜逐幀核對主動作的節奏、承重、腳滑、姿勢跳變與末接首接縫。每個受測動作含翻滾都要完成一個循環。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 9,
+        "note": "兩腳交替支撐且有騰空相位，兩側膝屈伸交替。三格式雙膝角速度逐步差低於 0.003 度／秒，頭、髖、雙踝首尾位置差低於 0.001 mm。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/support-events.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/events.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/shoe-support.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_run.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json"
+        ],
         "finding": ""
       },
       "readability": {
         "weight": 3,
         "minimum": 8,
         "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 8,
+        "note": "左右膝交替前提，支撐與擺動腳互換，手臂反向擺動。全身景別以 30 fps 播畢，瀏覽器記錄掉幀 0。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_run.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json"
+        ],
         "finding": ""
       },
       "integrity": {
         "weight": 3,
         "minimum": 8,
         "target": "技術完整性｜用來源、綁定、重開或重匯紀錄核對該項的資料與依賴，確認目的端實際載入的版本。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 9,
+        "note": "原生、重匯完整及 LOD 均含同名片段，23 幀對齊。共通檢查骨的頭端世界座標與原生最大差低於 0.01 mm。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/sample.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.blend.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.glb.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi_LOD1.glb.json"
+        ],
         "finding": ""
       }
     },
@@ -3262,26 +3567,32 @@
         "查核章節：references/character-fit.md#腿長、承重與遊戲動作",
         "查核章節：references/quality-gate.md#完整循環與逐層檢查"
       ],
-      "issues": null,
+      "issues": [],
       "temporal": {
         "weight": 5,
         "minimum": 9,
         "target": "骨架動作一致性｜逐幀核對主動作的節奏、承重、腳滑、姿勢跳變與末接首接縫。每個受測動作含翻滾都要完成一個循環。",
-        "score": null,
-        "note": "",
-        "evidence": [],
+        "score": 9,
+        "note": "靴底高度在整個循環保持穩定，膝屈曲從站立至低姿再站回，髖部下沉約 345 mm。三格式雙膝角速度逐步差低於 0.003 度／秒，頭、髖、雙踝首尾位置差低於 0.001 mm。",
+        "evidence": [
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/support-events.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/events.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/shoe-support.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/squat_to_stand.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json"
+        ],
         "finding": ""
       },
       "readability": {
         "weight": 3,
         "minimum": 8,
         "target": "景別辨識度｜固定交付尺寸與視距，確認整體特徵、配件與動作意圖仍看得清。",
-        "score": 9,
-        "note": "固定三分之四景別 0–48 幀可清楚分辨下蹲、承重、起身與銜接；原款與旅行款入口均可載入。",
+        "score": 8,
+        "note": "站立、屈膝下沉至最低點、再伸膝站回，始末雙足維持支撐。全身景別以 30 fps 播畢，瀏覽器記錄掉幀 0。",
         "evidence": [
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/squat-cup-integration/action-poses/squat_to_stand-cycle.jpg",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/squat-cup-integration/preview-original.jpg",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/squat-cup-integration/preview-alternate.jpg"
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/squat_to_stand.mp4",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/playback.json"
         ],
         "finding": ""
       },
@@ -3290,10 +3601,13 @@
         "minimum": 8,
         "target": "技術完整性｜用來源、綁定、重開或重匯紀錄核對該項的資料與依賴，確認目的端實際載入的版本。",
         "score": 9,
-        "note": "整合吊杯後原款、替代款完整 GLB 與 LOD 均獨立重匯，蹲起 0–48 幀上衣與蝴蝶結布料的逐頂點誤差與已核驗分支完全一致。",
+        "note": "原生、重匯完整及 LOD 均含同名片段，49 幀對齊。共通檢查骨的頭端世界座標與原生最大差低於 0.01 mm。",
         "evidence": [
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/squat-cup-integration/integration-readback.json",
-          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/squat-cup-integration/integration-sources.json"
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/body-trajectory-parity.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/sample.py",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.blend.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi.glb.json",
+          "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/basic-motion/chr_protagonist_yeh_chengxi_LOD1.glb.json"
         ],
         "finding": ""
       }
@@ -3363,7 +3677,11 @@
   "inventory": "inventory.json",
   "policy_sha256": "1a853ae33384a4acc4de081e062a49bcf10f523a9c4f72e16163e737ceb5ec28",
   "pending_integration": {},
-  "repair_defects": {},
+  "repair_defects": {
+    "motion.transition": {
+      "run-exit-support": "奔跑支撐相接回待機及接跳躍的六幀 NLA 混合，靴底穿過地面約 33–39 mm。"
+    }
+  },
   "groups": "groups.json",
   "group_review": {
     "背包": {
@@ -3940,14 +4258,40 @@
           "evidence": []
         },
         "spatial": {
-          "score": null,
-          "note": "",
-          "evidence": []
+          "score": 8,
+          "note": "底髮包覆後腦，雙側與後斜可見馬尾主束厚度、束口及向外下彎的輪廓。",
+          "evidence": [
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/base-crown.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/base-rear3q.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-visibility.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-pixels.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-ids.py",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/palette.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual-settings.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-front.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-left.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-right.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-rear3q.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-crown.png"
+          ],
+          "covered_members": [
+            "hair/Hair",
+            "hair/TiedHair.001"
+          ]
         },
         "temporal": {
-          "score": null,
-          "note": "",
-          "evidence": []
+          "score": 9,
+          "note": "靜態底髮在三格式五個完整動作皆貼隨頭骨；每格式 207 幀逐一量全頂點，最大相對位移小於 0.002 mm。",
+          "evidence": [
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/chr_protagonist_yeh_chengxi.blend.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/chr_protagonist_yeh_chengxi.glb.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/chr_protagonist_yeh_chengxi_LOD1.glb.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/measure.py"
+          ],
+          "covered_members": [
+            "hair/Hair"
+          ]
         },
         "color": {
           "score": null,
@@ -3989,7 +4333,19 @@
       }
     },
     "分層髮束": {
-      "checked_members": [],
+      "checked_members": [
+        "hair/HairLock1",
+        "hair/HairLock2",
+        "hair/HairLock3",
+        "hair/HairLock4",
+        "hair/HairLock5",
+        "hair/HairLock6",
+        "hair/HairLock7",
+        "hair/HairLock8",
+        "hair/HairLock9",
+        "hair/HairLock10",
+        "hair/HairLock11"
+      ],
       "dimensions": {
         "geometry": {
           "score": null,
@@ -3997,9 +4353,34 @@
           "evidence": []
         },
         "spatial": {
-          "score": null,
-          "note": "",
-          "evidence": []
+          "score": 8,
+          "note": "後斜看後腦 4–7 號覆片層次，左右側及正面分辨其餘髮片由耳側向下的轉折、前後遮擋與束尾。",
+          "evidence": [
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-visibility.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-pixels.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-ids.py",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/palette.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual-settings.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-front.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-left.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-right.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-rear3q.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-crown.png"
+          ],
+          "covered_members": [
+            "hair/HairLock1",
+            "hair/HairLock2",
+            "hair/HairLock3",
+            "hair/HairLock4",
+            "hair/HairLock5",
+            "hair/HairLock6",
+            "hair/HairLock7",
+            "hair/HairLock8",
+            "hair/HairLock9",
+            "hair/HairLock10",
+            "hair/HairLock11"
+          ]
         },
         "temporal": {
           "score": null,
@@ -4040,7 +4421,10 @@
     },
     "鬢髮與髮際": {
       "checked_members": [
-        "hair/Sand temple strand"
+        "hair/Sand temple strand",
+        "hair/HairLockFringe",
+        "hair/HairLockTempleL",
+        "hair/HairLockTempleR"
       ],
       "dimensions": {
         "geometry": {
@@ -4049,9 +4433,26 @@
           "evidence": []
         },
         "spatial": {
-          "score": null,
-          "note": "",
-          "evidence": []
+          "score": 8,
+          "note": "正面瀏海與左右鬢髮的分界及兩側厚度可辨；後頸短束遮擋較大，留待補驗。",
+          "evidence": [
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-visibility.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-pixels.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-ids.py",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/palette.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual-settings.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-front.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-left.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-right.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-rear3q.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-crown.png"
+          ],
+          "covered_members": [
+            "hair/HairLockFringe",
+            "hair/HairLockTempleL",
+            "hair/HairLockTempleR"
+          ]
         },
         "temporal": {
           "score": null,
@@ -4095,8 +4496,14 @@
         }
       }
     },
-    "貼頭皮細髮": {
-      "checked_members": [],
+    "馬尾外層與側髮片": {
+      "checked_members": [
+        "hair/Fitted strand 2",
+        "hair/Fitted strand 3",
+        "hair/Fitted strand 4",
+        "hair/Fitted strand 5",
+        "hair/Fitted strand 6"
+      ],
       "dimensions": {
         "geometry": {
           "score": null,
@@ -4104,9 +4511,28 @@
           "evidence": []
         },
         "spatial": {
-          "score": null,
-          "note": "",
-          "evidence": []
+          "score": 8,
+          "note": "雙側與後斜可見 2、3 號曲束彎向，4 號側髮順耳側向下，5、6 號由束口散出，頂視與正側視可辨層次。",
+          "evidence": [
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-visibility.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-pixels.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-ids.py",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/palette.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual-settings.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-front.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-left.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-right.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-rear3q.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-crown.png"
+          ],
+          "covered_members": [
+            "hair/Fitted strand 2",
+            "hair/Fitted strand 3",
+            "hair/Fitted strand 4",
+            "hair/Fitted strand 5",
+            "hair/Fitted strand 6"
+          ]
         },
         "temporal": {
           "score": null,
@@ -4144,14 +4570,13 @@
           "evidence": []
         }
       },
-      "exceptions": {
-        "hair/Fitted strand 1": {
-          "readability": "既有頭部正側圖無法按物件 ID 辨認第一條貼髮，先找既有隔離圖。"
-        }
-      }
+      "exceptions": {}
     },
     "瀏海色束": {
-      "checked_members": [],
+      "checked_members": [
+        "hair/Fringe pigment 1",
+        "hair/Fringe pigment 2"
+      ],
       "dimensions": {
         "geometry": {
           "score": null,
@@ -4159,9 +4584,25 @@
           "evidence": []
         },
         "spatial": {
-          "score": null,
-          "note": "",
-          "evidence": []
+          "score": 8,
+          "note": "兩側淺金色束位於臉頰外緣，左右側面與正面可分辨其扁平厚度、尖端及耳側髮片遮擋。",
+          "evidence": [
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-visibility.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/hair-review.jpg",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visible-pixels.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/group-ids.py",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/palette.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/visual-settings.json",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-front.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-left.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-right.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-rear3q.png",
+            "../../../Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa/run-hair-loop-02/hair-cycle-check/ids-crown.png"
+          ],
+          "covered_members": [
+            "hair/Fringe pigment 1",
+            "hair/Fringe pigment 2"
+          ]
         },
         "temporal": {
           "score": null,

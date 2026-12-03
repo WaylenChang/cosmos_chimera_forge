@@ -186,6 +186,7 @@ const garments = {
 const motions = {
   run:["跑步","run",["chr_run","run","running"]],
   roll:["翻滾（鏡頭跟隨）","roll",["chr_roll_dodge","roll_dodge","roll","dodge_roll"]],
+  rollIdle:["翻滾接待機","roll",["roll_to_standing_idle"]],
   jump:["跳躍","jump",["chr_jump","jump","jumping"]],
   squat:["蹲下起立","squat",["squat_to_stand","squat_stand","crouch_to_stand","crouch_stand","chr_sneak_idle_to_idle","chr_getup"]],
   idle:["待機","idle",["chr_idle","idle","standing_watch"]],
@@ -569,6 +570,7 @@ function updateControls() {
   for (const [id,[label]] of Object.entries(layers)) {
     setButton("layer-"+id,label,state.layer === id,id !== "dressed" && !asset?.layers.has(id) ? "GLB 缺少此分層" : "");
   }
+  buttons["motion-rollIdle"].hidden = !asset?.clips.rollIdle;
   for (const [id,[label]] of Object.entries(motions)) {
     setButton("motion-"+id,label,state.motion === id,!asset?.clips[id] ? "GLB 缺少此動作" : "");
   }
@@ -721,7 +723,7 @@ function frameCamera(view, aspect) {
       : Math.max(size,depth.length() + asset.height * .19);
     if (!view.garmentMeshes.length && (state.part === "head" || state.layer === "hair")) center.y += asset.height * .065;
     if (!view.garmentMeshes.length && state.part === "feet") center.y -= asset.height * .015;
-  } else if (view.root && view.id === "roll") {
+  } else if (view.root && (view.id === "roll" || view.id === "rollIdle")) {
     // Pan with the actual horizontal displacement, without copying the hip's tumble.
     view.root.getWorldPosition(point).sub(view.restRoot);
     center.x += point.x;
@@ -733,7 +735,7 @@ function frameCamera(view, aspect) {
     size *= 1.36;
   }
   const {camera} = view;
-  const azimuth = (view.id === "roll" ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
+  const azimuth = ((view.id === "roll" || view.id === "rollIdle") ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
   const elevation = clamp(.10 + pitch + (state.orbit ? .12 * Math.sin((clock-orbitStarted)*.8) : 0),-1.40,1.40);
   const distance = size / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * clamp(aspect,.12,1)) * 1.19 / zoom;
   camera.aspect = aspect;
