@@ -45,11 +45,68 @@ def anchor_group(obj, group_name):
     cutoff = max(heights) - span * 0.12
     indices = [i for i, z in enumerate(heights) if z >= cutoff]
     name = "ACG Garment Upper Seam"
-    if name in obj.vertex_groups:
+    group = obj.vertex_groups.get(name)
+    if group and any(g.group == group.index and g.weight > 0
+                     for v in obj.data.vertices for g in v.groups):
         return anchor_group(obj, name)
-    group = obj.vertex_groups.new(name=name)
+    group = group or obj.vertex_groups.new(name=name)
     group.add(indices, 1.0, "REPLACE")
     return group
+
+
+def painted_pins(obj, name):
+    group = obj.vertex_groups.get(name)
+    weights = {}
+    if group:
+        for vertex in obj.data.vertices:
+            for entry in vertex.groups:
+                if entry.group == group.index and entry.weight > 0:
+                    weights.setdefault(entry.weight, []).append(vertex.index)
+    return weights
+
+
+def wardrobe_anchor_group(obj, group_name):
+    active = obj.data
+    meshes = [active]
+    for key in ("wardrobeOriginal", "wardrobeAlternate"):
+        if key in obj and bpy.data.meshes[obj[key]] not in meshes:
+            meshes.append(bpy.data.meshes[obj[key]])
+    if len(meshes) == 1:
+        return anchor_group(obj, group_name)
+    try:
+        if group_name:
+            for mesh in meshes:
+                obj.data = mesh
+                if painted_pins(obj, group_name):
+                    break
+            else:
+                raise ValueError(f"{obj.name}: missing painted pins {group_name!r}")
+        source = obj.data
+        name = anchor_group(obj, group_name).name
+        weights = painted_pins(obj, name)
+        for mesh in meshes:
+            if mesh == source:
+                continue
+            obj.data = mesh
+            if painted_pins(obj, name):
+                anchor_group(obj, name)
+                continue
+            # Painted indices refer to specific seams and require matching connectivity.
+            if (len(mesh.vertices) != len(source.vertices)
+                    or len(mesh.polygons) != len(source.polygons)
+                    or any(a.vertices[:] != b.vertices[:]
+                           for a, b in zip(mesh.polygons, source.polygons))):
+                if group_name:
+                    raise ValueError(f"{mesh.name}: paint {name!r} on the alternate topology")
+                anchor_group(obj, None)
+                continue
+            target = obj.vertex_groups.get(name) or obj.vertex_groups.new(name=name)
+            for weight, indices in weights.items():
+                target.add(indices, weight, "REPLACE")
+            anchor_group(obj, name)
+    finally:
+        obj.data = active
+    return obj.vertex_groups[name]
 
 
 def apply_collision(obj, mod, body):
@@ -106,7 +163,7 @@ def configure(obj, fit, pins=None, body=None):
     if any(m != old and m.type == "CLOTH" for m in obj.modifiers):
         raise ValueError(f"{obj.name}: resolve existing cloth modifier first")
     graph = dynamics_asset(ASSET) if solver == "xpbd" else None
-    anchors = anchor_group(obj, pins)
+    anchors = wardrobe_anchor_group(obj, pins)
     mod = obj.modifiers.new(MODIFIER, "NODES" if graph else "CLOTH")
     try:
         if graph:
