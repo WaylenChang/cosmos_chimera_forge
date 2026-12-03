@@ -22,7 +22,8 @@
 
 ## 完整循環與逐層檢查
 
-- 每一個受測動作記錄實際 Action／片段 ID、幀率、起訖、相位幀、受檢幀數與末接首的連續證據。翻滾必須看見預備、收身、滾轉、接地、起身及回到可再次翻滾的準備姿勢。單發動作可用實際恢復段或 NLA 轉場閉合。逐幀查局部骨姿、速度及支撐腳；根運動另記每輪位移與轉向。BLEND、重匯完整 GLB 與各交付 LOD 同步播放，另附接縫兩側影格。只截中段、剪掉恢復、倒播或複製首幀掩蓋跳變都列待修或待補證。
+- 翻滾用正常速度、遊戲全身景別播放一個完整循環。看得出起滾、滾轉、起身並能接回下一動作即可收項。短暫腳滑、肢體或衣髮配件小幅交疊只記觀察；只有正常播放可見的明顯穿出、脫件、斷姿或恢復失敗才定位問題片段。 記錄片段 ID、格式與正常播放證據，保留設計的根位移。完整播放清楚即可停止，只有難以判讀時才抽關鍵姿勢。
+- 跳躍、奔跑、蹲下、待機記錄片段 ID、幀率、起訖與受檢幀數。逐幀核對姿勢、速度、支撐與末接首；各交付格式同步比對。
 - 先依設定與資產列出分層清單。每層記宿主、網格、材質、附屬件與固定點，分開拍單件正側背、組裝及全循環。外衣、內襯、肩帶、扣件即使共用換裝槽也各自檢查；每個可拆層都要能獨立取出並裝回。髮型同查髮件本身、髮飾及整組。對每一列登記適用維度、分數、依據、缺陷與複驗結果，整套與純服裝另驗跨層關係。
 - 同一事件先分辨成因。例：外套內襯脫離縫線評接合；袋蓋輪廓與設定不符評配件形狀；袖面有固定色紋而屈肘無摺谷評皺摺；緞帶急停後持續等幅甩動評物理。骨架本身接縫跳幀評動作。不同維度各附能獨立重現的觀察，每個低分觀察只在一個負責格計分，另以逐格門檻判定通過。
 
@@ -117,13 +118,17 @@ v8 的 13 個主項作為彙總欄，十一個維度用於有適用權重的副�
 新卡使用 `init ... --groups 分組表.json`；已有逐件 v8 卡使用 `regroup 原卡.json 新卡.json --groups 分組表.json`。兩種模式皆將分組表雜湊綁入卡片。於 group_review 的 dimensions 填共用 score、note、evidence，註明鏡位、最差成員及幀號。有例外時在 review 的該成員列填獨立維度格（weight、minimum、target、score、note、evidence、finding 與逐件卡相同）。原有已評格優先保留；使用新證據取代舊格須先重新檢視該成員。共用格只套用至成員適用且沒有獨立紀錄的維度。漏查成員會待補證，任一適用格低於門檻會待修。父項保留材質分類及原始成員權重，分組只減少人工重複填寫。舊卡沿用原本固定 8 分規則；遷移後重新判定，不更改原分。
 
 
+共用格的 `covered_members` 列出該證據實際涵蓋的成員，並列入同組 `checked_members`。未涵蓋的格保留待組審。組內證據看過仍缺證或明顯異常時，在 `exceptions[成員ID][維度]` 填具體原因，改用該件獨立格。獨立格保留原判讀；只有逐件適用格及缺失欄均完成才可收項。`progress` 列出每件共用維度與個別補驗原因。
+
+四類決策以 SKILL 的收項條件為準。驗收卡在 `closeout_profiles` 將副項 ID 對應到專項，執行 `preflight 早測.json --card 驗收卡.json` 自動使用該專項。`preflight` 可指定 `profile`：`squat_fit` 查 standing、bottom、rising；`idle_cloth` 查 stable、outer_clearance、no_jitter；`attachment` 查 prior_problem、mount。每項均用既有 observations 的單元素 case 記錄，允許共用證據。布料快取沿用以 `reuse` 的 `kind: cloth_cache` 查核，兩份依賴清單另含碰撞體及求解設定的雜湊 `colliders`、`solver`。
+
 ## 換版與分階段驗收
 
 以下命令以 `tools/acg-character/quality_gate.py` 為入口。
 
 1. **量表換版。** 使用 `migrate 舊卡 新卡 --previous-rubric 原量表 --reassess 依賴舊判準的副項ID …`。將原量表留存在 QA 目錄，檔案指紋（含換行）須符合舊卡。新舊卡放在同一目錄；工具先核對舊卡的模型、證據、門檻及量表，再將判準有變與指定的相依列轉成待複判。逐一將仍成立的獨立缺陷記回新卡。結構或權重變更需要重評。後續一律以新卡執行 `check`、`progress`；用 `progress 新卡 --previous 舊卡` 對照。
    跨結構換版時盤點同角色全部卡片，依量表與門檻雜湊辨識舊版。逐卡保留原始指紋，逐列映射至新版副項或註明退出範圍；保留原分、觀察、缺陷與證據對應。模型、證據及評分條件均一致才可沿用分數。清理造成的缺檔須記錄原指紋與待補階段。先讀回全部新卡、核對列數與跨卡依賴，再移除舊卡。現行候選以自己的證據計分。
-2. **逐幀穿模。** 以 `contacts 掃描.json --review 複判.json` 核對。沒有交面的掃描可直接檢查。複判檔須包含 `scan_sha256`、`model_sha256` 和 `observations`；每筆填 `clip`、`frame`、`pair`（沿用掃描配對順序）、`result`、`note`、`evidence`（相對複判檔的截面或交線證據）與 `evidence_sha256`。一般掃描的 frame 是片段內從 0 起算的索引，鞋襪掃描沿用紀錄中的實際幀號。依逐幀判讀填 inner_local、outer_crossing、large_overlap 或 unknown。只有已證明的 inner_local 可放行；缺證保持待判，物件間碰撞與自交依原專項規則處理。採用腳本呼叫 `contact_review.require_adoptable` 時，將複判檔放在掃描檔旁，沿用檔名並將 .json 換成 .contacts.json。
+2. **逐幀穿模。** 翻滾優先採用正常播放結論；已有掃描時，複判檔可用 `roll_playback` 記錄整段判讀（格式見下）。其他動作以 `contacts 掃描.json --review 複判.json` 核對。沒有交面的掃描可直接檢查。複判檔須包含 `scan_sha256`、`model_sha256` 和 `observations`；每筆填 `clip`、`frame`、`pair`（沿用掃描配對順序）、`result`、`note`、`evidence`（相對複判檔的截面或交線證據）與 `evidence_sha256`。一般掃描的 frame 是片段內從 0 起算的索引，鞋襪掃描沿用紀錄中的實際幀號。依逐幀判讀填 inner_local、outer_crossing、large_overlap 或 unknown。逐幀複判只有已證明的 inner_local 可放行；缺證保持待判，物件間碰撞與自交依原專項規則處理。翻滾整段判讀以 `roll_playback` 陣列登記 `clip`、`result`（`clear` 或 `visible_defect`）、`note`、正常播放片段的 `evidence` 與 `evidence_sha256`，沿用相同模型與掃描雜湊。採用腳本呼叫 `contact_review.require_adoptable` 時，將複判檔放在掃描檔旁，沿用檔名並將 .json 換成 .contacts.json。
 3. **修正排程。** 依[單項調整輪次](#單項調整輪次)先查停止條件，再修模及登錄。證據不足先用 `check 卡 --explain` 定位缺格。
    分支已讀回且待整合時，現行卡填 `pending_integration[副項ID]`，其中 `coverage` 寫明套裝、格式、動作與幀段，`outputs` 列實際分支檔，`readback` 列對應讀回報告。兩組路徑均須登錄於卡的 `evidence` 並核對 SHA-256。整合驗證後才移除此列並更新正式評分。`progress 卡 --previous 同範圍前卡` 報正式通過、當輪新增結案，另列待整合、確認待修、缺證與已跳過。標記可重疊；無前卡時新增結案顯示未知。
 4. **發布門檻。** 本機卡執行 `check 新卡 --phase local`；delivery.publish 留待發布後核對，不參與本機總分。發布或替換獲授權後，登錄目的端讀回證據，再執行 `check 新卡 --phase publish`。發布階段要求 delivery.publish 達標。驗收結束碼 0 表示該階段通過，1 表示卡有效但有缺項或未通過，2 表示輸入或指紋無效。

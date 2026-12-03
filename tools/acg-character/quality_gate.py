@@ -14,6 +14,13 @@ RUBRIC = Path(__file__).resolve().parents[2] / ".agents/skills/blender-anime-cha
 POLICY = RUBRIC.with_name("quality-thresholds.json")
 
 
+CLOSEOUT_PHASES = {
+    "squat_fit": ("standing", "bottom", "rising"),
+    "idle_cloth": ("stable", "outer_clearance", "no_jitter"),
+    "attachment": ("prior_problem", "mount"),
+}
+
+
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -103,7 +110,10 @@ def inspection_rows(rubric, items, source):
                 require(profile not in motion_profiles, f"Select one action for basic motion {profile}")
                 motion_profiles.add(profile)
                 specialist = rubric["clip_profiles"][profile]
+                if specialist.get("replace_cycle_criteria"):
+                    criteria.clear()
                 criteria.extend(specialist.get("criteria", []))
+                targets.update(specialist.get("targets", {}))
                 sources.extend(specialist.get("sources", []))
                 bucket = profile
                 kind = "cycle"
@@ -180,10 +190,20 @@ def apply_groups(card, base, rows, rubric, policy):
         checked = review["checked_members"]
         require(isinstance(checked, list) and all(words(k) for k in checked) and
                 len(set(checked)) == len(checked) and set(checked) <= set(members), f"{label}: invalid coverage")
+        exceptions = review.get("exceptions", {})
+        require(isinstance(exceptions, dict) and set(exceptions) <= set(members), f"{label}: unknown exception member")
+        for member, reasons in exceptions.items():
+            applicable = {dim for dim, weight in rows[member]["weights"].items() if weight}
+            require(isinstance(reasons, dict) and reasons and set(reasons) <= applicable
+                    and all(words(reason) for reason in reasons.values()), f"{member}: invalid individual review reason")
         cells = review["dimensions"]
         require(cells.keys() == template["group_review"][label]["dimensions"].keys(), f"{label}: dimension mismatch")
         for dim, cell in cells.items():
-            require(set(cell) == {"score", "note", "evidence"} and isinstance(cell["note"], str)
+            covered = cell.get("covered_members", checked)
+            require(isinstance(covered, list) and all(words(k) for k in covered)
+                    and len(set(covered)) == len(covered) and set(covered) <= set(checked),
+                    f"{label}/{dim}: invalid member coverage")
+            require(set(cell) - {"covered_members"} == {"score", "note", "evidence"} and isinstance(cell["note"], str)
                     and isinstance(cell["evidence"], list) and set(cell["evidence"]) <= card["evidence"].keys(),
                     f"{label}/{dim}: invalid shared evidence")
             require(cell["score"] is None or type(cell["score"]) is int and 0 <= cell["score"] <= rubric["maximum"],
@@ -195,10 +215,12 @@ def apply_groups(card, base, rows, rubric, policy):
                 if not weight or dim in row:
                     continue
                 cell = cells[dim]
+                if key not in cell.get("covered_members", checked) or dim in exceptions.get(key, {}):
+                    cell = {"score": None, "note": "", "evidence": []}
                 floor = minimum(policy, rubric, key, rows[key], dim)
                 require(cell["score"] is None or cell["score"] >= floor,
                         f"{key}/{dim}: record the below-minimum member as an individual exception")
-                row[dim] = {**cell, "weight": weight, "minimum": floor, "finding": "",
+                row[dim] = {**{k: cell[k] for k in ("score", "note", "evidence")}, "weight": weight, "minimum": floor, "finding": "",
                             "target": rows[key].get("targets", {}).get(dim, rubric["dimensions"][dim])}
             if key not in checked and not row["issues"]:
                 row["issues"] = None
@@ -277,6 +299,9 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
     if "policy_sha256" in card:
         require(card["policy_sha256"] == digest(POLICY), "Threshold policy changed; reassess the card")
         policy = json.loads(POLICY.read_text(encoding="utf8"))
+    profiles = card.get("closeout_profiles", {})
+    require(isinstance(profiles, dict) and profiles.keys() <= rows.keys()
+            and all(isinstance(v, str) and v in CLOSEOUT_PHASES for v in profiles.values()), "Invalid closeout profiles")
     apply_groups(card, card_path.parent, rows, rubric, policy)
     pending = DETAIL_GROUPS.intersection(items) - source.keys()
     if "motion" in items:
@@ -564,6 +589,7 @@ def main():
     progress.add_argument("--previous", type=Path)
     preflight = commands.add_parser("preflight", help="Check candidate observations before full validation")
     preflight.add_argument("record", type=Path)
+    preflight.add_argument("--card", type=Path, help="Use the item closeout profile bound to this card")
     reuse = commands.add_parser("reuse", help="Verify evidence dependencies against two bound review cards")
     reuse.add_argument("record", type=Path)
     retention = commands.add_parser("retention", help="Check retained cards against proposed cleanup paths without deleting files")

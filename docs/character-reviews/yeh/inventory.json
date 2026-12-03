@@ -40,11 +40,6 @@
         "Belt buckle"
       ]
     },
-    "Knotted crystal net and gems": {
-      "type": "rigid",
-      "role": "pendant",
-      "components": []
-    },
     "Neckerchief": "cloth",
     "Bodice": {
       "type": "cloth",

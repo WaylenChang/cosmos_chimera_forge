@@ -1,0 +1,85 @@
+{
+  "背包": [
+    "wardrobe/Backpack"
+  ],
+  "野營杯": [
+    "wardrobe/FieldCup"
+  ],
+  "指南針": [
+    "wardrobe/Compass pendant"
+  ],
+  "髮結": [
+    "wardrobe/Bow knot",
+    "wardrobe/Bow lower loop",
+    "wardrobe/Bow upper loop",
+    "wardrobe/Bow tail"
+  ],
+  "水手帽及髮飾": [
+    "wardrobe/SailorCap",
+    "wardrobe/CapPin",
+    "wardrobe/North star hair pin"
+  ],
+  "手套與腕帶": [
+    "wardrobe/L_Glove",
+    "wardrobe/R_Glove",
+    "wardrobe/L_Cuff",
+    "wardrobe/R_Cuff"
+  ],
+  "鞋靴與襪口": [
+    "wardrobe/L_Boot",
+    "wardrobe/R_Boot",
+    "wardrobe/L_Sock",
+    "wardrobe/R_Sock"
+  ],
+  "短褲腰襠與褲管": [
+    "wardrobe/ShortsWaist",
+    "wardrobe/L_ShortLeg",
+    "wardrobe/R_ShortLeg"
+  ],
+  "上衣與袖口": [
+    "wardrobe/Bodice",
+    "wardrobe/Charcoal cropped tank",
+    "wardrobe/L_RolledSleeve",
+    "wardrobe/R_RolledSleeve"
+  ],
+  "領口與領巾": [
+    "wardrobe/Sailor collar insert",
+    "wardrobe/Neckerchief"
+  ],
+  "主髮與側馬尾": [
+    "hair/Hair",
+    "hair/TiedHair.001"
+  ],
+  "分層髮束": [
+    "hair/HairLock1",
+    "hair/HairLock2",
+    "hair/HairLock3",
+    "hair/HairLock4",
+    "hair/HairLock5",
+    "hair/HairLock6",
+    "hair/HairLock7",
+    "hair/HairLock8",
+    "hair/HairLock9",
+    "hair/HairLock10",
+    "hair/HairLock11"
+  ],
+  "鬢髮與髮際": [
+    "hair/HairLockFringe",
+    "hair/HairLockNape",
+    "hair/HairLockTempleL",
+    "hair/HairLockTempleR",
+    "hair/Sand temple strand"
+  ],
+  "貼頭皮細髮": [
+    "hair/Fitted strand 1",
+    "hair/Fitted strand 2",
+    "hair/Fitted strand 3",
+    "hair/Fitted strand 4",
+    "hair/Fitted strand 5",
+    "hair/Fitted strand 6"
+  ],
+  "瀏海色束": [
+    "hair/Fringe pigment 1",
+    "hair/Fringe pigment 2"
+  ]
+}

@@ -83,6 +83,20 @@ def progress(args, rubric, check, minimum):
     for label, keys in (("已驗待整合", integrations), ("確認待修", defective),
                         ("缺證", missing), ("已跳過缺陷", {f"{item}/{defect}" for item, defect in skipped})):
         print(f"{label} {len(keys)}", "、".join(sorted(keys)))
+    if "groups" in current["card"]:
+        individual = load_json(args.card)["review"]
+        groups = load_json(args.card.parent / current["card"]["groups"])
+        for label, members in groups.items():
+            review = current["card"]["group_review"][label]
+            for member in members:
+                covered = [dim for dim, cell in review["dimensions"].items()
+                           if member in cell.get("covered_members", review["checked_members"])
+                           and dim not in individual[member] and cell["score"] is not None
+                           and cell["evidence"] and current["rows"][member]["weights"][dim]
+                           and dim not in review.get("exceptions", {}).get(member, {})]
+                exceptions = review.get("exceptions", {}).get(member, {})
+                print(f"分組 {label}｜{member}｜共用 {','.join(covered) or '待組審'}"
+                      f"｜個別補驗 {', '.join(f'{dim} {why}' for dim, why in exceptions.items()) or '無'}")
     available = [key for key, (grade, failed) in current["results"].items()
                  if (grade is None or failed) and key not in integrations
                  and key not in current["card"]["blocked_by"]]
@@ -117,12 +131,20 @@ def progress(args, rubric, check, minimum):
     return status
 
 
-def preflight(path):
+def preflight(path, profiles=None):
+    from quality_gate import CLOSEOUT_PHASES
     data = load_json(path)
     for key in ("item", "baseline", "candidate", "target", "worst_member", "worst_condition"):
         require(isinstance(data[key], str) and data[key].strip(), f"Missing {key}")
     require(data["baseline"] != data["candidate"], "Candidate and baseline must differ")
-    expected = {("overall",), ("worst",)}
+    bound = (profiles or {}).get(data["item"])
+    profile = data.get("profile", bound)
+    require(bound is None or profile == bound, "Profile differs from the review card")
+    if profile is None:
+        expected = {("overall",), ("worst",)}
+    else:
+        require(profile in CLOSEOUT_PHASES, "Unknown closeout profile")
+        expected = {(phase,) for phase in CLOSEOUT_PHASES[profile]}
     require(isinstance(data["contacts"], list), "Expected direct contacts list")
     for pair in data["contacts"]:
         left, right = labels(pair["slots"], "slots")
@@ -154,6 +176,9 @@ def preflight(path):
 def reuse(path, rubric, check):
     record = load_json(path)
     dependencies = ("component", "material", "rig", "motion", "capture")
+    require(record.get("kind") in (None, "cloth_cache"), "Unknown reuse kind")
+    if record.get("kind") == "cloth_cache":
+        dependencies += ("colliders", "solver")
     states = {}
     for side in ("source", "candidate"):
         entry = record[side]
@@ -204,7 +229,12 @@ def run(args, rubric, check, minimum):
     if args.command == "progress":
         return progress(args, rubric, check, minimum)
     if args.command == "preflight":
-        return preflight(args.record)
+        profiles = None
+        if args.card:
+            _, state = verified(args.card, rubric, check)
+            require(load_json(args.record)["item"] in state["rows"], "Unknown preflight item")
+            profiles = state["card"].get("closeout_profiles", {})
+        return preflight(args.record, profiles)
     if args.command == "reuse":
         return reuse(args.record, rubric, check)
     return retention(args, rubric, check)

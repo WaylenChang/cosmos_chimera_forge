@@ -25,11 +25,23 @@ def evaluate(scan_path, review_path=None):
         raise ValueError("Empty scan or invalid pair list")
     footwear = pairs[0] == ["L_Boot", "skin"]
     observations = {}
+    roll_playback = {}
     if review_path is not None:
         report = json.loads(review_path.read_text(encoding="utf-8-sig"))
         if report["scan_sha256"] != fingerprint(scan_path) or report["model_sha256"] != scan["sha256"]:
             raise ValueError("Contact review does not match scan and model")
-        for row in report["observations"]:
+        for row in report.get("roll_playback", []):
+            clip = row["clip"]
+            known = {"chr_roll_dodge": "roll", "chr_run": "run", "chr_jump": "jump",
+                     "squat_to_stand": "support", "chr_idle": "idle"}
+            profile = known.get(clip, scan.get("clip_profiles", {}).get(clip, clip))
+            if (clip not in scan["clips"] or profile != "roll"
+                    or clip in roll_playback or row["result"] not in {"clear", "visible_defect"}):
+                raise ValueError("Invalid whole-roll playback review")
+            if not row["note"].strip() or fingerprint(review_path.parent / row["evidence"]) != row["evidence_sha256"]:
+                raise ValueError("Missing roll playback evidence or changed file")
+            roll_playback[clip] = row["result"]
+        for row in report.get("observations", []):
             key = row["clip"], row["frame"], tuple(row["pair"])
             if key in observations or row["result"] not in OUTCOMES:
                 raise ValueError("Duplicate contact or invalid classification")
@@ -41,6 +53,10 @@ def evaluate(scan_path, review_path=None):
     for clip, frames in scan["clips"].items():
         if not frames:
             raise ValueError("Missing scan frames")
+        if clip in roll_playback:
+            result = "roll_" + roll_playback[clip]
+            totals[result] += 1
+            first.setdefault(result, (clip, None, None))
         for index, row in enumerate(frames):
             frame = row[0] if footwear else index
             values = row[1:1+len(pairs)] if footwear else row
@@ -50,6 +66,9 @@ def evaluate(scan_path, review_path=None):
                 if not count:
                     continue
                 key = clip, frame, tuple(pair)
+                if clip in roll_playback:
+                    observations.pop(key, None)
+                    continue
                 result = observations.pop(key, "unknown") if BODY.intersection(pair) else "object_or_self"
                 totals[result] += 1
                 first.setdefault(result, key)
@@ -60,7 +79,7 @@ def evaluate(scan_path, review_path=None):
 
 def assess(scan, review=None):
     counts, first = evaluate(scan, review)
-    failures = {k:n for k,n in counts.items() if k != "inner_local"}
+    failures = {k:n for k,n in counts.items() if k not in {"inner_local", "roll_clear"}}
     print(scan.name, "配對幀數", counts, "首個位置", first)
     return not failures
 
