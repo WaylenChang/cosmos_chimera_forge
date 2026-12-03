@@ -431,6 +431,12 @@ def build(h, rig, spec):
             items.append((g, ob, None))
     import acg_swing
     acg_swing.build(body, items, spec)
+    from garment_physics import configure
+    for garment, piece, mirror in items:
+        if "fit" in garment:
+            for target in (piece, mirror):
+                if target is not None:
+                    configure(target, garment["fit"], garment.get("pins"), h)
     tuck_body(body, spec.get("outfit", []), spec.get("tuck", 0.012))
     return out
 
