@@ -3,6 +3,7 @@
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+CHARACTER_TOOLKITS = Path("pipeline/blender-anime-character/toolkits")
 LEGACY_DRIVE_DIR = REPO_ROOT / "Drive"
 MOUNT_SETTING = LEGACY_DRIVE_DIR / ".root"
 
@@ -20,4 +21,10 @@ def mounted_drive_root() -> Path | None:
 
 
 def project_drive_root() -> Path:
-    return mounted_drive_root() or LEGACY_DRIVE_DIR.resolve()
+    configured = mounted_drive_root()
+    if configured is not None:
+        return configured
+    # A toolkit opened directly on the Drive mount already has the project above it.
+    if len(REPO_ROOT.parents) >= 4 and tuple(REPO_ROOT.parent.parts[-3:]) == CHARACTER_TOOLKITS.parts:
+        return REPO_ROOT.parents[3]
+    return LEGACY_DRIVE_DIR.resolve()

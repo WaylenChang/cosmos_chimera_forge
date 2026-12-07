@@ -5,8 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 test('an accessory can change as a unit while its parts keep their own controls', () => {
-  const html = readFileSync(path.join(__dirname, '../../character-skill-demo.html'), 'utf8');
-  const bindings = html.slice(html.indexOf('$("wardrobeSlot").onchange'), html.indexOf('function selectLayer('));
+  const source = readFileSync(path.join(__dirname, '../../character-viewer.js'), 'utf8');
+  const bindings = source.slice(source.indexOf('$("wardrobeSlot").onchange'), source.indexOf('function selectLayer('));
   const controls = {wardrobeSlot: {}, wardrobeStyle: {}};
   const entries = [
     {slot: 'backpack'}, {slot: 'pack_straps', ownerSlot: 'backpack'},
@@ -15,7 +15,7 @@ test('an accessory can change as a unit while its parts keep their own controls'
   const asset = {meshInfo: entries, outfit: new Map()};
   vm.runInNewContext(bindings, {
     $: id => controls[id], asset, views: [{scene: {}, meshes: entries}],
-    state: {layer: 'dressed', part: 'full'}, updateControls() {}
+    state: {layer: 'dressed', part: 'full'}, updateControls() {}, rememberView() {}
   });
   function choose(slot, style) {
     controls.wardrobeSlot.value = slot;

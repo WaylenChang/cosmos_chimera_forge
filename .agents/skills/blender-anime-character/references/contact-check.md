@@ -1,6 +1,6 @@
 # 在 Blender 中驗證接點
 
-將本技能的 scripts 目錄加入 sys.path。以下範例假設檔案內有 Body、Scalp、Ponytail、Bow 與 HairPin，名稱、可見清單和根部取樣方式應來自該角色的實際設計。使用封閉網格，先確認法線朝外與物件比例正確。
+將專案的 [tools/acg-character](../../../../tools/acg-character/) 加入 sys.path。以下範例假設檔案內有 Body、Scalp、Ponytail、Bow 與 HairPin，名稱、可見清單和根部取樣方式應來自該角色的實際設計。使用封閉網格，先確認法線朝外與物件比例正確。
 
 ~~~python
 import bpy

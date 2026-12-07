@@ -8,6 +8,9 @@ $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 
 $url = "http://localhost:$Port"
+if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot "index.html") -PathType Leaf)) {
+  $url += "/character-skill-demo.html"
+}
 
 function Find-Python {
   foreach ($cmd in @("python", "python3", "py")) {

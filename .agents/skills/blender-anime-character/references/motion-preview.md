@@ -18,10 +18,13 @@ python tools/acg-character/character_motion_gif.py "<最終角色.glb>" --clips 
 
 ## 互動式 2D／3D 展示
 
-在專案根目錄執行 `./start_local.ps1`，從成果審查台名冊工具列開啟「Blender 角色建模展示」，或開啟本機的 `/character-skill-demo.html?character=<角色ID>`。未指定角色時，頁面依完整 GLB 的檔案修改時間選擇最新候選。版本選單顯示角色與任務 ID，重新讀取圖示會重掃並重載目前角色的最新候選，也能讀取原路徑覆寫的新模型。
+在專案根目錄執行 `./start_local.ps1`，由成果審查台名冊工具列開啟「Blender 角色建模展示」。從掛載的 Drive 工具包根目錄執行同一支啟動腳本也能開啟展示與讀取掛載版本。直接指定角色可用 `/character-skill-demo.html?character=<角色ID>`。角色與版本各有選單。同角色可切換本機候選、封存、掛載 Drive、已連結的 Drive 套件、交接備份或手動匯入。刷新圖示會重掃清單並重讀選定版本。
 
-新增候選必須使用 `Art/_incoming/<task-id>/<角色ID>/candidate/<角色ID>.glb`。掃描器略過 LOD、基準、QA、額外迭代目錄與角色 ID 不一致的匯出。相容讀取固定角色目錄中既有的 `<角色ID>_03b_blender.glb`，兩者並存時以標準檔名為準。阿爾俊的既有單角色候選在轉入標準目錄前可讀取。驗收時核對選單與瀏覽器實際請求的 GLB 路徑，播放或檢視本輪調整項，並將實際版本記回檢查表。
+- 角色使用名冊或 Drive 的完整 `chr_...` ID。新候選使用 `Art/_incoming/<task-id>/<角色ID>/candidate/<角色ID>.glb`。任務與封存版本 ID 使用小寫英數、連字號或底線，以英數開頭。LOD、QA 暫存與檔名不符的模型會略過。
+- 同一任務的現行候選維持固定路徑。覆寫前可執行 `python tools/character_candidates.py archive --task <task-id> --character <角色ID> --version <版本ID>`，封存到 `qa/versions/<版本ID>/<角色ID>.glb`，展示清單以任務和封存版本識別。版本 ID 在同一角色與任務下只能使用一次。`python tools/character_candidates.py list` 可讀取同一清單。
+- Drive 掛載沿用 `characters/<角色ID>/<角色ID>_03b_blender.glb`。瀏覽器連結 Drive 時，使用合規的角色 ID 與套件 ID。交接備份從專案角色的備份清單列出名稱合規的完整候選，讀取時先驗證 SHA-256。既有本機舊版命名依掃描器的相容路徑讀取。手動匯入完整模型用 `<角色ID>.glb`，匯入版本由檔案修改時間與大小識別。
+- 將正面圖與多視圖命名為 `<角色ID>_front.png`、`<角色ID>_turnaround.png`，可和 GLB 一起匯入。候選可取同角色 Drive 圖片補缺。主立繪、未標明視圖與單獨的側背面圖一律略過。
 
-將角色正面圖和多視圖放在候選目錄，分別命名為 `<角色ID>_front.png`、`<角色ID>_turnaround.png`。展示台優先採用本機的對應圖片，同角色的 Drive 合規圖片可補足缺項。手動選取使用相同規則。主立繪、未標明視圖的圖片與單獨的側面或背面檔案一律略過。缺圖時記為待確認。雲朵圖示連結成果審查台，可選取 Drive 已通過或暫時採用的 GLB。
+在 3D 區拖曳旋轉、滾輪縮放、雙擊回到預設鏡頭。在 2D 區用滾輪縮放，放大後拖曳平移，雙擊重設。各版本保存鏡頭、視圖、圖面位置、部位、著裝、衣件款式和動作。分欄比例與收合狀態全頁共用。選擇及手動匯入的檔案保存在同一瀏覽器的網站資料，清除網站資料後會回到預設。
 
-預設四格同時播放跑步、翻滾、跳躍與蹲下起立。可切換單一片段、待機、運鏡、身體特寫或衣件。GLB 若有拆件，可在網格節點附 glTF extras 的 reviewLayer（body、clothes 或 hair）供展示切換。衣件可用 reviewGarment 選擇 crown、tunic、stole、arms、girdle、skirt、trousers、sandals 或 censer 對應的圖示。片段與網格分層取自實際 GLB，缺項以停用圖示或格內訊息標示。
+預設四格同時播放跑步、翻滾、跳躍與蹲下起立。可切換單一片段、待機、運鏡、身體特寫或衣件，並從片段選單選取 GLB 內的實際動作。GLB 若有拆件，可在網格節點附 glTF extras 的 reviewLayer（body、clothes 或 hair）供展示切換。衣件可用 reviewGarment 選擇 crown、tunic、stole、arms、girdle、skirt、trousers、sandals 或 censer 對應的圖示。驗收時使用選定版本的實際 GLB，並把版本及發現寫回檢查表。

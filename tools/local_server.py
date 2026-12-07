@@ -10,15 +10,16 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
 import os
-import re
 from pathlib import Path
 import shutil
 import sys
 from urllib.parse import parse_qs, unquote, urlparse
 
 if __package__:
+    from .character_candidates import character_candidates, verified_backup_model
     from .project_drive import REPO_ROOT, project_drive_root
 else:
+    from character_candidates import character_candidates, verified_backup_model
     from project_drive import REPO_ROOT, project_drive_root
 
 LOCAL_DRIVE_ROOT = project_drive_root()
@@ -80,60 +81,6 @@ def drive_has_data() -> tuple[bool, int]:
     return count > 0, count
 
 
-CHARACTER_CANDIDATE = re.compile(r"(chr_[a-z0-9]+(?:_[a-z0-9]+)*?)(?:_03b_blender)?\.glb")
-CHARACTER_TASK = re.compile(r"[a-z0-9][a-z0-9_-]*")
-LOD_NAME = re.compile(r"(?:^|[_-])(?:game_lod|lod\d*)(?:[_-]|$)", re.I)
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
-
-
-def character_candidates(repo: Path, drive: Path) -> list[dict]:
-    repo = repo.resolve()
-    incoming = repo / "Art" / "_incoming"
-    if incoming.resolve() != incoming:
-        return []
-    entries = []
-    legacy_temple = incoming / "20261129-temple-light" / "candidate"
-    for base in (*incoming.glob("*/*/candidate"), legacy_temple):
-        task, *character, folder = base.relative_to(incoming).parts
-        if folder != "candidate" or not CHARACTER_TASK.fullmatch(task) or base.resolve() != base or not base.is_dir():
-            continue
-        for model in base.iterdir():
-            match = CHARACTER_CANDIDATE.fullmatch(model.name)
-            if not match or LOD_NAME.search(model.stem) or model.is_symlink() or not model.is_file():
-                continue
-            subject = match[1]
-            if character and character[0] != subject:
-                continue
-            if not character and model.name != "chr_warden_temple_light.glb":
-                continue
-            # Older candidate folders used the Drive delivery name for the same full model.
-            if model.name != f"{subject}.glb" and (base / f"{subject}.glb").is_file():
-                continue
-            try:
-                stat = model.stat()
-            except FileNotFoundError:
-                continue
-            ref_dir = drive / "characters" / subject
-            references = []
-            for directory, root, origin in ((base, repo, "local"), (ref_dir, drive, "drive")):
-                if not directory.is_dir() or not directory.resolve().is_relative_to(root.resolve()):
-                    continue
-                references.extend(
-                    {"path": file.relative_to(root).as_posix(), "origin": origin}
-                    for file in sorted(directory.iterdir())
-                    if file.suffix.lower() in IMAGE_SUFFIXES and file.is_file() and not file.is_symlink()
-                )
-            entries.append({
-                "subject": subject,
-                "path": model.relative_to(repo).as_posix(),
-                "version": task,
-                "modified": stat.st_mtime_ns,
-                "revision": f"{stat.st_mtime_ns}-{stat.st_size}",
-                "references": references,
-            })
-    return sorted(entries, key=lambda entry: (-entry["modified"], entry["path"]))
-
-
 class LocalDriveHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(REPO_ROOT), **kwargs)
@@ -160,12 +107,36 @@ class LocalDriveHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == "/__local_review__/character-backup":
+            if not self._is_loopback():
+                self._send_error_json(HTTPStatus.FORBIDDEN, "Loopback access only")
+                return
+            query = parse_qs(parsed.query)
+            try:
+                with verified_backup_model(LOCAL_DRIVE_ROOT, query.get("backup", [""])[0],
+                                           query.get("path", [""])[0]) as (model, size):
+                    self.send_response(HTTPStatus.OK)
+                    self.send_header("Content-Type", "model/gltf-binary")
+                    self.send_header("Content-Length", str(size))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    shutil.copyfileobj(model, self.wfile)
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            except FileNotFoundError as exc:
+                self._send_error_json(HTTPStatus.NOT_FOUND, str(exc))
+            except OSError as exc:
+                self._send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, str(exc))
+            return
         if parsed.path == "/__local_review__/character-candidates":
             if not self._is_loopback():
                 self._send_error_json(HTTPStatus.FORBIDDEN, "Loopback access only")
                 return
             try:
-                self._send_json(HTTPStatus.OK, {"candidates": character_candidates(REPO_ROOT, LOCAL_DRIVE_ROOT)})
+                self._send_json(HTTPStatus.OK, {
+                    "candidates": character_candidates(REPO_ROOT, LOCAL_DRIVE_ROOT),
+                    "workbench": (REPO_ROOT / "index.html").is_file(),
+                })
             except OSError as exc:
                 self._send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, str(exc))
             return
