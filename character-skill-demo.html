@@ -355,6 +355,8 @@ async function inspectAsset(gltf) {
     const slot = definition.userData.wardrobeSlot;
     const pair = definition.userData.wardrobeMeshes;
     if (!slot || !Array.isArray(pair)) return {mesh,skin:definition.skin,layer,garment};
+    const entry = {mesh,skin:definition.skin,layer,garment,slot,ownerSlot:definition.userData.wardrobeOwnerSlot,
+      slotLabel:definition.userData.wardrobeLabel,baseGeometry:mesh.geometry,baseMaterial:mesh.material};
     const alternateId = pair[1];
     if (!variants.has(alternateId)) variants.set(alternateId,gltf.parser.getDependency("mesh",alternateId));
     const alternate = await variants.get(alternateId);
@@ -362,14 +364,13 @@ async function inspectAsset(gltf) {
     const index = count === 1 ? 0 : mesh.parent.children.indexOf(mesh);
     const parts = alternate.isMesh ? [alternate] : alternate.children;
     if (index >= parts.length && index < count) {
-      return {mesh,skin:definition.skin,layer,garment,slot,baseGeometry:mesh.geometry,baseMaterial:mesh.material};
+      return entry;
     }
     const part = parts[index];
     if (!part?.isMesh) throw new Error("替代衣件缺少對應裁片 " + slot);
     const material = part.material.clone();
     for (const flag of ["skinning","morphTargets","morphNormals"]) material[flag] = mesh.material[flag];
-    return {mesh,skin:definition.skin,layer,garment,slot,baseGeometry:mesh.geometry,baseMaterial:mesh.material,
-      alternateGeometry:part.geometry,alternateMaterial:material};
+    return {...entry,alternateGeometry:part.geometry,alternateMaterial:material};
   }));
   const names = new Map(gltf.animations.map(clip => [clip.name.toLowerCase().replace(/[\s.-]+/g,"_"),clip]));
   const clips = Object.fromEntries(Object.entries(motions).map(([id,[,,aliases]]) => [id,aliases.map(name => names.get(name)).find(Boolean)]));
@@ -581,7 +582,15 @@ function updateControls() {
 
 const wardrobeLabels = {scarf:"領巾",ribbon:"髮結",hairpin:"髮夾",earrings:"耳飾",cap:"帽子",hood:"帽兜",shirt:"上衣／內搭",undershirt:"短版背心",jacket:"外套",sleeves:"袖件",skirt:"褶裙",shorts:"短褲",waistwrap:"腰繩",belt:"腰帶",bedroll:"睡墊",backpack:"背包",pouch:"腰包",legbag:"腿包",cargo:"工裝袋",watch:"腕帶",gloves:"手套",socks:"襪子",boots:"鞋靴",headphones:"耳機",console:"掌機",charm:"吊飾",cup:"掛杯",gems:"繩網寶石"};
 $("wardrobeSlot").onchange = () => { $("wardrobeStyle").value = asset?.outfit.get($("wardrobeSlot").value) || "original"; };
-$("wardrobeStyle").onchange = () => { if (asset) { asset.outfit.set($("wardrobeSlot").value,$("wardrobeStyle").value); applyVisibility(); } };
+$("wardrobeStyle").onchange = () => {
+  if (!asset) return;
+  const slot = $("wardrobeSlot").value, style = $("wardrobeStyle").value;
+  asset.outfit.set(slot,style);
+  for (const entry of asset.meshInfo) {
+    if (entry.ownerSlot === slot) asset.outfit.set(entry.slot,style);
+  }
+  applyVisibility();
+};
 
 function applyVisibility() {
   for (const view of views.filter(view => view.scene)) {
@@ -595,7 +604,8 @@ function applyVisibility() {
         mesh.geometry = uncovered ? entry.uncoveredGeometry : entry.baseGeometry;
       }
       if (entry.slot) {
-        const style = asset.outfit.get(entry.slot) || "original";
+        const style = entry.ownerSlot && asset.outfit.get(entry.ownerSlot) === "off"
+          ? "off" : asset.outfit.get(entry.slot) || "original";
         const geometry = style === "alternate" ? entry.alternateGeometry : entry.baseGeometry;
         if (!geometry) { mesh.visible = false; continue; }
         if (mesh.geometry !== geometry) entry.samples = undefined;
@@ -648,7 +658,8 @@ async function loadModel(source, preserve = false) {
     if (revision !== loadRevision) { disposeModel(nextAsset.model); nextAsset.variantSources.forEach(disposeModel); nextAsset.meshInfo.forEach(e => e.alternateMaterial?.dispose()); return; }
     asset = nextAsset;
     const slots = [...new Set(asset.meshInfo.map(e => e.slot).filter(Boolean))];
-    $("wardrobeSlot").replaceChildren(...slots.map(id => new Option(wardrobeLabels[id] || id,id)));
+    const labels = new Map(asset.meshInfo.filter(entry => entry.slotLabel).map(entry => [entry.slot,entry.slotLabel]));
+    $("wardrobeSlot").replaceChildren(...slots.map(id => new Option(wardrobeLabels[id] || labels.get(id) || id,id)));
     $("wardrobeStyle").value = asset.outfit.get($("wardrobeSlot").value) || "original";
     $("wardrobeTools").hidden = !slots.length;
     if (!preserve) {
