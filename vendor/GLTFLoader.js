@@ -2130,15 +2130,7 @@
 			const json = this.json;
 			const accessorDef = this.json.accessors[ accessorIndex ];
 
-			if ( accessorDef.bufferView === undefined && accessorDef.sparse === undefined ) {
-
-				// Ignore empty accessors, which may be used to declare runtime
-				// information about attributes coming from another source (e.g. Draco
-				// compression extension).
-				return Promise.resolve( null );
-
-			}
-
+			// Accessors without a buffer view start at zero, including morph deltas.
 			const pendingBufferViews = [];
 
 			if ( accessorDef.bufferView !== undefined ) {

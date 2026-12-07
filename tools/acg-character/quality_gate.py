@@ -14,8 +14,15 @@ RUBRIC = Path(__file__).resolve().parents[2] / ".agents/skills/blender-anime-cha
 POLICY = RUBRIC.with_name("quality-thresholds.json")
 
 
+CLOSEOUT_PHASES = {
+    "squat_fit": ("standing", "bottom", "rising"),
+    "idle_cloth": ("stable", "outer_clearance", "no_jitter"),
+    "attachment": ("prior_problem", "mount"),
+}
+
+
 def digest(path):
-    with path.open("rb") as stream:
+    with path.resolve().open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
@@ -103,7 +110,10 @@ def inspection_rows(rubric, items, source):
                 require(profile not in motion_profiles, f"Select one action for basic motion {profile}")
                 motion_profiles.add(profile)
                 specialist = rubric["clip_profiles"][profile]
+                if specialist.get("replace_cycle_criteria"):
+                    criteria.clear()
                 criteria.extend(specialist.get("criteria", []))
+                targets.update(specialist.get("targets", {}))
                 sources.extend(specialist.get("sources", []))
                 bucket = profile
                 kind = "cycle"
@@ -180,10 +190,20 @@ def apply_groups(card, base, rows, rubric, policy):
         checked = review["checked_members"]
         require(isinstance(checked, list) and all(words(k) for k in checked) and
                 len(set(checked)) == len(checked) and set(checked) <= set(members), f"{label}: invalid coverage")
+        exceptions = review.get("exceptions", {})
+        require(isinstance(exceptions, dict) and set(exceptions) <= set(members), f"{label}: unknown exception member")
+        for member, reasons in exceptions.items():
+            applicable = {dim for dim, weight in rows[member]["weights"].items() if weight}
+            require(isinstance(reasons, dict) and reasons and set(reasons) <= applicable
+                    and all(words(reason) for reason in reasons.values()), f"{member}: invalid individual review reason")
         cells = review["dimensions"]
         require(cells.keys() == template["group_review"][label]["dimensions"].keys(), f"{label}: dimension mismatch")
         for dim, cell in cells.items():
-            require(set(cell) == {"score", "note", "evidence"} and isinstance(cell["note"], str)
+            covered = cell.get("covered_members", checked)
+            require(isinstance(covered, list) and all(words(k) for k in covered)
+                    and len(set(covered)) == len(covered) and set(covered) <= set(checked),
+                    f"{label}/{dim}: invalid member coverage")
+            require(set(cell) - {"covered_members"} == {"score", "note", "evidence"} and isinstance(cell["note"], str)
                     and isinstance(cell["evidence"], list) and set(cell["evidence"]) <= card["evidence"].keys(),
                     f"{label}/{dim}: invalid shared evidence")
             require(cell["score"] is None or type(cell["score"]) is int and 0 <= cell["score"] <= rubric["maximum"],
@@ -195,10 +215,12 @@ def apply_groups(card, base, rows, rubric, policy):
                 if not weight or dim in row:
                     continue
                 cell = cells[dim]
+                if key not in cell.get("covered_members", checked) or dim in exceptions.get(key, {}):
+                    cell = {"score": None, "note": "", "evidence": []}
                 floor = minimum(policy, rubric, key, rows[key], dim)
                 require(cell["score"] is None or cell["score"] >= floor,
                         f"{key}/{dim}: record the below-minimum member as an individual exception")
-                row[dim] = {**cell, "weight": weight, "minimum": floor, "finding": "",
+                row[dim] = {**{k: cell[k] for k in ("score", "note", "evidence")}, "weight": weight, "minimum": floor, "finding": "",
                             "target": rows[key].get("targets", {}).get(dim, rubric["dimensions"][dim])}
             if key not in checked and not row["issues"]:
                 row["issues"] = None
@@ -214,7 +236,7 @@ def create(args, rubric):
     card = {
         "version": rubric["version"], "rubric_sha256": digest(RUBRIC), "scope": args.scope, "full": full, "items": items,
         "assets": inventory(args.assets, parent), "evidence": inventory(args.evidence, parent),
-        "reviewer": "", "review": {}, "not_applicable": {}, "blocked_by": {},
+        "reviewer": "", "review": {}, "not_applicable": {}, "blocked_by": {}, "repair_defects": {},
     }
     card["phase"] = getattr(args, "phase", "local")
     source = {}
@@ -277,6 +299,9 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
     if "policy_sha256" in card:
         require(card["policy_sha256"] == digest(POLICY), "Threshold policy changed; reassess the card")
         policy = json.loads(POLICY.read_text(encoding="utf8"))
+    profiles = card.get("closeout_profiles", {})
+    require(isinstance(profiles, dict) and profiles.keys() <= rows.keys()
+            and all(isinstance(v, str) and v in CLOSEOUT_PHASES for v in profiles.values()), "Invalid closeout profiles")
     apply_groups(card, card_path.parent, rows, rubric, policy)
     pending = DETAIL_GROUPS.intersection(items) - source.keys()
     if "motion" in items:
@@ -298,11 +323,29 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
     results = {}
     dependencies = card["blocked_by"]
     require(isinstance(dependencies, dict) and set(dependencies) <= rows.keys(), "Unknown blocked row")
+    defects = card.get("repair_defects", {})
+    require(isinstance(defects, dict) and defects.keys() <= rows.keys(), "Unknown repair item")
+    for item, names in defects.items():
+        require(isinstance(names, dict) and names and all(words(k) and words(v) for k, v in names.items())
+                and len(set(names.values())) == len(names), f"{item}: register each defect once")
+    integrations = card.get("pending_integration", {})
+    require(isinstance(integrations, dict) and integrations.keys() <= rows.keys(),
+            "Unknown pending integration item")
+    for key, stage in integrations.items():
+        require(key not in exclusions and isinstance(stage, dict) and words(stage.get("coverage")),
+                f"{key}: integration needs reviewed coverage")
+        for field in ("outputs", "readback"):
+            refs = stage.get(field)
+            require(isinstance(refs, list) and refs and all(isinstance(ref, str) and ref in card["evidence"] for ref in refs),
+                    f"{key}: bind integration {field} to evidence")
+        require(set(stage["outputs"]).isdisjoint(stage["readback"]), f"{key}: separate outputs and readback")
     for item in rows:
         row = card["review"][item]
         issues = row["issues"]
         require(issues is None or (isinstance(issues, list) and all(map(words, issues))), f"{item}: invalid issues")
-        missing = issues is None or not words(card["reviewer"])
+        missing = issues is None or not words(card["reviewer"]) or item in integrations
+        if item in integrations:
+            print(f"{item}　已驗待整合　{integrations[item]['coverage']}")
         failed = bool(issues)
         require(row["criteria"] == review_criteria(rows[item]), f"{item}: criteria mismatch")
         active = {dim: w for dim, w in rows[item]["weights"].items() if w}
@@ -335,6 +378,19 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
                     findings.add(identity)
             failed |= low
         if explain and item not in exclusions:
+            gaps = []
+            if issues is None:
+                gaps.append("缺失欄未審")
+            if not words(card["reviewer"]):
+                gaps.append("缺審查人")
+            for dim in active:
+                cell = row[dim]
+                fields = [label for label, absent in (("評分", cell["score"] is None),
+                          ("觀察", not words(cell["note"])), ("證據", not cell["evidence"])) if absent]
+                if fields:
+                    gaps.append(f"{dim} 缺{'、'.join(fields)}")
+            if gaps:
+                print(f"{item}　待補　" + "；".join(gaps))
             terms = [f"{dim}={row[dim]['score'] if row[dim]['score'] is not None else '待評'}×{w} (門檻 {minimum(policy, rubric, item, rows[item], dim)})"
                      for dim, w in active.items()]
             print(f"{item}　維度明細　" + " + ".join(terms) + f"　權重合計 {sum(active.values())}")
@@ -447,6 +503,9 @@ def regroup(args, rubric):
     card["inventory"] = relocated(card["inventory"])
     for exclusion in card["not_applicable"].values():
         exclusion["evidence"] = [relocated(k) for k in exclusion["evidence"]]
+    for stage in card.get("pending_integration", {}).values():
+        for field in ("outputs", "readback"):
+            stage[field] = [relocated(k) for k in stage[field]]
     groups = configure_groups(card, args.groups, dest, rows)
     grouped = {key for members in groups.values() for key in members}
     policy = json.loads(POLICY.read_text(encoding="utf8"))
@@ -471,20 +530,35 @@ def regroup(args, rubric):
 def adjustment_status(rounds):
     """Replay one character's completed adjustment rounds in production order."""
     require(isinstance(rounds, list), "Expected a chronological list of adjustments")
-    skip_after = 4
-    streaks = {}
+    states = {}
     seen = set()
+    rounds_by_item = {}
     for row in rounds:
         item, iteration = row["item"], row["round"]
         require(words(item) and words(iteration) and words(row["evidence"]), "Missing adjustment identity or evidence")
-        require((item, iteration) not in seen, "Duplicate adjustment round for item")
-        seen.add((item, iteration))
+        defect = row.get("defect")
+        require(defect is None or words(defect), "Missing defect ID")
+        identity = (item, defect, iteration)
+        require(identity not in seen, "Duplicate adjustment round for defect")
+        seen.add(identity)
         require(row["result"] in ("improved", "no_improvement"), "Unknown adjustment outcome")
-        count = streaks.get(item, 0)
-        require(count < skip_after, f"{item}: already skipped after {skip_after} rounds without significant improvement")
-        streaks[item] = 0 if row["result"] == "improved" else count + 1
-    return {item: {"consecutive_no_improvement": count, "skip": count == skip_after}
-            for item, count in streaks.items()}
+        state = states.setdefault(item, {"total": 0, "unassigned": 0, "defects": {}})
+        iterations = rounds_by_item.setdefault(item, set())
+        iterations.add(iteration)
+        state["total"] = len(iterations)
+        if defect is None:
+            state["unassigned"] += 1
+            continue
+        previous = state["defects"].get(defect, {})
+        count = previous.get("streak", 0)
+        if "reopen" in row:
+            require(count == 4 and words(row["reopen"]), f"{item}/{defect}: invalid reopening")
+            count = 0
+        require(count < 4, f"{item}/{defect}: already skipped")
+        count = 0 if row["result"] == "improved" else count + 1
+        state["defects"][defect] = {"streak": count, "skip": count == 4, "last": row}
+    return states
+
 
 
 def main():
@@ -515,6 +589,7 @@ def main():
     progress.add_argument("--previous", type=Path)
     preflight = commands.add_parser("preflight", help="Check candidate observations before full validation")
     preflight.add_argument("record", type=Path)
+    preflight.add_argument("--card", type=Path, help="Use the item closeout profile bound to this card")
     reuse = commands.add_parser("reuse", help="Verify evidence dependencies against two bound review cards")
     reuse.add_argument("record", type=Path)
     retention = commands.add_parser("retention", help="Check retained cards against proposed cleanup paths without deleting files")
@@ -532,9 +607,12 @@ def main():
         if args.command == "migrate":
             from review_iterations import migrate
             return migrate(args, rubric, check, inspection_rows, review_criteria, digest)
+        if args.command == "pre-repair":
+            from review_iterations import pre_repair
+            return pre_repair(args, rubric, check)
         if args.command == "record-round":
             from review_iterations import record_round
-            return record_round(args, rubric, check, adjustment_status)
+            return record_round(args, rubric, check)
         if args.command == "contacts":
             from contact_review import command
             return command(args)
@@ -568,7 +646,11 @@ def main():
         if args.command == "init":
             create(args, rubric)
             return 0
-        return check(args.card, rubric, explain=args.explain, phase=args.phase)
+        state = {}
+        result = check(args.card, rubric, explain=args.explain, phase=args.phase, snapshot=state)
+        from review_iterations import print_repair_table
+        print_repair_table(args.card, state)
+        return result
     except (OSError, ValueError, TypeError, KeyError) as error:
         print(f"Invalid review: {error}", file=sys.stderr)
         return 2

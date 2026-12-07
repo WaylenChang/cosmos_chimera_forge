@@ -62,15 +62,43 @@ def progress(args, rubric, check, minimum):
             _, previous = verified(args.previous, rubric, check)
         require(previous["card"]["scope"] == current["card"]["scope"], "Previous review scope differs")
         prior = dict(cell_states(previous, rubric, minimum))
-    from quality_gate import adjustment_status
-    ledger = args.card.parent / "adjustment-rounds.json"
-    states = adjustment_status(load_json(ledger)) if ledger.exists() else {}
-    skipped = {item for item, state in states.items() if state["skip"]}
-    print("已記錄調整副項", len(states), "本次排程跳過", ", ".join(sorted(skipped)) or "無")
-    if not ledger.exists():
-        print("尚無調整紀錄，首輪修改後使用 record-round")
+    from review_iterations import print_repair_table
+    skipped = print_repair_table(args.card, current)
+    results = current["results"]
+    passed = {key for key, (score, failed) in results.items() if score is not None and not failed}
+    passed -= current["card"]["blocked_by"].keys()
+    integrations = current["card"].get("pending_integration", {}).keys() & results.keys()
+    defective = {key for key, (_, failed) in results.items() if failed}
+    missing = {key for (key, _), cell in cells.items() if cell[0] == "pending"}
+    missing.update(key for key in results if current["card"]["review"][key]["issues"] is None
+                   or not current["card"]["reviewer"].strip())
+    print(f"正式通過 {len(passed)}/{len(results)}")
+    if args.previous:
+        prior_passed = {key for key, (score, failed) in previous["results"].items() if score is not None and not failed}
+        prior_passed -= previous["card"]["blocked_by"].keys()
+        closed = sorted(passed - prior_passed)
+        print("本輪新增結案", len(closed), "、".join(closed))
+    else:
+        print("本輪新增結案 未提供前版")
+    for label, keys in (("已驗待整合", integrations), ("確認待修", defective),
+                        ("缺證", missing), ("已跳過缺陷", {f"{item}/{defect}" for item, defect in skipped})):
+        print(f"{label} {len(keys)}", "、".join(sorted(keys)))
+    if "groups" in current["card"]:
+        individual = load_json(args.card)["review"]
+        groups = load_json(args.card.parent / current["card"]["groups"])
+        for label, members in groups.items():
+            review = current["card"]["group_review"][label]
+            for member in members:
+                covered = [dim for dim, cell in review["dimensions"].items()
+                           if member in cell.get("covered_members", review["checked_members"])
+                           and dim not in individual[member] and cell["score"] is not None
+                           and cell["evidence"] and current["rows"][member]["weights"][dim]
+                           and dim not in review.get("exceptions", {}).get(member, {})]
+                exceptions = review.get("exceptions", {}).get(member, {})
+                print(f"分組 {label}｜{member}｜共用 {','.join(covered) or '待組審'}"
+                      f"｜個別補驗 {', '.join(f'{dim} {why}' for dim, why in exceptions.items()) or '無'}")
     available = [key for key, (grade, failed) in current["results"].items()
-                 if (grade is None or failed) and key not in skipped
+                 if (grade is None or failed) and key not in integrations
                  and key not in current["card"]["blocked_by"]]
     print("可繼續驗收副項", ", ".join(available))
     functional = {"assembly", "temporal", "physics", "integrity"}
@@ -103,12 +131,20 @@ def progress(args, rubric, check, minimum):
     return status
 
 
-def preflight(path):
+def preflight(path, profiles=None):
+    from quality_gate import CLOSEOUT_PHASES
     data = load_json(path)
     for key in ("item", "baseline", "candidate", "target", "worst_member", "worst_condition"):
         require(isinstance(data[key], str) and data[key].strip(), f"Missing {key}")
     require(data["baseline"] != data["candidate"], "Candidate and baseline must differ")
-    expected = {("overall",), ("worst",)}
+    bound = (profiles or {}).get(data["item"])
+    profile = data.get("profile", bound)
+    require(bound is None or profile == bound, "Profile differs from the review card")
+    if profile is None:
+        expected = {("overall",), ("worst",)}
+    else:
+        require(profile in CLOSEOUT_PHASES, "Unknown closeout profile")
+        expected = {(phase,) for phase in CLOSEOUT_PHASES[profile]}
     require(isinstance(data["contacts"], list), "Expected direct contacts list")
     for pair in data["contacts"]:
         left, right = labels(pair["slots"], "slots")
@@ -140,6 +176,9 @@ def preflight(path):
 def reuse(path, rubric, check):
     record = load_json(path)
     dependencies = ("component", "material", "rig", "motion", "capture")
+    require(record.get("kind") in (None, "cloth_cache"), "Unknown reuse kind")
+    if record.get("kind") == "cloth_cache":
+        dependencies += ("colliders", "solver")
     states = {}
     for side in ("source", "candidate"):
         entry = record[side]
@@ -190,7 +229,12 @@ def run(args, rubric, check, minimum):
     if args.command == "progress":
         return progress(args, rubric, check, minimum)
     if args.command == "preflight":
-        return preflight(args.record)
+        profiles = None
+        if args.card:
+            _, state = verified(args.card, rubric, check)
+            require(load_json(args.record)["item"] in state["rows"], "Unknown preflight item")
+            profiles = state["card"].get("closeout_profiles", {})
+        return preflight(args.record, profiles)
     if args.command == "reuse":
         return reuse(args.record, rubric, check)
     return retention(args, rubric, check)

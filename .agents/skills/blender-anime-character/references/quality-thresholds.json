@@ -52,7 +52,7 @@
     },
     "motion": {
       "roll": {
-        "temporal": 9
+        "temporal": 8
       },
       "run": {
         "temporal": 9

@@ -186,6 +186,7 @@ const garments = {
 const motions = {
   run:["跑步","run",["chr_run","run","running"]],
   roll:["翻滾（鏡頭跟隨）","roll",["chr_roll_dodge","roll_dodge","roll","dodge_roll"]],
+  rollIdle:["翻滾接待機","roll",["roll_to_standing_idle"]],
   jump:["跳躍","jump",["chr_jump","jump","jumping"]],
   squat:["蹲下起立","squat",["squat_to_stand","squat_stand","crouch_to_stand","crouch_stand","chr_sneak_idle_to_idle","chr_getup"]],
   idle:["待機","idle",["chr_idle","idle","standing_watch"]],
@@ -354,21 +355,28 @@ async function inspectAsset(gltf) {
     const slot = definition.userData.wardrobeSlot;
     const pair = definition.userData.wardrobeMeshes;
     if (!slot || !Array.isArray(pair)) return {mesh,skin:definition.skin,layer,garment};
+    const entry = {mesh,skin:definition.skin,layer,garment,slot,ownerSlot:definition.userData.wardrobeOwnerSlot,
+      slotLabel:definition.userData.wardrobeLabel,baseGeometry:mesh.geometry,baseMaterial:mesh.material};
     const alternateId = pair[1];
     if (!variants.has(alternateId)) variants.set(alternateId,gltf.parser.getDependency("mesh",alternateId));
     const alternate = await variants.get(alternateId);
-    const part = alternate.isMesh ? alternate : alternate.children[mesh.parent.children.indexOf(mesh)];
+    const count = gltf.parser.json.meshes[pair[0]].primitives.length;
+    const index = count === 1 ? 0 : mesh.parent.children.indexOf(mesh);
+    const parts = alternate.isMesh ? [alternate] : alternate.children;
+    if (index >= parts.length && index < count) {
+      return entry;
+    }
+    const part = parts[index];
     if (!part?.isMesh) throw new Error("替代衣件缺少對應裁片 " + slot);
     const material = part.material.clone();
     for (const flag of ["skinning","morphTargets","morphNormals"]) material[flag] = mesh.material[flag];
-    return {mesh,skin:definition.skin,layer,garment,slot,ownerSlot:definition.userData.wardrobeOwnerSlot,
-      slotLabel:definition.userData.wardrobeLabel,baseGeometry:mesh.geometry,baseMaterial:mesh.material,
-      alternateGeometry:part.geometry,alternateMaterial:material};
+    return {...entry,alternateGeometry:part.geometry,alternateMaterial:material};
   }));
   const names = new Map(gltf.animations.map(clip => [clip.name.toLowerCase().replace(/[\s.-]+/g,"_"),clip]));
   const clips = Object.fromEntries(Object.entries(motions).map(([id,[,,aliases]]) => [id,aliases.map(name => names.get(name)).find(Boolean)]));
   return {
-    model, meshInfo, bones, clips, outfit:new Map(), hasWardrobe:variants.size > 0, variantSources:await Promise.all(variants.values()),
+    model, meshInfo, bones, clips, outfit:new Map(definitions.filter(d => d.userData.wardrobeDefault === "off")
+      .map(d => [d.userData.wardrobeSlot, "off"])), hasWardrobe:variants.size > 0, variantSources:await Promise.all(variants.values()),
     center:bounds.getCenter(new THREE.Vector3()), height:bounds.getSize(new THREE.Vector3()).y || 1,
     layers:new Set(meshInfo.map(info => info.layer)),
     garments:new Set(meshInfo.map(info => info.garment).filter(Boolean)),
@@ -563,6 +571,7 @@ function updateControls() {
   for (const [id,[label]] of Object.entries(layers)) {
     setButton("layer-"+id,label,state.layer === id,id !== "dressed" && !asset?.layers.has(id) ? "GLB 缺少此分層" : "");
   }
+  buttons["motion-rollIdle"].hidden = !asset?.clips.rollIdle;
   for (const [id,[label]] of Object.entries(motions)) {
     setButton("motion-"+id,label,state.motion === id,!asset?.clips[id] ? "GLB 缺少此動作" : "");
   }
@@ -598,6 +607,7 @@ function applyVisibility() {
         const style = entry.ownerSlot && asset.outfit.get(entry.ownerSlot) === "off"
           ? "off" : asset.outfit.get(entry.slot) || "original";
         const geometry = style === "alternate" ? entry.alternateGeometry : entry.baseGeometry;
+        if (!geometry) { mesh.visible = false; continue; }
         if (mesh.geometry !== geometry) entry.samples = undefined;
         mesh.geometry = geometry;
         mesh.material = style === "alternate" ? entry.alternateMaterial : entry.baseMaterial;
@@ -630,7 +640,19 @@ async function loadModel(source, preserve = false) {
     const data = await source;
     if (revision !== loadRevision) return;
     if (data instanceof Blob) blobUrl = URL.createObjectURL(data);
-    gltf = await new THREE.GLTFLoader().loadAsync(blobUrl || data);
+    const loader = new THREE.GLTFLoader();
+    loader.register(parser => {
+      // Keep unequipped pieces available to the wardrobe while ordinary glTF viewers show the authored outfit.
+      for (const node of parser.json.nodes || []) {
+        const saved = node.extras;
+        if (node.mesh === undefined && saved?.wardrobeDefault === "off" && Number.isInteger(saved.wardrobeMeshes?.[0])) {
+          node.mesh = saved.wardrobeMeshes[0];
+          if (Number.isInteger(saved.wardrobeSkin)) node.skin = saved.wardrobeSkin;
+        }
+      }
+      return {name:"WardrobeDefaults"};
+    });
+    gltf = await loader.loadAsync(blobUrl || data);
     if (revision !== loadRevision) { disposeModel(gltf.scene); return; }
     const nextAsset = await inspectAsset(gltf);
     if (revision !== loadRevision) { disposeModel(nextAsset.model); nextAsset.variantSources.forEach(disposeModel); nextAsset.meshInfo.forEach(e => e.alternateMaterial?.dispose()); return; }
@@ -638,7 +660,7 @@ async function loadModel(source, preserve = false) {
     const slots = [...new Set(asset.meshInfo.map(e => e.slot).filter(Boolean))];
     const labels = new Map(asset.meshInfo.filter(entry => entry.slotLabel).map(entry => [entry.slot,entry.slotLabel]));
     $("wardrobeSlot").replaceChildren(...slots.map(id => new Option(wardrobeLabels[id] || labels.get(id) || id,id)));
-    $("wardrobeStyle").value = "original";
+    $("wardrobeStyle").value = asset.outfit.get($("wardrobeSlot").value) || "original";
     $("wardrobeTools").hidden = !slots.length;
     if (!preserve) {
       state.layer = "dressed";
@@ -712,7 +734,7 @@ function frameCamera(view, aspect) {
       : Math.max(size,depth.length() + asset.height * .19);
     if (!view.garmentMeshes.length && (state.part === "head" || state.layer === "hair")) center.y += asset.height * .065;
     if (!view.garmentMeshes.length && state.part === "feet") center.y -= asset.height * .015;
-  } else if (view.root && view.id === "roll") {
+  } else if (view.root && (view.id === "roll" || view.id === "rollIdle")) {
     // Pan with the actual horizontal displacement, without copying the hip's tumble.
     view.root.getWorldPosition(point).sub(view.restRoot);
     center.x += point.x;
@@ -724,7 +746,7 @@ function frameCamera(view, aspect) {
     size *= 1.36;
   }
   const {camera} = view;
-  const azimuth = (view.id === "roll" ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
+  const azimuth = ((view.id === "roll" || view.id === "rollIdle") ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
   const elevation = clamp(.10 + pitch + (state.orbit ? .12 * Math.sin((clock-orbitStarted)*.8) : 0),-1.40,1.40);
   const distance = size / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * clamp(aspect,.12,1)) * 1.19 / zoom;
   camera.aspect = aspect;
