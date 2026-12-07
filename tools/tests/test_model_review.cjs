@@ -443,3 +443,21 @@ test('four-form sync is default on; only user camera events propagate and review
   assert.match(forge,/fourFormDrafts\.set\(pkg\.id/);
   assert.match(forge,/if \(locked\.checked\) alignFourFormGroup\(syncGroup\)/);
 });
+
+test('the bundled GLTF loader reads zero-initialized morph target accessors', async () => {
+  const THREE = {...require('../../vendor/three.min.js')};
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'vendor/GLTFLoader.js'), 'utf8'), {THREE, console});
+  const positions = {type:'VEC3', componentType:5126, count:3, min:[0, 0, 0], max:[0, 0, 0]};
+  const gltf = {
+    asset:{version:'2.0'}, scenes:[{nodes:[0]}], nodes:[{mesh:0}],
+    meshes:[{primitives:[{attributes:{POSITION:0}, targets:[{POSITION:1}]}]}],
+    accessors:[positions, {...positions}]
+  };
+  const model = await new Promise((resolve, reject) =>
+    new THREE.GLTFLoader().parse(JSON.stringify(gltf), '', resolve, reject));
+  const mesh = model.scene.children[0];
+  const [delta] = mesh.geometry.morphAttributes.position;
+  assert.equal(delta.count, 3);
+  assert.deepEqual(Array.from(delta.array), Array(9).fill(0));
+  assert.equal(mesh.morphTargetInfluences.length, 1);
+});
