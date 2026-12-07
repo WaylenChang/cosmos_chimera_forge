@@ -9,7 +9,7 @@
 3. 以 QA 目錄內的現行工作卡與同層角色修正紀錄接棒。先跑收尾檢查，再查看分組覆蓋、缺陷和停止條件。
 
 ```powershell
-$backup = 'G:\我的雲端硬碟\project\cosmos_chimera_forge\characters\chr_protagonist_yeh_chengxi\20261203_葉_18pct_暫停交接'
+$backup = 'G:\我的雲端硬碟\project\cosmos_chimera_forge backup\characters\chr_protagonist_yeh_chengxi\20261203_葉_18pct_暫停交接'
 python "$backup/restore.py" .
 $q = 'Art/_incoming/20261202-yeh-fit/chr_protagonist_yeh_chengxi/qa'
 $card = "$q/roll-transition-game-fit/local-review.json"
