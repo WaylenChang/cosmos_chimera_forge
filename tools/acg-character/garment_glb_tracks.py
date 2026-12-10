@@ -6,6 +6,67 @@ from pathlib import Path
 import numpy as np
 
 
+def add_review_variant(doc, node_index, mesh_index, name):
+    """Place a second wardrobe mesh on the same rig and animation tracks for paired QA."""
+    nodes = doc["nodes"]
+    source = nodes[node_index]
+    meshes = doc["meshes"]
+    sizes = {len(part.get("targets", ())) for mesh in (source["mesh"], mesh_index)
+             for part in meshes[mesh]["primitives"]}
+    if len(sizes) != 1:
+        raise ValueError(f"{name}: incompatible primitive morph target counts")
+    owners = [node["children"] for node in nodes if node_index in node.get("children", ())]
+    owners.extend(scene["nodes"] for scene in doc["scenes"] if node_index in scene.get("nodes", ()))
+    if not owners:
+        raise ValueError(f"{name}: source node is detached")
+    index = len(nodes)
+    nodes.append(dict(source, name=name, mesh=mesh_index))
+    for children in owners:
+        children.append(index)
+    for animation in doc.get("animations", ()):
+        channels = animation["channels"]
+        # The runtime swaps geometry on the original animated node. A QA copy
+        # needs the same samplers for both morph weights and local transforms.
+        channels.extend([dict(channel, target=dict(channel["target"], node=index))
+                         for channel in channels if channel["target"].get("node") == node_index])
+    return index
+
+
+def contact_morph_basis(samples, tolerance):
+    """Represent sampled pre-skin offsets as glTF morph targets with weights in [0, 1]."""
+    arr = np.asarray(samples, dtype=np.float32)
+    if (arr.ndim != 3 or arr.shape[2] != 3 or not arr.shape[0] or not arr.shape[1]
+            or not np.isfinite(arr).all() or not np.isfinite(tolerance) or tolerance <= 0):
+        raise ValueError("expected finite frame-by-vertex XYZ samples and a positive tolerance")
+    shape = arr.shape
+    active = np.linalg.norm(arr, axis=2).max(0) > min(.000001, tolerance / 2)
+    if not active.any():
+        return np.zeros((1, *shape[1:]), dtype="f"), np.ones((len(arr), 1), dtype="f")
+    offsets = arr[:, active].reshape(len(arr), -1)
+    mean = offsets.mean(0)
+    centered = offsets - mean
+    left, singular, right = np.linalg.svd(centered, full_matrices=False)
+    reconstructed = np.zeros_like(centered)
+    for start in range(0, len(singular), 4):
+        rank = min(start + 4, len(singular))
+        reconstructed += (left[:, start:rank] * singular[start:rank]) @ right[start:rank]
+        residual = (centered - reconstructed).reshape(len(arr), -1, 3)
+        if np.linalg.norm(residual, axis=2).max() < tolerance:
+            break
+    coefficients = left[:, :rank] * singular[:rank]
+    lower = coefficients.min(0)
+    span = coefficients.max(0) - lower
+    varying = span > 1e-10
+    basis = right[:rank][varying]
+    lower, span = lower[varying], span[varying]
+    # A constant corrective preserves the authored rest mesh and allows unsigned weights.
+    modes = np.concatenate([(mean + lower @ basis)[None, :], span[:, None] * basis])
+    weights = np.column_stack([np.ones(len(arr), dtype="f"), (coefficients[:, varying] - lower) / span])
+    targets = np.zeros((len(modes), *shape[1:]), dtype="f")
+    targets[:, active] = modes.reshape(len(modes), -1, 3)
+    return targets, weights
+
+
 def write_sleeve_tracks(path, samples, fps):
     raw=path.read_bytes()
     length=struct.unpack_from("<I",raw,12)[0]

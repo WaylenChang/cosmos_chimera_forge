@@ -167,6 +167,91 @@ def attach_surface_contact(obj, target, root_to_tip):
     for i,position in enumerate(coords):
         weight = max(0.,min(1.,((position-lo)/(hi-lo)-.10)/.25))
         group.add([i],weight,"REPLACE")
+    return _contact_modifier(obj, target, group_name)
+
+
+def attach_exposed_strand_contact(obj, target, pinned_group, transition_width):
+    """Protect exposed strand surfaces while preserving intentional scalp insertion in the fitting pose."""
+    from mathutils.bvhtree import BVHTree
+
+    if obj == target or obj.type != "MESH" or target.type != "MESH" or not math.isfinite(transition_width) or transition_width <= 0:
+        raise ValueError("expected distinct mesh surfaces and a positive transition width")
+    pins = obj.vertex_groups[pinned_group]
+    deps = bpy.context.evaluated_depsgraph_get()
+    head = target.evaluated_get(deps)
+    head.data.calc_loop_triangles()
+    tree = BVHTree.FromPolygons([head.matrix_world @ v.co for v in head.data.vertices],
+                                [tuple(t.vertices) for t in head.data.loop_triangles], all_triangles=True)
+    previous = [(m, m.show_viewport) for m in obj.modifiers
+                if m.name in ("ACG Outer Surface Contact", "ACG Head Envelope")]
+    try:
+        for modifier, _ in previous:
+            modifier.show_viewport = False
+        bpy.context.view_layer.update()
+        fitted = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        if len(fitted.data.vertices) != len(obj.data.vertices):
+            raise ValueError(f"{obj.name}: contact weights require matching fitted topology")
+        positions = [fitted.matrix_world @ v.co for v in fitted.data.vertices]
+    finally:
+        for modifier, visible in previous:
+            modifier.show_viewport = visible
+    name = "ACG Exposed Strand Contact"
+    group = obj.vertex_groups.get(name) or obj.vertex_groups.new(name=name)
+    for source, position in zip(obj.data.vertices, positions):
+        location, normal, _, _ = tree.find_nearest(position)
+        signed = (position - location).dot(normal)
+        fixed = any(w.group == pins.index and w.weight >= .99999 for w in source.groups)
+        fraction = max(0., min(1., 1. + signed / transition_width))
+        weight = 0. if fixed else fraction * fraction * (3. - 2. * fraction)
+        group.add([source.index], weight, "REPLACE")
+    return _contact_modifier(obj, target, name)
+
+
+def outer_head_envelope(obj, head, group_name, reach, clearance):
+    """Keep exposed hair outside the first head surface seen from beyond its silhouette."""
+    from rigid_accessory_contact import ContactGraph
+    if not 0 <= clearance < reach or not math.isfinite(reach):
+        raise ValueError("head contact requires a finite probe longer than its clearance")
+    group = obj.vertex_groups[group_name]
+    previous = obj.modifiers.get("ACG Head Envelope")
+    if previous and (previous.type != "NODES" or not previous.node_group.get("acg_head_envelope")):
+        raise ValueError(f"{obj.name}: existing head envelope has an unexpected owner")
+    graph = ContactGraph(obj, "ACG Head Envelope")
+    graph.tree["acg_head_envelope"] = True
+    surface = graph.info(head)
+    position = graph.node("GeometryNodeInputPosition").outputs[0]
+    outward = graph.vector("NORMALIZE", graph.vector("SUBTRACT", position, graph.center(surface)))
+    ray = graph.node("GeometryNodeRaycast")
+    graph.assign(ray.inputs["Target Geometry"], surface)
+    graph.assign(ray.inputs["Source Position"], graph.vector("ADD", position, graph.vector("SCALE", outward, reach)))
+    graph.assign(ray.inputs["Ray Direction"], graph.vector("SCALE", outward, -1.))
+    ray.inputs["Ray Length"].default_value = reach + clearance
+    depth = graph.node("ShaderNodeMath")
+    depth.operation = "SUBTRACT"
+    depth.inputs[0].default_value = reach + clearance
+    graph.assign(depth.inputs[1], ray.outputs["Hit Distance"])
+    weight = graph.node("GeometryNodeInputNamedAttribute")
+    weight.data_type = "FLOAT"
+    weight.inputs["Name"].default_value = group.name
+    travel = graph.node("ShaderNodeMath")
+    travel.operation = "MULTIPLY"
+    graph.assign(travel.inputs[0], weight.outputs["Attribute"])
+    graph.assign(travel.inputs[1], depth.outputs[0])
+    move = graph.node("GeometryNodeSetPosition")
+    graph.assign(move.inputs["Geometry"], graph.geo)
+    graph.assign(move.inputs["Selection"], ray.outputs["Is Hit"])
+    graph.assign(move.inputs["Offset"], graph.vector("SCALE", outward, travel.outputs[0]))
+    graph.assign(graph.output, move.outputs[0])
+    if previous:
+        old_tree = previous.node_group
+        obj.modifiers.remove(previous)
+        if not old_tree.users:
+            bpy.data.node_groups.remove(old_tree)
+        graph.modifier.name = "ACG Head Envelope"
+    return graph.modifier
+
+
+def _contact_modifier(obj, target, group_name):
     name = "ACG Outer Surface Contact"
     mod = obj.modifiers.get(name) or obj.modifiers.new(name,"SHRINKWRAP")
     if mod.type != "SHRINKWRAP":
@@ -176,6 +261,7 @@ def attach_surface_contact(obj, target, root_to_tip):
     mod.wrap_mode = "OUTSIDE"
     mod.vertex_group = group_name
     mod.offset = 0.0005
+    return mod
 
 
 def bake(rig, spec):
@@ -191,8 +277,16 @@ def bake(rig, spec):
         if item.get("root_to_tip"):
             make_guides(rig,item)
     for item in chains:
-        if item.get("surface_contact"):
-            attach_surface_contact(bpy.data.objects[item["mesh"]], bpy.data.objects[item["surface_contact"]],
+        contact = item.get("surface_contact")
+        if isinstance(contact, dict):
+            obj = bpy.data.objects[item["mesh"]]
+            mod = attach_exposed_strand_contact(obj, bpy.data.objects[contact["target"]],
+                                                contact["pinned_group"], contact["transition_width"])
+            mod.offset = contact["clearance"]
+            if "envelope_reach" in contact:
+                outer_head_envelope(obj, mod.target, mod.vertex_group, contact["envelope_reach"], mod.offset)
+        elif contact:
+            attach_surface_contact(bpy.data.objects[item["mesh"]], bpy.data.objects[contact],
                                    item["root_to_tip"])
         chain = [rig.data.bones[name] for name in item["bones"]]
         if not chain[0].parent or any(b.parent != a for a,b in zip(chain,chain[1:])):

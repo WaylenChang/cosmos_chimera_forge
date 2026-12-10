@@ -431,12 +431,24 @@ def build(h, rig, spec):
             items.append((g, ob, None))
     import acg_swing
     acg_swing.build(body, items, spec)
-    from garment_physics import configure
+    from garment_physics import configure, material_surface
+    pieces = {g["name"]: (piece, mirror) for g, piece, mirror in items}
     for garment, piece, mirror in items:
         if "fit" in garment:
             for target in (piece, mirror):
                 if target is not None:
-                    configure(target, garment["fit"], garment.get("pins"), h)
+                    layers = []
+                    for entry in garment.get("over", []):
+                        name = entry if isinstance(entry, str) else entry["name"]
+                        primary, opposite = pieces[name]
+                        surfaces = [opposite if opposite and target == mirror else primary]
+                        if opposite and mirror is None:
+                            surfaces.append(opposite)
+                        if isinstance(entry, dict):
+                            material = bpy.data.materials[entry["material"]]
+                            surfaces = [material_surface(source, material) for source in surfaces]
+                        layers.extend(surfaces)
+                    configure(target, garment["fit"], garment.get("pins"), h, layers)
     tuck_body(body, spec.get("outfit", []), spec.get("tuck", 0.012))
     return out
 

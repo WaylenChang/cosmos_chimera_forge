@@ -544,6 +544,7 @@ function buildViews() {
     return {...createView(id,clip),tile};
   });
   clock = 0;
+  previousFrame = 0;
   applyVisibility();
 }
 
@@ -705,7 +706,13 @@ function clipTime(view, elapsed) {
   return phaseStart + position * (view.clip.duration - phaseStart);
 }
 
+const fallRecoveryClips = new Set(["chr_knockdown", "chr_defeated", "chr_getup"]);
+const fallRecoveryAnchors = ["Head", "Hips", "LeftHand", "RightHand", "LeftFoot", "RightFoot"];
+
 function frameCamera(view, aspect) {
+  const roll = view.clip && (view.clip === asset.clips.roll || view.clip === asset.clips.rollIdle);
+  const jump = view.clip && (view.clip === asset.clips.jump || view.clip.name === "Run to jump");
+  const squat = view.clip && view.clip === asset.clips.squat;
   const center = asset.center.clone();
   const point = new THREE.Vector3();
   const bounds = new THREE.Box3();
@@ -720,7 +727,9 @@ function frameCamera(view, aspect) {
       }
     }
   } else {
-    const focusBones = state.layer === "hair" ? ["Head"] : anchors;
+    let focusBones = anchors;
+    if (state.layer === "hair") focusBones = ["Head"];
+    else if (state.part === "full" && fallRecoveryClips.has(view.clip?.name)) focusBones = fallRecoveryAnchors;
     for (const name of focusBones) {
       const bone = view.bones.get(name);
       if (bone) bounds.expandByPoint(bone.getWorldPosition(point));
@@ -734,19 +743,19 @@ function frameCamera(view, aspect) {
       : Math.max(size,depth.length() + asset.height * .19);
     if (!view.garmentMeshes.length && (state.part === "head" || state.layer === "hair")) center.y += asset.height * .065;
     if (!view.garmentMeshes.length && state.part === "feet") center.y -= asset.height * .015;
-  } else if (view.root && (view.id === "roll" || view.id === "rollIdle")) {
+  } else if (view.root && roll) {
     // Pan with the actual horizontal displacement, without copying the hip's tumble.
     view.root.getWorldPosition(point).sub(view.restRoot);
     center.x += point.x;
     center.z += point.z;
-  } else if (view.id === "squat") {
+  } else if (squat) {
     size *= 1.11;
-  } else if (view.id === "jump") {
+  } else if (jump) {
     center.y += asset.height * .19;
     size *= 1.36;
   }
   const {camera} = view;
-  const azimuth = ((view.id === "roll" || view.id === "rollIdle") ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
+  const azimuth = (roll ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
   const elevation = clamp(.10 + pitch + (state.orbit ? .12 * Math.sin((clock-orbitStarted)*.8) : 0),-1.40,1.40);
   const distance = size / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * clamp(aspect,.12,1)) * 1.19 / zoom;
   camera.aspect = aspect;
@@ -812,7 +821,9 @@ pointerDrag(stage, event => {
 stage.addEventListener("dblclick",resetCamera);
 
 const character = $("subjectSelect"), version = $("version");
-const requestedSubject = new URLSearchParams(location.search).get("character");
+const reviewQuery = new URLSearchParams(location.search);
+const requestedSubject = reviewQuery.get("character");
+let requestedVersion = reviewQuery.get("version");
 let selectedSubject = requestedSubject || preferences.subject || "";
 const options = new Map();
 let localSources = [];
@@ -1048,6 +1059,16 @@ function clearSelection(message) {
 }
 function selectAvailable(force = false, fallback = true) {
   updateVersions();
+  if (requestedVersion) {
+    const key = requestedVersion;
+    requestedVersion = null;
+    if (options.get(key)?.subject === selectedSubject) {
+      chooseVersion(key,force);
+      return;
+    }
+    clearSelection("此連結指定的角色版本未列出，請從版本選單選取。");
+    return;
+  }
   const remembered = preferences.selection[selectedSubject];
   const active = options.get(currentKey);
   if (active?.subject === selectedSubject) {

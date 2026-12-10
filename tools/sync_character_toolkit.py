@@ -25,7 +25,9 @@ SHARED_FILES = tuple(map(Path, (
     "tools/sync_character_toolkit.py", "vendor/three.min.js", "vendor/GLTFLoader.js",
     "tools/acg-character/共用角色工具.md", "tools/acg-character/loft.py",
     "tools/acg-character/mesh_contacts.py", "tools/acg-character/garment_physics.py",
+    "tools/acg-character/rigid_accessory_contact.py", "tools/acg-character/garment_glb_tracks.py",
     "tools/acg-character/strand_dynamics.py", "tools/acg-character/review_iterations.py",
+    "tools/acg-character/split_motion_reviews.py",
     "tools/acg-character/contact_review.py", "tools/acg-character/specs/yeh-strand-dynamics.json",
 )))
 

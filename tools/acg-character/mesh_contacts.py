@@ -94,3 +94,69 @@ class Assembly:
         if not samples or not hosts:
             raise ValueError(f'Empty mount or missing host: {child} -> {host}')
         return sorted(max(inward(tree, p) for tree in hosts) for p in samples)
+
+
+def fit_between_surfaces(rest, points, triangles, barriers, outward, mobility, *,
+                         radius=.012, clearance=.001, iterations=24):
+    """Fit an evaluated cloth patch in metres and return (positions, remaining face pairs).
+
+    Barriers are (BVHTree, side) pairs. Use 'normal' for an oriented body surface,
+    'outside' for an inner layer and 'inside' for the outer garment. The per-vertex
+    outward field is expressed in posed world space. Zero mobility pins a vertex.
+    This measures intersecting triangles; enclosed shells need a separate depth test.
+    """
+    import numpy as np
+    from mathutils.kdtree import KDTree
+
+    rest, points, outward = (np.asarray(x, dtype=float) for x in (rest, points, outward))
+    mobility = np.asarray(mobility, dtype=float)
+    triangles = np.asarray(triangles)
+    barriers = tuple(barriers)
+    if (points.ndim != 2 or points.shape[1] != 3 or not len(points)
+            or rest.shape != points.shape or outward.shape != points.shape
+            or mobility.shape != (len(points),)
+            or not all(np.isfinite(x).all() for x in (rest, points, outward, mobility))
+            or np.any((mobility < 0) | (mobility > 1))):
+        raise ValueError("Invalid rest coordinates, posed coordinates, outward field or mobility")
+    if (triangles.ndim != 2 or triangles.shape[1] != 3 or not len(triangles)
+            or not np.issubdtype(triangles.dtype, np.integer)
+            or triangles.min() < 0 or triangles.max() >= len(points)):
+        raise ValueError("Expected nonempty indexed triangles")
+    if (not barriers or any(side not in ('normal', 'outside', 'inside') for _, side in barriers)
+            or not 0 < clearance < radius or not np.isfinite(radius)
+            or not isinstance(iterations, int) or iterations < 0):
+        raise ValueError("Invalid contact barriers, dimensions or iteration limit")
+
+    neighbors = KDTree(len(rest))
+    for index, position in enumerate(rest):
+        neighbors.insert(position, index)
+    neighbors.balance()
+    posed = points.copy()
+    best_points, best_counts = posed.copy(), None
+    for iteration in range(iterations + 1):
+        cloth = BVHTree.FromPolygons(posed, triangles, all_triangles=True)
+        contacts = [cloth.overlap(tree) for tree, _ in barriers]
+        counts = tuple(map(len, contacts))
+        if best_counts is None or sum(counts) < sum(best_counts):
+            best_points, best_counts = posed.copy(), counts
+        if not any(counts) or iteration == iterations:
+            break
+        offsets = np.zeros_like(posed)
+        weights = np.zeros(len(posed))
+        for (tree, side), pairs in zip(barriers, contacts):
+            if not pairs:
+                continue
+            for vertex in np.unique(triangles[np.asarray(pairs)[:, 0]]):
+                hit, normal, _, _ = tree.find_nearest(posed[vertex])
+                direction = np.asarray(normal)
+                # The lining and the visible fabric can have opposite winding.
+                if side != 'normal' and ((direction @ outward[vertex] > 0) != (side == 'outside')):
+                    direction = -direction
+                gap = (posed[vertex] - np.asarray(hit)) @ direction
+                step = np.clip(clearance - gap, .3 * clearance, 3 * clearance)
+                for _, adjacent, distance in neighbors.find_range(rest[vertex], radius):
+                    weight = (1 - (distance / radius) ** 2) ** 2
+                    offsets[adjacent] += weight * step * direction
+                    weights[adjacent] += weight
+        posed += offsets * (mobility / np.maximum(weights, 1))[:, None]
+    return best_points, best_counts

@@ -255,7 +255,15 @@
         "skull",
         "neck",
         "chest"
-      ]
+      ],
+      "mesh": "HairLockTempleL",
+      "surface_contact": {
+        "target": "Head",
+        "pinned_group": "Head",
+        "transition_width": 0.0025,
+        "clearance": 0.0005,
+        "envelope_reach": 0.18
+      }
     },
     {
       "profile": "lock",
@@ -268,7 +276,15 @@
         "skull",
         "neck",
         "chest"
-      ]
+      ],
+      "mesh": "HairLockTempleR",
+      "surface_contact": {
+        "target": "Head",
+        "pinned_group": "Head",
+        "transition_width": 0.0025,
+        "clearance": 0.0005,
+        "envelope_reach": 0.18
+      }
     },
     {
       "profile": "lock",
@@ -429,7 +445,13 @@
         "forehead",
         "skull"
       ],
-      "variation": 0.1
+      "variation": 0.1,
+      "surface_contact": {
+        "target": "Head",
+        "pinned_group": "Head",
+        "transition_width": 0.0025,
+        "clearance": 0.0005
+      }
     },
     {
       "profile": "pendant",
