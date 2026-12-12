@@ -8,7 +8,7 @@ python tools/acg-character/character_motion_gif.py "<最終角色.glb>" --clips 
 
 優先使用含動畫的最終 GLB，只有 .blend 或動畫只保存在 .blend 時可直接傳入該檔。來源使用單一角色及指定套裝的場景。相機預設從角色正面（Blender 的 −Y）偏轉 25°，朝向不同時用 `--yaw` 調整。
 
-`--clips` 後逐一填入候選檔中的完整片段名稱，以空格分隔。基本任務按主技能順序只選本次適用的基本片段，擴充任務只選受委託的片段。逐一確認片段功能，缺項登記在檢查表。工具依清單順序每四段一組並排播放，最後一組只顯示剩餘片段。
+`--clips` 後逐一填入候選檔中的完整片段名稱，以空格分隔。基本任務按[兩梯次工作表](quality-gate.md#兩梯次工作表)的五項順序只選本次適用的基本片段，擴充任務只選受委託的片段。逐一確認片段功能，缺項登記在檢查表。工具依清單順序每四段一組並排播放，最後一組只顯示剩餘片段。
 
 開啟 GIF 檢查四格的全身取景、實際片段標籤、各組切換與循環。附上 GIF 連結，列出實際片段與缺項或無法產出的原因。若來源 .blend 依賴 NLA 混合、條帶變速或自訂腳本，優先使用已烘焙的 GLB。
 
@@ -18,7 +18,9 @@ python tools/acg-character/character_motion_gif.py "<最終角色.glb>" --clips 
 
 ## 互動式 2D／3D 展示
 
-在專案根目錄執行 `./start_local.ps1`，由成果審查台名冊工具列開啟「Blender 角色建模展示」。從掛載的 Drive 工具包根目錄執行同一支啟動腳本也能開啟展示與讀取掛載版本。直接指定角色可用 `/character-skill-demo.html?character=<角色ID>`。角色與版本各有選單。同角色可切換本機候選、封存、掛載 Drive、已連結的 Drive 套件、交接備份或手動匯入。刷新圖示會重掃清單並重讀選定版本。
+每次更新候選由「本機」清單選角或重新讀取。核對任務 ID、實載完整 GLB 路徑與改動，實試正面圖、多視圖、部位、著裝及動作。手動選檔只供診斷。對照已通過或暫採版時選「Drive」。交付時附展示台連結、版本選單項目與建議鏡位或動作。若無法開啟或缺素材，記下限制並附 GIF 或截圖。使用者回報依版本、部位、片段及幀號寫回同一卡。
+
+在專案根目錄執行 `./start_local.ps1`，點「成果審查台」後選擇角色與版本。從掛載的 Drive 工具包根目錄執行同一支啟動腳本也能開啟展示與讀取掛載版本。直接指定角色可用 `/character-skill-demo.html?character=<角色ID>`。角色與版本各有選單。同角色可切換本機候選、封存、掛載 Drive、已連結的 Drive 套件、交接備份或手動匯入。刷新圖示會重掃清單並重讀選定版本。
 
 - 角色使用名冊或 Drive 的完整 `chr_...` ID。新候選使用 `Art/_incoming/<task-id>/<角色ID>/candidate/<角色ID>.glb`。任務與封存版本 ID 使用小寫英數、連字號或底線，以英數開頭。LOD、QA 暫存與檔名不符的模型會略過。
 - 同一任務的現行候選維持固定路徑。覆寫前可執行 `python tools/character_candidates.py archive --task <task-id> --character <角色ID> --version <版本ID>`，封存到 `qa/versions/<版本ID>/<角色ID>.glb`，展示清單以任務和封存版本識別。版本 ID 在同一角色與任務下只能使用一次。`python tools/character_candidates.py list` 可讀取同一清單。
@@ -27,4 +29,4 @@ python tools/acg-character/character_motion_gif.py "<最終角色.glb>" --clips 
 
 在 3D 區拖曳旋轉、滾輪縮放、雙擊回到預設鏡頭。在 2D 區用滾輪縮放，放大後拖曳平移，雙擊重設。各版本保存鏡頭、視圖、圖面位置、部位、著裝、衣件款式和動作。分欄比例與收合狀態全頁共用。選擇及手動匯入的檔案保存在同一瀏覽器的網站資料，清除網站資料後會回到預設。
 
-預設四格同時播放跑步、翻滾、跳躍與蹲下起立。可切換單一片段、待機、運鏡、身體特寫或衣件，並從片段選單選取 GLB 內的實際動作。GLB 若有拆件，可在網格節點附 glTF extras 的 reviewLayer（body、clothes 或 hair）供展示切換。衣件可用 reviewGarment 選擇 crown、tunic、stole、arms、girdle、skirt、trousers、sandals 或 censer 對應的圖示。驗收時使用選定版本的實際 GLB，並把版本及發現寫回檢查表。
+預設四格同時播放跑步、翻滾、跳躍與蹲下起立。可切換單一片段、待機、運鏡、身體特寫或衣件，並從片段選單選取 GLB 內的實際動作。已收錄動作並列中文名稱與原始片段 ID，驗收與交接使用原始 ID。GLB 若有拆件，可在網格節點附 glTF extras 的 reviewLayer（body、clothes 或 hair）供展示切換。衣件可用 reviewGarment 選擇 crown、tunic、stole、arms、girdle、skirt、trousers、sandals 或 censer 對應的圖示。驗收時使用選定版本的實際 GLB，並把版本及發現寫回檢查表。

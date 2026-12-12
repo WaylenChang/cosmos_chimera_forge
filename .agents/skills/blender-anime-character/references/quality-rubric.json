@@ -416,6 +416,9 @@
       "parent": "wardrobe",
       "name": "獨立換裝、還原與殘影",
       "sources": [
+        "references/body-and-wardrobe.md#替換件的原型與驗收",
+        "references/body-and-wardrobe.md#分件製作與穿戴後的組裝",
+        "references/motion-and-clearance.md#多層服裝接觸",
         "references/body-and-wardrobe.md#換裝與空身素體實測",
         "references/character-fit.md#裁片、靴面與紋路"
       ],
