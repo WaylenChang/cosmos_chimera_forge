@@ -64,6 +64,7 @@ function setButton(id, label, pressed, unavailable) {
 }
 
 const characterId = /^chr_[a-z0-9]+(?:_[a-z0-9]+)*$/;
+const creatureId = /^(?:cr|ch)[_-][a-z0-9]+(?:[_-][a-z0-9]+)*$/;
 const versionId = /^[a-z0-9][a-z0-9_-]*$/;
 const lodName = /(?:^|[_-])(?:game_lod|lod\d*)(?:[_-]|$)/i;
 const isCharacter = id => typeof id === "string" && characterId.test(id) && !lodName.test(id) && !id.endsWith("_03b_blender");
@@ -110,6 +111,40 @@ const motions = {
   squat:["蹲下起立","squat",["squat_to_stand","squat_stand","crouch_to_stand","crouch_stand","chr_sneak_idle_to_idle","chr_getup"]],
   idle:["待機","idle",["chr_idle","idle","standing_watch"]],
 };
+const motionTranslations = new Map();
+for (const [label,,aliases] of Object.values(motions)) {
+  for (const alias of aliases) motionTranslations.set(alias,label);
+}
+for (const [category,actions] of Object.entries(window.COSMI_CATALOG?.ACTIONS || {})) {
+  const prefixes = category === "character" ? ["","chr_"] : ["","cr_","ch_"];
+  for (const {id,zh} of actions) {
+    for (const prefix of prefixes) motionTranslations.set(prefix + id,zh);
+  }
+}
+// These actions occur in the accepted GLB and are newer than or outside the catalog.
+const additionalMotionTranslations = {
+  idle_art:"展示定格",
+  roll_to_standing_idle:"翻滾接待機",
+  run_to_jump:"跑步接跳躍",
+  run_to_standing_idle:"跑步接待機",
+  squat_to_stand:"蹲下起立",
+  chr_jump_forward:"向前跳躍",
+  chr_jump_backward:"向後跳躍",
+  chr_jump_left:"向左跳躍",
+  chr_jump_right:"向右跳躍",
+  chr_roll_dodge_backward:"向後翻滾閃避",
+  chr_roll_dodge_left:"向左翻滾閃避",
+  chr_roll_dodge_right:"向右翻滾閃避",
+};
+for (const [id,label] of Object.entries(additionalMotionTranslations)) motionTranslations.set(id,label);
+
+function motionDisplayName(clip) {
+  const name = clip.name;
+  const key = name.toLowerCase().replace(/[\s.-]+/g,"_");
+  const zh = motionTranslations.get(key) ?? motionTranslations.get(key.replace(/^(?:chr|cr|ch)_/,""));
+  return zh ? zh + " · " + name : /\p{Script=Han}/u.test(name) ? name : name + " · 中文名稱未登錄";
+}
+
 const four = ["run","roll","jump","squat"];
 const defaults = {part:"full",layer:"dressed",motion:"quad",orbit:false,view:"front"};
 const state = {...defaults};
@@ -509,9 +544,212 @@ function prepareMorphDraw(entry) {
   };
 }
 
+// Blender surface samples are local, version-bound supplements to standard glTF animation.
+// Each frame stores a float32 center and signed 0.1 mm offsets in Blender XYZ.
+function surfaceSource(gltf, source) {
+  const meta = gltf.parser.json.asset.extras?.reviewSurface;
+  if (!meta || typeof source !== "string") return null;
+  const url = new URL(source,location.href);
+  const mounted = url.pathname === "/__local_drive__/read";
+  const modelPath = mounted ? url.searchParams.get("path") : url.pathname;
+  if (url.origin !== location.origin || !modelPath?.endsWith(".glb")) return null;
+  const {points,frames,rate,sha256} = meta;
+  if (!Number.isSafeInteger(points) || points <= 0 || points > 2000000 || rate !== 30 ||
+      !Array.isArray(frames) || frames.length !== gltf.animations.length ||
+      !Array.isArray(sha256) || sha256.length !== frames.length ||
+      sha256.some(hash => !/^[a-f0-9]{64}$/.test(hash)) ||
+      frames.some((n,i) => !Number.isInteger(n) || n < 1 || n !== 1 + Math.round(gltf.animations[i].duration * rate))) {
+    throw Error("模型動作與逐幀網格的時間不符");
+  }
+  // Sorted, disjoint ranges are expressed in vertices, relative to each frame.
+  const ranges = meta.overrideRanges ?? [];
+  if (!Array.isArray(ranges)) throw Error("逐幀網格範圍無效");
+  let end = 0, replaced = 0;
+  for (const pair of ranges) {
+    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isSafeInteger) ||
+        pair[0] < end || pair[1] <= 0 || pair[0] + pair[1] > points) {
+      throw Error("逐幀網格範圍無效");
+    }
+    end = pair[0] + pair[1];
+    replaced += pair[1];
+  }
+  // Appended ranges can share the earlier compressed frame stream.
+  const basePoints = meta.basePoints ?? points;
+  if (!Number.isSafeInteger(basePoints) || basePoints < 1 || basePoints > points)
+    throw Error("逐幀網格基底無效");
+  let covered = basePoints;
+  for (const [first,count] of ranges) {
+    if (first > covered) throw Error("逐幀網格缺少新增部件");
+    covered = Math.max(covered,first+count);
+  }
+  if (covered !== points) throw Error("逐幀網格缺少新增部件");
+  const encoding = meta.encoding ?? "raw";
+  if (!["raw","deflate-xyz-delta"].includes(encoding)) throw Error("逐幀網格編碼無效");
+  return {url,points,basePoints,frames,rate,sha256,ranges,replaced,encoding,clips:gltf.animations};
+}
+
+// Restore signed 0.1 mm differences along each frame's vertex list.
+// Bound the decompressed stream by the verified clip layout.
+async function unpackSurface(response,source,expected) {
+  if (source.encoding !== "deflate-xyz-delta") return response.arrayBuffer();
+  const reader = response.body.pipeThrough(new DecompressionStream("deflate")).getReader();
+  const bytes = new Uint8Array(expected);
+  let cursor = 0;
+  try {
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      if (value.length > expected-cursor) throw Error("幀數不符");
+      bytes.set(value,cursor);
+      cursor += value.length;
+    }
+  } finally {
+    await reader.cancel();
+  }
+  if (cursor !== expected) throw Error("幀數不符");
+  const words = new Int16Array(bytes.buffer);
+  const stride = 6 + (source.basePoints ?? source.points)*3;
+  for (let i=0; i<words.length; i+=stride) {
+    for (let j=i+9; j<i+stride; j++) words[j] += words[j-3];
+  }
+  return bytes.buffer;
+}
+
+function surfaceFile(model, file) {
+  if (model.pathname === "/__local_drive__/read") {
+    const url = new URL(model);
+    const path = model.searchParams.get("path");
+    url.searchParams.set("path", path.slice(0,path.lastIndexOf("/") + 1) + "surfaces/" + file);
+    return url;
+  }
+  const url = new URL("surfaces/" + file,model);
+  url.search = model.search;
+  return url;
+}
+
+async function loadSurface(view, source) {
+  if (!source || !view.clip) return;
+  const index = source.clips.indexOf(view.clip);
+  const stride = 12 + 6 * source.points;
+  const expected = stride * source.frames[index];
+  const label = view.tile.querySelector("figcaption");
+  const caption = label.textContent;
+  const controller = view.request = new AbortController();
+  label.textContent = caption + " · 載入逐幀網格…";
+  view.pending = true;
+  try {
+    const url = surfaceFile(source.url,index + ".bin");
+    const response = await fetch(url,{signal:controller.signal,cache:"no-store"});
+    if (!response.ok) throw Error("無法讀取");
+    const baseStride = 12 + 6 * source.basePoints;
+    const base = await unpackSurface(response,source,baseStride*source.frames[index]);
+    if (controller.signal.aborted) return;
+    if (base.byteLength !== baseStride*source.frames[index]) throw Error("幀數不符");
+    const data = baseStride === stride ? base : new ArrayBuffer(expected);
+    if (data !== base) {
+      const dst = new Uint8Array(data);
+      for (let f=0; f<source.frames[index]; f++)
+        dst.set(new Uint8Array(base,f*baseStride,baseStride), f*stride);
+    }
+    if (source.replaced) {
+      const layer = surfaceFile(source.url,index + ".motion.bin");
+      const response = await fetch(layer,{signal:controller.signal,cache:"no-store"});
+      if (!response.ok) throw Error("缺少物理資料");
+      const bytes = await response.arrayBuffer();
+      if (controller.signal.aborted) return;
+      if (bytes.byteLength !== 6 * source.replaced * source.frames[index]) throw Error("物理資料大小不符");
+      const src = new Uint8Array(bytes);
+      const dst = new Uint8Array(data);
+      let cursor = 0;
+      for (let frame=0; frame<source.frames[index]; frame++) {
+        for (const [first,count] of source.ranges) {
+          dst.set(src.subarray(cursor,cursor+count*6),frame*stride + 12 + first*6);
+          cursor += count*6;
+        }
+      }
+    }
+    // Authenticate the actual draw data, including every physics override.
+    const digest = await crypto.subtle.digest("SHA-256",data);
+    if (controller.signal.aborted) return;
+    const hash = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,"0")).join("");
+    if (hash !== source.sha256[index]) throw Error("與此版本不符");
+    const frames = Array.from({length:source.frames[index]},(_,i) => ({
+      center:new Float32Array(data.slice(i*stride,i*stride+12)),
+      offsets:new Int16Array(data,i*stride+12,source.points*3),
+    }));
+    view.surface = {frames,rate:source.rate};
+    label.textContent = caption;
+  } catch (error) {
+    if (controller.signal.aborted) return;
+    label.textContent = caption + " · 逐幀網格" + error.message + "，僅顯示 GLB";
+  } finally {
+    view.pending = false;
+  }
+}
+
+function poseSurface(entry, surface, sample) {
+  const {mesh} = entry;
+  const base = mesh.geometry;
+  const ids = base.attributes._surface;
+  if (!ids || !mesh.visible) return;
+  entry.surfaceDraws ||= new Map();
+  let draw = entry.surfaceDraws.get(base);
+  if (!draw) {
+    draw = new THREE.BufferGeometry();
+    draw.setIndex(base.index);
+    for (const [name,attribute] of Object.entries(base.attributes)) {
+      if (!["position","normal","skinWeight","skinIndex","_surface","tangent"].includes(name)) draw.setAttribute(name,attribute);
+    }
+    for (const name of ["position","normal"]) {
+      draw.setAttribute(name,new THREE.BufferAttribute(new Float32Array(ids.count * 3),3).setUsage(THREE.DynamicDrawUsage));
+    }
+    entry.surfaceDraws.set(base,draw);
+  }
+  if (draw.userData.sample !== sample) {
+    const {center,offsets} = surface.frames[sample];
+    const positions = draw.attributes.position;
+    const dst = positions.array, map = ids.array;
+    for (let i=0,j=0;i<map.length;i++,j+=3) {
+      const k = map[i]*3;
+      dst[j] = center[0] + offsets[k]*.0001;
+      dst[j+1] = center[2] + offsets[k+2]*.0001;
+      dst[j+2] = -center[1] - offsets[k+1]*.0001;
+    }
+    positions.needsUpdate = true;
+    draw.computeVertexNormals();
+    draw.userData.sample = sample;
+  }
+  const original = mesh.material;
+  if (!entry.surfaceMaterial) {
+    entry.surfaceMaterial = original.clone();
+    // The thin lining and its outer shell can quantize to the same depth.
+    if (original.userData.reviewLining) {
+      entry.surfaceMaterial.polygonOffset = true;
+      entry.surfaceMaterial.polygonOffsetFactor = 1.5;
+      entry.surfaceMaterial.polygonOffsetUnits = 48;
+    }
+    entry.surfaceMaterial.skinning = entry.surfaceMaterial.morphTargets = entry.surfaceMaterial.morphNormals = false;
+  }
+  mesh.geometry = draw;
+  mesh.material = entry.surfaceMaterial;
+  const skinned = mesh.isSkinnedMesh;
+  mesh.isSkinnedMesh = false;
+  return () => {
+    mesh.geometry = base;
+    mesh.material = original;
+    mesh.isSkinnedMesh = skinned;
+  };
+}
+
+
 function clearViews() {
   for (const view of views) {
     view.meshes?.forEach(entry => entry.morphDraws?.forEach(draw => draw.dispose()));
+    view.request?.abort();
+    for (const entry of view.meshes || []) {
+      entry.surfaceDraws?.forEach(draw => draw.dispose());
+      entry.surfaceMaterial?.dispose();
+    }
     view.mixer?.uncacheRoot(view.clone);
     view.skeletons?.forEach(skeleton => skeleton.dispose());
   }
@@ -530,7 +768,7 @@ function buildViews() {
     tile.className = "tile";
     tile.dataset.motion = id;
     const label = document.createElement("figcaption");
-    label.textContent = motions[id]?.[0] || clip?.name || "靜態模型";
+    label.textContent = motions[id]?.[0] || (clip ? motionDisplayName(clip) : "靜態模型");
     if (clip) label.title = clip.name;
     tile.append(label);
     tiles.append(tile);
@@ -543,6 +781,7 @@ function buildViews() {
     }
     return {...createView(id,clip),tile};
   });
+  for (const view of views) void loadSurface(view,asset.surface);
   clock = 0;
   previousFrame = 0;
   applyVisibility();
@@ -655,6 +894,9 @@ async function loadModel(source) {
     if (revision !== loadRevision) { disposeModel(gltf.scene); return; }
     const nextAsset = await inspectAsset(gltf);
     if (revision !== loadRevision) { disposeModel(nextAsset.model); nextAsset.variantSources.forEach(disposeModel); nextAsset.meshInfo.forEach(e => e.alternateMaterial?.dispose()); return; }
+    nextAsset.surface = surfaceSource(gltf,data);
+    renderer.toneMapping = nextAsset.surface ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    renderer.toneMappingExposure = nextAsset.surface ? .85 : 1;
     asset = nextAsset;
     const slots = [...new Set(asset.meshInfo.map(e => e.slot).filter(Boolean))];
     const labels = new Map(asset.meshInfo.filter(entry => entry.slotLabel).map(entry => [entry.slot,entry.slotLabel]));
@@ -667,7 +909,7 @@ async function loadModel(source) {
     $("wardrobeStyle").value = asset.outfit.get($("wardrobeSlot").value) || "original";
     $("wardrobeTools").hidden = !slots.length;
     $("clipTools").hidden = !asset.actualClips.size;
-    fillSelect($("clipSelect"),"選擇片段",[["",[...asset.actualClips].map(([id,clip]) => [id,clip.name || id])]]);
+    fillSelect($("clipSelect"),"選擇片段",[["",[...asset.actualClips].map(([id,clip]) => [id,clip.name ? motionDisplayName(clip) : "未命名片段 · " + id])]]);
     if (state.layer !== "dressed" && !asset.layers.has(state.layer)) {
       state.layer = "dressed";
       state.part = "full";
@@ -709,9 +951,9 @@ function clipTime(view, elapsed) {
 const fallRecoveryClips = new Set(["chr_knockdown", "chr_defeated", "chr_getup"]);
 const fallRecoveryAnchors = ["Head", "Hips", "LeftHand", "RightHand", "LeftFoot", "RightFoot"];
 
-function frameCamera(view, aspect) {
-  const roll = view.clip && (view.clip === asset.clips.roll || view.clip === asset.clips.rollIdle);
-  const jump = view.clip && (view.clip === asset.clips.jump || view.clip.name === "Run to jump");
+function frameCamera(view, aspect, sample) {
+  const roll = view.clip && (view.clip === asset.clips.roll || view.clip === asset.clips.rollIdle || /^chr_(?:crouch_roll|roll_dodge_(?:left|right|backward))$/.test(view.clip.name));
+  const jump = view.clip && (view.clip === asset.clips.jump || view.clip.name === "Run to jump" || /^chr_(?:crouch_jump|jump_(?:forward|backward|left|right))$/.test(view.clip.name));
   const squat = view.clip && view.clip === asset.clips.squat;
   const center = asset.center.clone();
   const point = new THREE.Vector3();
@@ -729,7 +971,7 @@ function frameCamera(view, aspect) {
   } else {
     let focusBones = anchors;
     if (state.layer === "hair") focusBones = ["Head"];
-    else if (state.part === "full" && fallRecoveryClips.has(view.clip?.name)) focusBones = fallRecoveryAnchors;
+    else if (state.part === "full" && (fallRecoveryClips.has(view.clip?.name) || /^chr_(?:swim|dive|fly|climb)_/.test(view.clip?.name))) focusBones = fallRecoveryAnchors;
     for (const name of focusBones) {
       const bone = view.bones.get(name);
       if (bone) bounds.expandByPoint(bone.getWorldPosition(point));
@@ -743,7 +985,7 @@ function frameCamera(view, aspect) {
       : Math.max(size,depth.length() + asset.height * .19);
     if (!view.garmentMeshes.length && (state.part === "head" || state.layer === "hair")) center.y += asset.height * .065;
     if (!view.garmentMeshes.length && state.part === "feet") center.y -= asset.height * .015;
-  } else if (view.root && roll) {
+  } else if (view.root && (roll || /(?:_dash(?:_[lr])?|_dodge_miss)$/.test(view.clip?.name))) {
     // Pan with the actual horizontal displacement, without copying the hip's tumble.
     view.root.getWorldPosition(point).sub(view.restRoot);
     center.x += point.x;
@@ -753,6 +995,16 @@ function frameCamera(view, aspect) {
   } else if (jump) {
     center.y += asset.height * .19;
     size *= 1.36;
+  }
+  if (view.surface && state.layer === "dressed" && state.part === "full") {
+    // Keep the existing camera steady inside a margin. The bake centre includes
+    // the hat and soles, which the head and foot joints alone cannot frame.
+    const [x,y,z] = view.surface.frames[sample].center;
+    if (/_dash(?:_[lr])?$/.test(view.clip.name)) size *= 1.08;
+    const margin = asset.height * .05;
+    center.x = clamp(center.x,x-margin,x+margin);
+    center.z = clamp(center.z,-y-margin,-y+margin);
+    if (!jump) center.y = clamp(center.y,z-margin,z+margin);
   }
   const {camera} = view;
   const azimuth = (roll ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
@@ -766,7 +1018,7 @@ function frameCamera(view, aspect) {
 
 function draw(now) {
   frame = requestAnimationFrame(draw);
-  clock += previousFrame ? Math.min(.2,(now-previousFrame) / 1000) : 0;
+  if (!views.some(view => view.pending)) clock += previousFrame ? Math.min(.2,(now-previousFrame) / 1000) : 0;
   previousFrame = now;
   if (!renderer || !asset || focus === "reference") return;
   const {width,height,left,bottom} = stage.getBoundingClientRect();
@@ -777,23 +1029,31 @@ function draw(now) {
   renderer.clear();
   renderer.setScissorTest(true);
   for (const view of views) {
-    if (!view.scene) continue;
+    if (!view.scene || view.pending) continue;
     const rect = view.tile.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) continue;
+    let sample;
     if (view.clip) {
       const action = view.mixer.existingAction(view.clip);
       action.paused = false;
       action.enabled = true;
-      view.mixer.setTime(clipTime(view,clock));
+      let time = clipTime(view,clock);
+      // Bone rotations follow arcs. Mixing world-space vertices on a chord would
+      // shrink fast turns and separate a rigid hat from the rotating head.
+      if (view.surface) {
+        sample = clamp(Math.round(time * view.surface.rate),0,view.surface.frames.length-1);
+        time = sample / view.surface.rate;
+      }
+      view.mixer.setTime(time);
     }
     view.clone.updateMatrixWorld(true);
-    frameCamera(view,rect.width / rect.height);
+    frameCamera(view,rect.width / rect.height,sample);
     renderer.setViewport(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
     renderer.setScissor(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
     const restores = [];
     try {
       for (const entry of view.meshes) {
-        const restore = prepareMorphDraw(entry);
+        const restore = (view.surface && poseSurface(entry,view.surface,sample)) || prepareMorphDraw(entry);
         if (restore) restores.push(restore);
       }
       renderer.render(view.scene,view.camera);
@@ -823,12 +1083,20 @@ stage.addEventListener("dblclick",resetCamera);
 const character = $("subjectSelect"), version = $("version");
 const reviewQuery = new URLSearchParams(location.search);
 const requestedSubject = reviewQuery.get("character");
+const embedded = reviewQuery.get("desk") === "1" && window.parent !== window;
+let requestedPackage = embedded ? reviewQuery.get("package") : null;
+const validSubject = id => isCharacter(id) || (embedded && creatureId.test(id) && !lodName.test(id));
+const subjectHint = embedded ? "選擇角色／宙獸" : "選擇角色";
+if (embedded) {
+  $("viewerTitle").textContent = "成果審查台";
+  $("subjectLabel").textContent = "角色／宙獸";
+}
 let requestedVersion = reviewQuery.get("version");
-let selectedSubject = requestedSubject || preferences.subject || "";
+let selectedSubject = requestedSubject || (embedded ? "" : preferences.subject) || "";
 const options = new Map();
 let localSources = [];
 const importedModels = new Map();
-let currentKey = "", reviewWindow = window.opener, reviewPoll;
+let currentKey = "", reviewWindow = embedded ? window.parent : window.opener, reviewPoll;
 let baseReferences = {}, fileRevision = 0;
 function rememberView() {
   if (!currentKey) return;
@@ -929,16 +1197,16 @@ function fillSelect(select, hint, groups) {
 }
 function updateVersions() {
   const services = reviewServices();
-  const remote = services?.authorized ? services.forge?.characterSkillSources?.() || [] : [];
-  const local = localSources.filter(item => isCharacter(item.subject) && typeof item.version === "string"
+  const remote = services?.authorized ? services.forge?.characterSkillSources?.(embedded) || [] : [];
+  const local = localSources.filter(item => validSubject(item.subject) && typeof item.version === "string"
       && versionId.test(item.version) && (!item.snapshot || versionId.test(item.snapshot)))
     .map(item => [(item.origin === "backup" ? "backup:" + item.backup + ":" : (item.origin || "local") + ":") + item.subject + ":" + item.version + (item.snapshot ? ":" + item.snapshot : ""),{
       ...item,label:item.snapshot ? item.version + " / " + item.snapshot
         : item.backup ? item.version + " · " + item.backup : item.version,
     }]);
-  const drive = remote.filter(({pkg,subject}) => isCharacter(subject) && typeof pkg.id === "string" && versionId.test(pkg.id))
-    .map(({pkg,subject,images}) => ["drive:" + pkg.driveFolderId + ":" + pkg.id,{
-      pkg,subject,images,label:pkg.id + " · " + labels[pkg.status],
+  const drive = remote.filter(({pkg,subject}) => validSubject(subject) && typeof pkg.id === "string" && pkg.id)
+    .map(({pkg,subject,images}) => [(pkg.driveFolderId ? "drive:" + pkg.driveFolderId : "package") + ":" + pkg.id,{
+      pkg,subject,images,label:[pkg.stage,pkg.id,labels[pkg.status]].filter(Boolean).join(" · "),
     }]).sort((a,b) => a[1].label.localeCompare(b[1].label));
   const manual = [...importedModels.values()].map(item => [item.key,{...item,label:item.version}]);
   const groups = [["本機候選",local.filter(([,item]) => !item.origin || item.origin === "local")],
@@ -947,8 +1215,11 @@ function updateVersions() {
   options.clear();
   for (const [,entries] of groups) for (const [key,item] of entries) options.set(key,item);
   const subjects = [...new Set([...options.values()].map(item => item.subject))].sort();
-  if (isCharacter(selectedSubject) && !subjects.includes(selectedSubject)) subjects.push(selectedSubject);
-  fillSelect(character,"選擇角色",[["",subjects.map(id => [id,characterLabel(id)])]]);
+  if (validSubject(selectedSubject) && !subjects.includes(selectedSubject)) subjects.push(selectedSubject);
+  const subjectOptions = list => list.map(id => [id,characterLabel(id)]);
+  fillSelect(character,subjectHint,embedded
+    ? [["角色",subjectOptions(subjects.filter(isCharacter))],["宙獸",subjectOptions(subjects.filter(id => creatureId.test(id)))]]
+    : [["",subjectOptions(subjects)]]);
   character.value = subjects.includes(selectedSubject) ? selectedSubject : "";
   const visibleGroups = groups.map(([group,items]) =>
     [group,items.filter(([,item]) => item.subject === selectedSubject).map(([key,item]) => [key,item.label])]);
@@ -957,6 +1228,7 @@ function updateVersions() {
   version.disabled = !visibleGroups.some(([,items]) => items.length);
   const synced = services?.status?.textContent || "";
   $("connect-drive-status").textContent = drive.length ? "Drive " + drive.length + " 版"
+    : embedded && local.some(([,item]) => item.origin === "mounted") ? "Drive 已掛載"
     : services?.authorized ? (synced.startsWith("Drive 正在") ? "Drive 載入中" : "Drive 未列出可展示版本")
     : "Drive 尚未連結";
 }
@@ -994,7 +1266,7 @@ function localReferences(item, revision) {
 }
 async function remoteModel(pkg) {
   const services = reviewServices();
-  if (!services?.authorized || !services.selector || !services.drive) throw new Error("請先連結成果審查台的 Drive。");
+  if (!services?.authorized || !services.selector || (pkg.driveFolderId && !services.drive)) throw new Error("請先連結成果審查台的 Drive。");
   const {buffer} = await services.selector.readFourFormGlb(pkg,services.drive);
   return new Blob([buffer],{type:"model/gltf-binary"});
 }
@@ -1009,10 +1281,10 @@ function chooseVersion(key, force = false) {
   restoreView(key);
   const isDrive = Boolean(item.pkg);
   const revision = force ? Date.now() : item.revision;
-  sourceNote(isDrive ? "Drive · " + labels[item.pkg.status]
+  sourceNote(isDrive ? [item.pkg.driveFolderId ? "Drive" : "本機交付包",labels[item.pkg.status]].filter(Boolean).join(" · ")
     : item.origin === "mounted" ? "掛載 Drive"
     : item.origin === "backup" ? "Drive 交接備份 · 讀取時驗證 SHA-256"
-    : item.model ? "手動匯入" : "本機 · 調整中");
+    : item.model ? "手動匯入" : "本機候選");
   baseReferences = item.model ? {} : isDrive
     ? referenceMap(item.images, image => image.path, image => image.url) : localReferences(item,revision);
   const refRequest = ++fileRevision;
@@ -1037,7 +1309,8 @@ async function refreshLocal() {
     const {candidates,workbench} = await response.json();
     localSources = candidates;
     const standalone = workbench === false;
-    buttons["connect-drive"].hidden = $("connect-drive-status").hidden = standalone;
+    buttons["connect-drive"].hidden = standalone || embedded;
+    $("connect-drive-status").hidden = standalone;
     return true;
   } catch {
     return false;
@@ -1059,6 +1332,18 @@ function clearSelection(message) {
 }
 function selectAvailable(force = false, fallback = true) {
   updateVersions();
+  if (requestedPackage) {
+    const target = [...options].find(([,item]) => item.pkg?.id === requestedPackage);
+    if (target) {
+      requestedPackage = null;
+      chooseVersion(target[0],force);
+    } else if (fallback) clearSelection("等待指定的交付版本…");
+    return;
+  }
+  if (embedded && !selectedSubject) {
+    if (fallback) clearSelection("請選擇角色或宙獸。");
+    return;
+  }
   if (requestedVersion) {
     const key = requestedVersion;
     requestedVersion = null;
@@ -1079,11 +1364,11 @@ function selectAvailable(force = false, fallback = true) {
     chooseVersion(remembered,force);
     return;
   }
-  if (remembered?.startsWith("drive:") && !force) {
+  if (!embedded && remembered?.startsWith("drive:") && !force) {
     clearSelection("上次選擇的 Drive 版本尚未列出，請連結 Drive 或選取其他版本。");
     return;
   }
-  if (!fallback) return;
+  if (!fallback && (!embedded || !selectedSubject)) return;
   const available = [...options].filter(([,item]) => !selectedSubject || item.subject === selectedSubject);
   const latest = available.find(([,item]) => !item.snapshot) || available[0];
   if (latest) chooseVersion(latest[0],force);
@@ -1099,6 +1384,7 @@ async function refreshVersions(force = false) {
   selectAvailable(force);
 }
 character.addEventListener("change",() => {
+  requestedPackage = null;
   selectedSubject = character.value;
   preferences.subject = selectedSubject;
   scheduleSave();
@@ -1108,7 +1394,7 @@ version.addEventListener("change",() => chooseVersion(version.value));
 
 function manualFile(model) {
   const subject = model?.name?.replace(/\.glb$/,"");
-  if (!model?.name?.endsWith(".glb") || !isCharacter(subject)) return null;
+  if (!model?.name?.endsWith(".glb") || !validSubject(subject)) return null;
   const version = "import-" + model.lastModified + "-" + model.size;
   return {key:"file:" + subject + ":" + version,subject,version,model};
 }
@@ -1147,6 +1433,7 @@ driveState.style.cssText = "color:var(--muted);font-size:.78rem";
 driveState.setAttribute("role","status");
 $("sourceTools").append(driveState);
 iconButton("sourceTools","connect-drive","開啟成果審查台以連結 Drive","drive",connectDrive);
+buttons["connect-drive"].hidden = embedded;
 iconButton("sourceTools","refresh-sources","重新掃描並重讀目前版本","reset",() => refreshVersions(true));
 iconButton("sourceTools","open","選取本機 GLB、正面圖與多視圖","folder",() => $("files").click());
 for (const [id,[label,icon]] of Object.entries(referenceViews)) {

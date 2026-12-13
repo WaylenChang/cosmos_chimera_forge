@@ -53,9 +53,9 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 </head>
 <body>
 <header>
-  <h1>Blender 角色建模展示</h1>
+  <h1 id="viewerTitle">Blender 角色建模展示</h1>
   <div id="sourceTools" class="tools" role="group" aria-label="展示來源">
-    <label for="subjectSelect">角色</label>
+    <label for="subjectSelect" id="subjectLabel">角色</label>
     <select id="subjectSelect"><option value="">選擇角色</option></select>
     <label for="version">版本</label>
     <select id="version"><option value="">選擇角色版本</option></select>
@@ -95,6 +95,7 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 <div id="tooltip" role="tooltip" hidden></div>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
-<script src="character-viewer.js"></script>
+<script src="catalog.js"></script>
+<script src="character-viewer.js?v=20261213-drape"></script>
 </body>
 </html>

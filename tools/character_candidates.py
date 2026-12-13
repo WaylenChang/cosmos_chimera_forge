@@ -20,6 +20,7 @@ else:
 
 
 CHARACTER_ID = re.compile(r"chr_[a-z0-9]+(?:_[a-z0-9]+)*")
+CREATURE_ID = re.compile(r"(?:cr|ch)[_-][a-z0-9]+(?:[_-][a-z0-9]+)*")
 VERSION_ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 LOD_NAME = re.compile(r"(?:^|[_-])(?:game_lod|lod\d*)(?:[_-]|$)", re.I)
 BACKUP_FOLDER = re.compile(r"([0-9]{8})_全角色接手備份")
@@ -147,7 +148,8 @@ def character_candidates(repo: Path, drive: Path) -> list[dict]:
         reference_origin = "drive" if origin == "mounted" else "local"
         references = [(model.parent, root, reference_origin)]
         if origin == "local":
-            references.append((drive / "characters" / subject, drive, "drive"))
+            category = "creatures" if CREATURE_ID.fullmatch(subject) else "characters"
+            references.append((drive / category / subject, drive, "drive"))
         entries.append({
             "subject": subject,
             "path": model.relative_to(root).as_posix(),
@@ -165,7 +167,7 @@ def character_candidates(repo: Path, drive: Path) -> list[dict]:
             continue
         for role_dir in task_dir.iterdir():
             subject = role_dir.name
-            if not valid_subject(subject) or not safe_directory(role_dir):
+            if not (valid_subject(subject) or CREATURE_ID.fullmatch(subject)) or not safe_directory(role_dir):
                 continue
             add(role_dir / "candidate", task, subject, legacy=True)
             archives = role_dir / "qa" / "versions"
@@ -181,17 +183,45 @@ def character_candidates(repo: Path, drive: Path) -> list[dict]:
 
     drive = drive.resolve()
     characters = drive / "characters"
-    for role_dir in characters.iterdir() if safe_directory(characters) else ():
-        subject = role_dir.name
-        if not valid_subject(subject) or not safe_directory(role_dir):
-            continue
-        model = role_dir / f"{subject}_03b_blender.glb"
-        if exact_file(model):
-            try:
-                stat = model.stat()
-            except FileNotFoundError:
+    for category in ("characters", "creatures"):
+        directory = drive / category
+        for role_dir in directory.iterdir() if safe_directory(directory) else ():
+            subject = role_dir.name
+            if not safe_directory(role_dir):
                 continue
-            append(model, drive, "mounted", "03b_blender", subject, "", stat)
+            if category == "characters":
+                if not valid_subject(subject):
+                    continue
+                adoption = role_dir / "目前採用版本.json"
+                current = None
+                if exact_file(adoption):
+                    record = json.loads(adoption.read_text(encoding="utf-8-sig"))
+                    if record.get("character") == subject and record.get("status") == "採用":
+                        for row in record.get("files", []):
+                            name = row.get("name", "")
+                            version = record.get("version", "")
+                            if (re.fullmatch(re.escape(subject) + r"(?:_03b_blender(?:_[0-9]{8})?)?\.glb", name)
+                                    and VERSION_ID.fullmatch(version)
+                                    and exact_file(role_dir / name)):
+                                current = (role_dir / name, version)
+                                break
+                models = [current or (role_dir / f"{subject}_03b_blender.glb", "03b_blender")]
+            else:
+                if not CREATURE_ID.fullmatch(subject):
+                    continue
+                pattern = re.compile(re.escape(subject) + r"_(?:(juvenile|adolescent|adult|overload|form[1-4])_03b_blender|model_(form[1-4]))\.glb")
+                models = [(model, match[1] or match[2]) for model in sorted(role_dir.glob("*.glb"))
+                          if (match := pattern.fullmatch(model.name))]
+                models.extend((role_dir / name, version) for name, version in (
+                    (f"{subject}.glb", "current"), (f"{subject}_03b_blender.glb", "03b_blender"),
+                ))
+            for model, version in models:
+                if exact_file(model):
+                    try:
+                        stat = model.stat()
+                    except FileNotFoundError:
+                        continue
+                    append(model, drive, "mounted", version, subject, "", stat)
     for bundle in characters.iterdir() if safe_directory(characters) else ():
         match = BACKUP_FOLDER.fullmatch(bundle.name)
         if not match:

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "chr_protagonist_roen",
+  "preset": "chr_roen",
+  "build": {},
+  "variant": {
+    "jaw_width": 0
+  },
+  "rig": {
+    "required_clips": [
+      "chr_idle",
+      "chr_run",
+      "chr_jump",
+      "chr_roll_dodge",
+      "squat_to_stand"
+    ]
+  },
+  "face": {
+    "hair": [
+      {
+        "node": "Hair",
+        "roots": [
+          "Head"
+        ]
+      }
+    ]
+  },
+  "wardrobe": {
+    "slots": {
+      "shirt": {
+        "physics": "skinned"
+      },
+      "jacket": {
+        "physics": "cloth"
+      },
+      "charm": {
+        "physics": "pendant"
+      },
+      "strap_sliders": {
+        "owner": "backpack"
+      },
+      "boots": {
+        "physics": "skinned"
+      }
+    },
+    "masks": {
+      "Body surface": "shorts",
+      "Foot surface": "boots"
+    }
+  },
+  "outfit_defaults": {}
+}

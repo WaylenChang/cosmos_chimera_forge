@@ -18,15 +18,55 @@ else:
 RELEASE = "v8"
 MANIFEST = Path("tools/acg-character/v8-toolkit-sha256.json")
 SKILL_ROOT = Path(".agents/skills")
-SKILLS = ("blender-anime-character", "blender-game-motion-extended")
 SHARED_FILES = tuple(map(Path, (
-    "character-skill-demo.html", "character-viewer.js", "start_local.ps1",
+    "character-skill-demo.html", "character-viewer.js", "catalog.js", "start_local.ps1",
     "tools/character_candidates.py", "tools/local_server.py", "tools/project_drive.py",
     "tools/sync_character_toolkit.py", "vendor/three.min.js", "vendor/GLTFLoader.js",
     "tools/acg-character/共用角色工具.md", "tools/acg-character/loft.py",
     "tools/acg-character/mesh_contacts.py", "tools/acg-character/garment_physics.py",
     "tools/acg-character/rigid_accessory_contact.py", "tools/acg-character/garment_glb_tracks.py",
+    "tools/acg-character/resources/yeh-stage-one.blend", "tools/acg-character/resources/yeh-stage-one.json",
     "tools/acg-character/strand_dynamics.py", "tools/acg-character/review_iterations.py",
+    "tools/acg-character/character_profile.py",
+    "tools/acg-character/character_fbx.py",
+    "tools/acg-character/character_unity.py",
+    "tools/acg-character/character_roster.py",
+    "tools/acg-character/specs/roster.json",
+    "tools/acg-character/unity/Editor/CharacterPackageImport.cs",
+    "tools/acg-character/unity/Editor/CharacterMorphImport.cs",
+    "tools/acg-character/character_unity_morph.py",
+    "tools/acg-character/character_motion_screen.py",
+    "tools/acg-character/character_skin_turns.py",
+    "tools/acg-character/character_shell.py",
+    "tools/acg-character/character_twist.py",
+    "docs/character-reviews/shared-review.md",
+    "docs/character-reviews/timeline.md",
+    "docs/character-reviews/unity-freshness.md",
+    "tools/acg-character/character_review_scope.py",
+    "tools/acg-character/character_timeline.py",
+    "tools/acg-character/character_unity_freshness.py",
+    "tools/acg-character/character_face.py",
+    "tools/acg-character/character_rig.py",
+    "tools/acg-character/character_wardrobe.py",
+    "tools/acg-character/character_variant.py",
+    "tools/acg-character/character_face_transfer.py",
+    "tools/acg-character/character_outfit.py",
+    "tools/acg-character/多角色生成.md",
+    "tools/acg-character/build.py",
+    "tools/acg-character/acg_face.py",
+    "tools/acg-character/acg_hair.py",
+    "tools/acg-character/acg_outfit.py",
+    "tools/acg-character/acg_parts.py",
+    "tools/acg-character/acg_props.py",
+    "tools/acg-character/acg_render.py",
+    "tools/acg-character/acg_swing.py",
+    "tools/acg-character/specs/README.md",
+    "tools/acg-character/specs/chr_amemori_sumiha.json",
+    "tools/acg-character/specs/chr_roen.json",
+    "tools/acg-character/specs/chr_yeh_chengxi.json",
+    "tools/acg-character/specs/profiles/yeh.json",
+    "tools/acg-character/specs/profiles/roen.json",
+    "tools/acg-character/specs/profiles/sumiha.json",
     "tools/acg-character/split_motion_reviews.py",
     "tools/acg-character/contact_review.py", "tools/acg-character/specs/yeh-strand-dynamics.json",
 )))
@@ -48,8 +88,9 @@ def release_files() -> dict[Path, str]:
     previous = json.loads(contained(REPO_ROOT, MANIFEST).read_text(encoding="utf-8"))
     skill_files = {
         file.relative_to(REPO_ROOT)
-        for name in SKILLS
-        for file in (REPO_ROOT / SKILL_ROOT / name).rglob("*")
+        for skill in (REPO_ROOT / SKILL_ROOT).iterdir()
+        if (skill / "SKILL.md").is_file()
+        for file in skill.rglob("*")
         if file.is_file() and file.suffix in {".md", ".json", ".yaml"}
     }
     # Carry forward the declared v8 resources alongside the current viewer and skills.
@@ -99,9 +140,11 @@ name: blender-anime-character
 description: 從專案 Drive 開啟共用的 Blender 角色製作與驗收工具。
 ---
 
-# Blender 角色工具
+# 專案角色與宙獸技能
 
 由[現行角色 SKILL]({base}/.agents/skills/blender-anime-character/SKILL.md)進入。擴充遊戲動作使用[現行動作 SKILL]({base}/.agents/skills/blender-game-motion-extended/SKILL.md)。
+
+宙獸使用[設計與形態技能]({base}/.agents/skills/agc-creature-design/SKILL.md)或[模型修復 SKILL]({base}/.agents/skills/agc-creature-repair/SKILL.md)。工具包內的專案技能與參考文件由本機工作區同步至 Drive。
 
 各角色沿用[共用工具索引]({base}/tools/acg-character/共用角色工具.md)及同一[角色 GLB 檢視器]({base}/character-skill-demo.html)。在工具包根目錄執行 `start_local.ps1`，從頁內角色與版本選單選擇模型。
 

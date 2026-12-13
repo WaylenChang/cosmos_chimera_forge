@@ -32,6 +32,30 @@ def add_review_variant(doc, node_index, mesh_index, name):
     return index
 
 
+def preskin_offsets(linear, displacement, *, damping):
+    """Invert blended skin matrices with damping near folded joints.
+
+    Matrices map local column vectors into the measurement frame. Damping
+    limits amplification at the cost of residual error. Recheck the actual
+    skinned geometry and interpolated poses before accepting the correction.
+    """
+    matrix = np.asarray(linear, dtype=np.float64)
+    delta = np.asarray(displacement, dtype=np.float64)
+    if (delta.ndim < 1 or delta.shape[-1] != 3 or not delta.size
+            or matrix.shape != (*delta.shape, 3)
+            or not np.isfinite(matrix).all() or not np.isfinite(delta).all()):
+        raise ValueError("expected matching finite (..., 3, 3) matrices and (..., 3) offsets")
+    if not np.isscalar(damping) or not np.isfinite(damping) or damping <= 0:
+        raise ValueError("damping must be positive and finite")
+    transpose = matrix.swapaxes(-1, -2)
+    normal = transpose @ matrix + damping ** 2 * np.eye(3)
+    result = np.linalg.solve(normal, transpose @ delta[..., None])[..., 0]
+    if not np.isfinite(result).all():
+        raise ValueError("non-finite pre-skin correction")
+    return result
+
+
+
 def contact_morph_basis(samples, tolerance):
     """Represent sampled pre-skin offsets as glTF morph targets with weights in [0, 1]."""
     arr = np.asarray(samples, dtype=np.float32)

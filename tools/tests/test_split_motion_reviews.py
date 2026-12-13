@@ -37,6 +37,67 @@ class SplitReviewsTests(unittest.TestCase):
             "special_action": {"gaps": ["missing spell"], "evidence": ["trace.json"]},
             "chr_run": {"fit": ["wardrobe checked"]}}}))
 
+    def test_botw_independent_rows_do_not_inherit_prior_pass(self):
+        self.data["work_units"] = {"run": {"members": {"motion/chr_run": {"status": "通過"}}}}
+        (self.root / "body.mp4").touch()
+        self.data["body_review"] = {"pet_xs": {
+            "natural": "通過", "coordinated": "通過", "continuous": "通過", "evidence": ["body.mp4"]}}
+        self.card.write_text(json.dumps(self.data))
+        generate(self.card, self.out, self.handoff)
+        first, second = [(self.out / name).read_text(encoding="utf8") for name in FILES]
+        art, history = first.split("## 舊判與技術證據")
+        self.assertIn("BOTW-1", art)
+        self.assertIn("意圖輪廓 | 承重接觸 | 動力傳遞 | 節奏餘勢 | 銜接控制", art)
+        self.assertIn("1× 實看範圍 | 參照片段與時間 | 問題幀及下一步 | 裁定", art)
+        self.assertIn("| 跑步 | chr_run | 通過 |", history)
+        self.assertIn("| pet_xs | 通過 | 通過 | 通過 | 通過 |", history)
+        ids = {"基本": ["chr_idle", "chr_run", "chr_jump", "squat_to_stand", "chr_roll_dodge"],
+               "必要轉場": ["Run to jump"], "擴充": ["pet_xs", "special_action"]}
+        technical = second.split("## 第二梯次排程")[0]
+        for kind, names in ids.items():
+            for name in names:
+                self.assertEqual(art.count(f"| {kind} | {name} |" + " 待驗 |" * 9), 1)
+                self.assertEqual(technical.count(f"| {name} |"), 1)
+        self.assertNotIn("Idle_Art", art + technical)
+        self.assertNotIn("意圖輪廓", second)
+        self.assertIn("首尾還原 | 穿戴與接觸 | 適用事件 | 第一表美術依賴 | 換版回歸證據", technical)
+        self.assertIn("BOTW-1", technical)
+        self.assertIn("缺證均不得放行", technical)
+        self.assertIn("| pet_xs | 待驗 | 待驗 | 待驗 | 待驗 | 待驗 |", technical)
+
+    def test_regeneration_preserves_manual_edits_to_either_sheet(self):
+        for index, name in enumerate(FILES):
+            with self.subTest(name=name):
+                out = self.out / str(index)
+                generate(self.card, out, self.handoff)
+                generate(self.card, out, self.handoff)
+                path = out / name
+                text = path.read_text(encoding="utf8").replace("待驗", "人工註記 F12", 1)
+                path.write_text(text, encoding="utf8")
+                before = [(out / f).read_bytes() for f in FILES]
+                with self.assertRaisesRegex(ValueError, "--outdir"):
+                    generate(self.card, out)
+                self.assertEqual(before, [(out / f).read_bytes() for f in FILES])
+
+    def test_unmarked_legacy_sheet_is_not_overwritten(self):
+        self.out.mkdir()
+        old = self.out / FILES[1]
+        old.write_text("舊版判讀", encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "--outdir"):
+            generate(self.card, self.out)
+        self.assertFalse((self.out / FILES[0]).exists())
+        self.assertEqual(old.read_text(encoding="utf8"), "舊版判讀")
+
+    def test_required_transition_only_in_spec_gets_its_own_art_row(self):
+        spec = self.handoff.parent / "spec.json"
+        spec.write_text(json.dumps({"source": "source", "revision": "1", "actions": [
+            {"id": "Roll to standing idle", "section": "1", "description": "test", "frames": 15}]}))
+        self.handoff.write_text(json.dumps({"motion_spec": spec.name}))
+        generate(self.card, self.out, self.handoff)
+        first = (self.out / FILES[0]).read_text(encoding="utf8")
+        self.assertIn("| 必要轉場 | Roll to standing idle | 待驗 |", first)
+        self.assertNotIn("| 擴充 | Roll to standing idle |", first)
+
     def test_independent_scopes_and_paths(self):
         generate(self.card, self.out, self.handoff)
         basic, extended = [(self.out / k).read_text(encoding="utf8") for k in FILES]

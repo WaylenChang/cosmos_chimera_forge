@@ -5,8 +5,43 @@ import bpy
 from bpy_extras.anim_utils import action_get_channelbag_for_slot
 
 
+class ClipBindings(defaultdict):
+    def __init__(self):
+        super().__init__(dict)
+        self.property_defaults = {}
+
+    def capture_properties(self):
+        # A driver can outlive its source action when the next clip omits its channel.
+        paths = defaultdict(set)
+        for action, targets in self.items():
+            for target, slot in targets.items():
+                bag = action_get_channelbag_for_slot(action, slot)
+                if bag:
+                    paths[target].update(curve.data_path for curve in bag.fcurves
+                                         if curve.data_path.startswith('["'))
+        for target, animated in paths.items():
+            values = {key: value for key, value in target.items()
+                      if isinstance(value, (bool, int, float))
+                      and f'["{bpy.utils.escape_identifier(key)}"]' in animated}
+            if values:
+                # A later pass may add channels while an earlier pose is active.
+                defaults = self.property_defaults.setdefault(target, {})
+                for key, value in values.items():
+                    defaults.setdefault(key, value)
+
+    def restore_properties(self):
+        for target, values in self.property_defaults.items():
+            changed = False
+            for key, value in values.items():
+                if target[key] != value:
+                    target[key] = value
+                    changed = True
+            if changed:
+                target.update_tag()
+
+
 def clip_bindings(targets, find_unassigned):
-    bindings = defaultdict(dict)
+    bindings = ClipBindings()
     for target in targets:
         data = target.animation_data
         if not data:
@@ -45,6 +80,7 @@ def clip_bindings(targets, find_unassigned):
                 named = [rig for rig in matches if slot.identifier == "OB" + rig.name]
                 if len(named or matches) == 1:
                     bindings[action][(named or matches)[0]] = slot
+    bindings.capture_properties()
     return bindings
 
 
@@ -60,6 +96,7 @@ def set_clip(bindings, action, transforms, poses, shapes):
             target.animation_data.action = None
         for key, value in zip(target.key_blocks, values):
             key.value = value
+    bindings.restore_properties()
     for target, slot in bindings[action].items():
         data = target.animation_data_create()
         data.action = action

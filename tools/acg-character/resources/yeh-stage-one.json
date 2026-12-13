@@ -1,0 +1,1801 @@
+{
+  "source": "chr_protagonist_yeh_chengxi.blend",
+  "source_sha256": "21d1f905d85c68f11f5bc6f3e6b7aeff80f57bf9775891148f6d9108d048e1a1",
+  "library_sha256": "7e533039e680eb81d4f1303e4613917dc40aa48ad71061d09869c49ff1ecffcb",
+  "bones": 119,
+  "fps": 30.0,
+  "max_pose_matrix_sample_error": 0,
+  "clips": {
+    "Idle_Art": {
+      "bounds": [
+        0,
+        0
+      ],
+      "verified_frames": [
+        0
+      ]
+    },
+    "Roll to standing idle": {
+      "bounds": [
+        0,
+        32
+      ],
+      "verified_frames": [
+        0,
+        16,
+        32
+      ]
+    },
+    "Run to jump": {
+      "bounds": [
+        0,
+        34
+      ],
+      "verified_frames": [
+        0,
+        17,
+        34
+      ]
+    },
+    "Run to standing idle": {
+      "bounds": [
+        0,
+        64
+      ],
+      "verified_frames": [
+        0,
+        32,
+        64
+      ]
+    },
+    "chr_atk_axe_1h_dash": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_axe_1h_front": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_axe_1h_sweep": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_axe_hammer_2h_dash": {
+      "bounds": [
+        1,
+        32
+      ],
+      "verified_frames": [
+        1,
+        16,
+        32
+      ]
+    },
+    "chr_atk_axe_hammer_2h_front": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_axe_hammer_2h_sweep": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_atk_blowgun_shot": {
+      "bounds": [
+        1,
+        22
+      ],
+      "verified_frames": [
+        1,
+        11,
+        22
+      ]
+    },
+    "chr_atk_boomerang_catch": {
+      "bounds": [
+        1,
+        18
+      ],
+      "verified_frames": [
+        1,
+        9,
+        18
+      ]
+    },
+    "chr_atk_boomerang_throw": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_bow_arc": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_bow_cone": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_bow_line": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_burst_target": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_cannon_2h_arc": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_atk_cannon_2h_cone": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_cannon_2h_line": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_dagger_wand_1h_front": {
+      "bounds": [
+        1,
+        20
+      ],
+      "verified_frames": [
+        1,
+        10,
+        20
+      ]
+    },
+    "chr_atk_dagger_wand_1h_ranged": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_dagger_wand_1h_sweep": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_dash": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_dash_l": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_dash_r": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_harpoon_reel": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_melee_burst": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_melee_front": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_melee_front_l": {
+      "bounds": [
+        1,
+        22
+      ],
+      "verified_frames": [
+        1,
+        11,
+        22
+      ]
+    },
+    "chr_atk_melee_front_r": {
+      "bounds": [
+        1,
+        22
+      ],
+      "verified_frames": [
+        1,
+        11,
+        22
+      ]
+    },
+    "chr_atk_melee_sweep": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_melee_sweep_l": {
+      "bounds": [
+        1,
+        25
+      ],
+      "verified_frames": [
+        1,
+        13,
+        25
+      ]
+    },
+    "chr_atk_melee_sweep_r": {
+      "bounds": [
+        1,
+        25
+      ],
+      "verified_frames": [
+        1,
+        13,
+        25
+      ]
+    },
+    "chr_atk_ranged_arc": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_ranged_arc_l": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_ranged_arc_r": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_ranged_cone": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_ranged_cone_l": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_ranged_cone_r": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_ranged_line": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_ranged_line_l": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_ranged_line_r": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_scythe_reap": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_sickle_chain_throw": {
+      "bounds": [
+        1,
+        32
+      ],
+      "verified_frames": [
+        1,
+        16,
+        32
+      ]
+    },
+    "chr_atk_sling_whirl": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_spear_2h_dash": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_spear_2h_front": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_spear_2h_ranged": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_spear_2h_sweep": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_staff_2h_arc": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_staff_2h_cone": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_staff_2h_line": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_sword_1h_dash": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_sword_1h_front": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_sword_1h_sweep": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_atk_sword_2h_dash": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_sword_2h_front": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_atk_sword_2h_sweep": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_atk_sword_shield_guard_dash": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_sword_shield_guard_front": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_atk_sword_shield_guard_sweep": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_atk_unarmed_fist_dash": {
+      "bounds": [
+        1,
+        22
+      ],
+      "verified_frames": [
+        1,
+        11,
+        22
+      ]
+    },
+    "chr_atk_unarmed_fist_front": {
+      "bounds": [
+        1,
+        20
+      ],
+      "verified_frames": [
+        1,
+        10,
+        20
+      ]
+    },
+    "chr_atk_unarmed_fist_sweep": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_backpack_open": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_block": {
+      "bounds": [
+        0,
+        30
+      ],
+      "verified_frames": [
+        0,
+        15,
+        30
+      ]
+    },
+    "chr_block_hit": {
+      "bounds": [
+        1,
+        16
+      ],
+      "verified_frames": [
+        1,
+        8,
+        16
+      ]
+    },
+    "chr_climb_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_climb_move": {
+      "bounds": [
+        1,
+        32
+      ],
+      "verified_frames": [
+        1,
+        16,
+        32
+      ]
+    },
+    "chr_command_attack": {
+      "bounds": [
+        0,
+        24
+      ],
+      "verified_frames": [
+        0,
+        12,
+        24
+      ]
+    },
+    "chr_command_overload": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_command_point": {
+      "bounds": [
+        0,
+        24
+      ],
+      "verified_frames": [
+        0,
+        12,
+        24
+      ]
+    },
+    "chr_command_recall": {
+      "bounds": [
+        0,
+        24
+      ],
+      "verified_frames": [
+        0,
+        12,
+        24
+      ]
+    },
+    "chr_cook_camp": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_craft_forge": {
+      "bounds": [
+        1,
+        48
+      ],
+      "verified_frames": [
+        1,
+        24,
+        48
+      ]
+    },
+    "chr_crouch_block": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_crouch_jump": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_crouch_move": {
+      "bounds": [
+        1,
+        38
+      ],
+      "verified_frames": [
+        1,
+        19,
+        38
+      ]
+    },
+    "chr_crouch_roll": {
+      "bounds": [
+        1,
+        20
+      ],
+      "verified_frames": [
+        1,
+        10,
+        20
+      ]
+    },
+    "chr_defeated": {
+      "bounds": [
+        0,
+        45
+      ],
+      "verified_frames": [
+        0,
+        22,
+        45
+      ]
+    },
+    "chr_dive_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_dive_move": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_dodge_miss": {
+      "bounds": [
+        1,
+        14
+      ],
+      "verified_frames": [
+        1,
+        7,
+        14
+      ]
+    },
+    "chr_field_deploy": {
+      "bounds": [
+        0,
+        48
+      ],
+      "verified_frames": [
+        0,
+        24,
+        48
+      ]
+    },
+    "chr_fish_cast": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_fish_reel": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_fish_wait": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_fly_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_fly_move": {
+      "bounds": [
+        1,
+        32
+      ],
+      "verified_frames": [
+        1,
+        16,
+        32
+      ]
+    },
+    "chr_gather_forage": {
+      "bounds": [
+        1,
+        42
+      ],
+      "verified_frames": [
+        1,
+        21,
+        42
+      ]
+    },
+    "chr_getup": {
+      "bounds": [
+        0,
+        30
+      ],
+      "verified_frames": [
+        0,
+        15,
+        30
+      ]
+    },
+    "chr_glide": {
+      "bounds": [
+        1,
+        45
+      ],
+      "verified_frames": [
+        1,
+        23,
+        45
+      ]
+    },
+    "chr_guard_break": {
+      "bounds": [
+        1,
+        45
+      ],
+      "verified_frames": [
+        1,
+        23,
+        45
+      ]
+    },
+    "chr_handbook_open": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_hit_react": {
+      "bounds": [
+        0,
+        15
+      ],
+      "verified_frames": [
+        0,
+        7,
+        15
+      ]
+    },
+    "chr_idle": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_idle_long": {
+      "bounds": [
+        0,
+        120
+      ],
+      "verified_frames": [
+        0,
+        60,
+        120
+      ]
+    },
+    "chr_interact_pickup": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_item_use_other": {
+      "bounds": [
+        0,
+        40
+      ],
+      "verified_frames": [
+        0,
+        20,
+        40
+      ]
+    },
+    "chr_item_use_self": {
+      "bounds": [
+        0,
+        40
+      ],
+      "verified_frames": [
+        0,
+        20,
+        40
+      ]
+    },
+    "chr_jump": {
+      "bounds": [
+        0,
+        30
+      ],
+      "verified_frames": [
+        0,
+        15,
+        30
+      ]
+    },
+    "chr_jump_backward": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_jump_forward": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_jump_left": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_jump_right": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_knockdown": {
+      "bounds": [
+        0,
+        30
+      ],
+      "verified_frames": [
+        0,
+        15,
+        30
+      ]
+    },
+    "chr_mine_pick": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_mount_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_mount_run": {
+      "bounds": [
+        1,
+        24
+      ],
+      "verified_frames": [
+        1,
+        12,
+        24
+      ]
+    },
+    "chr_moveset_forced_switch": {
+      "bounds": [
+        1,
+        22
+      ],
+      "verified_frames": [
+        1,
+        11,
+        22
+      ]
+    },
+    "chr_moveset_switch": {
+      "bounds": [
+        1,
+        20
+      ],
+      "verified_frames": [
+        1,
+        10,
+        20
+      ]
+    },
+    "chr_perfect_block": {
+      "bounds": [
+        1,
+        22
+      ],
+      "verified_frames": [
+        1,
+        11,
+        22
+      ]
+    },
+    "chr_pet_l": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_pet_m": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_pet_s": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_pet_xl": {
+      "bounds": [
+        0,
+        72
+      ],
+      "verified_frames": [
+        0,
+        36,
+        72
+      ]
+    },
+    "chr_pet_xs": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_recall": {
+      "bounds": [
+        0,
+        30
+      ],
+      "verified_frames": [
+        0,
+        15,
+        30
+      ]
+    },
+    "chr_revive_ally": {
+      "bounds": [
+        1,
+        54
+      ],
+      "verified_frames": [
+        1,
+        27,
+        54
+      ]
+    },
+    "chr_roll_dodge": {
+      "bounds": [
+        0,
+        20
+      ],
+      "verified_frames": [
+        0,
+        10,
+        20
+      ]
+    },
+    "chr_roll_dodge_backward": {
+      "bounds": [
+        1,
+        20
+      ],
+      "verified_frames": [
+        1,
+        10,
+        20
+      ]
+    },
+    "chr_roll_dodge_left": {
+      "bounds": [
+        1,
+        20
+      ],
+      "verified_frames": [
+        1,
+        10,
+        20
+      ]
+    },
+    "chr_roll_dodge_right": {
+      "bounds": [
+        1,
+        20
+      ],
+      "verified_frames": [
+        1,
+        10,
+        20
+      ]
+    },
+    "chr_run": {
+      "bounds": [
+        0,
+        22
+      ],
+      "verified_frames": [
+        0,
+        11,
+        22
+      ]
+    },
+    "chr_sneak_idle": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_sneak_move": {
+      "bounds": [
+        0,
+        40
+      ],
+      "verified_frames": [
+        0,
+        20,
+        40
+      ]
+    },
+    "chr_stagger": {
+      "bounds": [
+        1,
+        45
+      ],
+      "verified_frames": [
+        1,
+        23,
+        45
+      ]
+    },
+    "chr_summon": {
+      "bounds": [
+        0,
+        36
+      ],
+      "verified_frames": [
+        0,
+        18,
+        36
+      ]
+    },
+    "chr_sup_ally": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_sup_self": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_sup_war_banner_plant": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_swim_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_swim_move": {
+      "bounds": [
+        1,
+        36
+      ],
+      "verified_frames": [
+        1,
+        18,
+        36
+      ]
+    },
+    "chr_talk_gesture": {
+      "bounds": [
+        0,
+        45
+      ],
+      "verified_frames": [
+        0,
+        22,
+        45
+      ]
+    },
+    "chr_talk_idle": {
+      "bounds": [
+        0,
+        90
+      ],
+      "verified_frames": [
+        0,
+        45,
+        90
+      ]
+    },
+    "chr_throw_bead": {
+      "bounds": [
+        0,
+        28
+      ],
+      "verified_frames": [
+        0,
+        14,
+        28
+      ]
+    },
+    "chr_throw_card": {
+      "bounds": [
+        0,
+        24
+      ],
+      "verified_frames": [
+        0,
+        12,
+        24
+      ]
+    },
+    "chr_throw_cube": {
+      "bounds": [
+        0,
+        32
+      ],
+      "verified_frames": [
+        0,
+        16,
+        32
+      ]
+    },
+    "chr_trap_place": {
+      "bounds": [
+        1,
+        40
+      ],
+      "verified_frames": [
+        1,
+        20,
+        40
+      ]
+    },
+    "chr_victory": {
+      "bounds": [
+        0,
+        60
+      ],
+      "verified_frames": [
+        0,
+        30,
+        60
+      ]
+    },
+    "chr_walk": {
+      "bounds": [
+        0,
+        32
+      ],
+      "verified_frames": [
+        0,
+        16,
+        32
+      ]
+    },
+    "chr_weapon_draw": {
+      "bounds": [
+        1,
+        18
+      ],
+      "verified_frames": [
+        1,
+        9,
+        18
+      ]
+    },
+    "chr_weapon_sheathe": {
+      "bounds": [
+        1,
+        18
+      ],
+      "verified_frames": [
+        1,
+        9,
+        18
+      ]
+    },
+    "chr_wpn_axe_1h_block": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_wpn_axe_1h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_axe_hammer_2h_block": {
+      "bounds": [
+        1,
+        34
+      ],
+      "verified_frames": [
+        1,
+        17,
+        34
+      ]
+    },
+    "chr_wpn_axe_hammer_2h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_blowgun_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_bow_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_cannon_2h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_dagger_wand_1h_block": {
+      "bounds": [
+        1,
+        26
+      ],
+      "verified_frames": [
+        1,
+        13,
+        26
+      ]
+    },
+    "chr_wpn_dagger_wand_1h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_spear_2h_block": {
+      "bounds": [
+        1,
+        30
+      ],
+      "verified_frames": [
+        1,
+        15,
+        30
+      ]
+    },
+    "chr_wpn_spear_2h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_staff_2h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_sword_1h_block": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_wpn_sword_1h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_sword_2h_block": {
+      "bounds": [
+        1,
+        32
+      ],
+      "verified_frames": [
+        1,
+        16,
+        32
+      ]
+    },
+    "chr_wpn_sword_2h_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "chr_wpn_unarmed_fist_block": {
+      "bounds": [
+        1,
+        28
+      ],
+      "verified_frames": [
+        1,
+        14,
+        28
+      ]
+    },
+    "chr_wpn_unarmed_fist_idle": {
+      "bounds": [
+        1,
+        60
+      ],
+      "verified_frames": [
+        1,
+        30,
+        60
+      ]
+    },
+    "squat_to_stand": {
+      "bounds": [
+        0,
+        48
+      ],
+      "verified_frames": [
+        0,
+        24,
+        48
+      ]
+    }
+  }
+}

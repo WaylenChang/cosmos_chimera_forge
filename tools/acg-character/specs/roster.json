@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "sha256": {
+    "feature_table": "d7338b4d2962eb0985575f0555863f29d3529b24c19f1cba1c239ae9cc41d96c",
+    "directory_ids": "6152230f69a48f06fa20c43ea960724c3c51f3804647c7e3f17d85afae27cb16"
+  },
+  "characters": [
+    {
+      "id": "chr_blackhole_chairman_nihilus",
+      "source": "directory"
+    },
+    {
+      "id": "chr_blackhole_leader_enforcer",
+      "source": "directory"
+    },
+    {
+      "id": "chr_blackhole_leader_scout",
+      "source": "directory"
+    },
+    {
+      "id": "chr_blackhole_leader_tech",
+      "source": "directory"
+    },
+    {
+      "id": "chr_blackhole_leader_vanguard",
+      "source": "directory"
+    },
+    {
+      "id": "chr_protagonist_amemori_sumiha",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_protagonist_roen",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_protagonist_yeh_chengxi",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_camp_beacon",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_campfire_revive",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_cast_net",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_catch_rate_up",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_chill_brew",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_cook_fire",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_carpentry_earth",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_carpentry_wind",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_carpentry_wood",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_dye_light",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_dye_water",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_dye_wood",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_enchant_fire",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_enchant_light",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_enchant_shadow",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_jewelcraft_earth",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_jewelcraft_ice",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_jewelcraft_light",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_smelt_fire",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_smelt_metal",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_smith_earth_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_smith_fire",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_smith_metal_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_tailor_shadow",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_tailor_wood",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_weave_wind_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_craft_weave_wood",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_culinary_prep",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_dive",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_egg_hatch_boost",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_ferment_cure",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_fishing_water",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_fly",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_fly_wind",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_forage_fungi",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_forage_wood",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_forge_metal_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_freeze_ice",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_gather_essence_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_harvest_crops",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_hunt_ground",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_hunt_sky",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_ice_stride",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_levitate_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_mining_earth",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_mount_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_open_obstacle_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_party_stealth",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_prevent_escape",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_produce_milk",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_quick_escape",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_scout_potential_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_sense_treasure_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_set_trap",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_smelt_thunder_01",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_smoke_dry",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_steal_item",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_swim",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_tailor_light",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_weather_control",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_weather_ward",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_quest_weave_shadow",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_cave_earth",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_deepsea_water",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_icecap_ice",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_lab_metal",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_labyrinth_shadow",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_rainforest_wood",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_space_wind",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_temple_light",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_tower_thunder",
+      "source": "feature_table"
+    },
+    {
+      "id": "chr_warden_volcano_fire",
+      "source": "feature_table"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 """Generate two independent motion worksheets from a version-bound review card."""
 import argparse
+import hashlib
 import json
 import os
 import struct
@@ -8,6 +9,8 @@ from urllib.parse import quote
 
 from quality_gate import RUBRIC, digest
 
+ART_VERSION = "BOTW-1"
+ART_CRITERIA = ("意圖輪廓", "承重接觸", "動力傳遞", "節奏餘勢", "銜接控制")
 FILES = ("第一梯次_基礎動作驗收.md", "第二梯次_擴充動作驗收.md")
 BASIC = {"idle": "chr_idle", "run": "chr_run", "jump": "chr_jump",
          "support": "squat_to_stand", "roll": "chr_roll_dodge"}
@@ -164,6 +167,57 @@ def body_summary(clips, delivered, source, source_dir, out):
     return lines + ["", f"其他動作骨架通過 {passed}/{len(clips)}。", ""]
 
 
+def art_sheet(basic, first, extended):
+    headers = ("類別", "片段 ID", *ART_CRITERIA, "1× 實看範圍", "參照片段與時間", "問題幀及下一步", "裁定")
+    lines = [f"## {ART_VERSION} 逐片段美術裁定", "",
+             "基本動作、必要轉場及擴充動作逐 ID 獨立判讀。舊版通過只作歷史證據，不自動沿用。",
+             "以同版全身景別 1× 實看完整動作及接回，循環跨首尾。記錄版本、格式、實看起訖與可回查證據。",
+             "參照需列片段與時間碼。逐欄寫可見表現，問題列幀號與下一步，無問題也須註明。"
+             "缺片、缺證或未實看均不得放行。", "",
+             "| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
+    for group, names in (("基本", first[:len(basic)]), ("必要轉場", first[len(basic):]), ("擴充", extended)):
+        for name in names:
+            lines.append("| " + " | ".join([group, name] + ["待驗"] * (len(headers) - 2)) + " |")
+    return lines + ["", "## 舊判與技術證據", "",
+                    f"以下保留既有判讀及來源卡結果，與 {ART_VERSION} 美術裁定分列。", ""]
+
+
+def technical_sheet(first, extended, out):
+    lines = ["## 第二梯次技術三欄", "",
+             f"依賴{linked(out / FILES[0], out)}同 ID 的 {ART_VERSION} 美術裁定。技術通過不代替美術通過。"
+             "美術未通過、版本不符或缺證均不得放行。",
+             "換版回歸須核對採用版雜湊、原首末與受影響的姿勢、節奏及銜接。"
+             "有變動須回第一表重驗，無變動也須附比對證據。",
+             "基本動作和必要轉場的穿戴與事件沿用第一表原判，有變動時回查。"
+             "不適用項須記錄依據。", "",
+             "| 片段 ID | 首尾還原 | 穿戴與接觸 | 適用事件 | 第一表美術依賴 | 換版回歸證據 |",
+             "|---|---|---|---|---|---|"]
+    for name in first:
+        lines.append(f"| {name} | 待驗 | 回查第一表 | 回查第一表 | 待驗 | 待驗 |")
+    for name in extended:
+        lines.append(f"| {name} | 待驗 | 待驗 | 待驗 | 待驗 | 待驗 |")
+    return lines + [""]
+
+
+def signed_sheet(text):
+    checksum = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return text + f"<!-- generated SHA-256 {checksum} -->\n"
+
+
+def publish(out, result):
+    # Validate both outputs before touching either. Unmarked historical files may contain manual notes.
+    for name in FILES:
+        path = out / name
+        if path.exists():
+            current = path.read_text(encoding="utf-8")
+            body, marker, _ = current.rpartition("<!-- generated SHA-256 ")
+            if not marker or signed_sheet(body) != current:
+                raise ValueError(f"保留既有或人工判讀檔案 {path}，請使用新的 --outdir。")
+    out.mkdir(parents=True, exist_ok=True)
+    for name, text in zip(FILES, result):
+        (out / name).write_text(signed_sheet(text), encoding="utf-8")
+
+
 def generate(card_path, out, handoff_path=None):
     card_path, out = Path(card_path).resolve(), Path(out).resolve()
     root = card_path.parent
@@ -207,7 +261,7 @@ def generate(card_path, out, handoff_path=None):
     rows = card.get("review", {})
     reviewed = {k[7:] for k in rows if k.startswith("motion/")}
     catalog = actual | reviewed | motion.keys() | detail.keys() | set(strings(hand.get("requested", []), "requested"))
-    transitions = {k: [basic[a], basic[b]] for k, (a, b) in PAIRS.items() if k in catalog}
+    transitions = {}
     for name, endpoints in hand.get("transitions", {}).items():
         if len(strings(endpoints, name)) != 2:
             raise ValueError(f"{name} needs two endpoints")
@@ -232,6 +286,9 @@ def generate(card_path, out, handoff_path=None):
         if not required or not spec["revision"] or not spec["source"]:
             raise ValueError("Motion specification needs actions, a revision and a source")
         catalog.update(required)
+    for name, (start, end) in PAIRS.items():
+        if name in catalog:
+            transitions.setdefault(name, [basic[start], basic[end]])
     catalog |= transitions.keys()
     first = list(basic.values())
     first.extend(name for name, pair in transitions.items() if set(pair) <= set(basic.values()) and name not in first)
@@ -250,6 +307,10 @@ def generate(card_path, out, handoff_path=None):
         if handoff_path:
             lines.append(f"角色交接 {linked(Path(handoff_path), out)} · {digest(Path(handoff_path))}")
         lines.append("")
+        if not tier:
+            lines.extend(art_sheet(basic, first, extended))
+        else:
+            lines.extend(technical_sheet(first, extended, out))
         if required:
             present = len(required.keys() & body_delivered)
             lines += ["## Drive 角色規格覆蓋", "",
@@ -292,14 +353,15 @@ def generate(card_path, out, handoff_path=None):
             if len(extended) > count:
                 lines.append(f"另有 {len(extended)-count} 個已指定片段待交付。")
             lines.append("")
-        if tier and required:
-            carried = [name for name in first if name in required]
-            if carried:
-                lines += ["## 基本動作規格對照", "", "基本穿戴裁定見第一張。第二階段需要裝備情境時，依相同 ID 補驗。", "",
-                          "| 動作 ID | 規格 | 已有驗收 |", "|---|---|---|"]
-                for name in carried:
-                    lines.append(f"| {name} | {required[name]['description']} | {linked(out / FILES[0], out)} |")
-                lines.append("")
+        if tier:
+            lines += ["## 全動作首尾還原", "",
+                      f"以{linked(out / FILES[0], out)}採用版本的各片段原首幀、原末幀分別對照。"
+                      "重大基準缺失須登記並重驗受影響的第一梯次項目。", "",
+                      "| 片段 ID | 起點 | 終點 | 對照證據 |", "|---|---|---|---|"]
+            for clip in first + extended:
+                status = "待驗" if clip in actual else "待交付"
+                lines.append(f"| {clip} | {status} | {status} | |")
+            lines += ["", "擴充動作另驗穿戴與接觸、適用的功能事件。", ""]
         lines += ["## 綁定資產", "", *sources, "", "## 逐片段工作表", ""]
         for clip in clips:
             lines += ["### " + clip + (f"（{titles[clip]}）" if clip in titles else ""), ""]
@@ -330,12 +392,11 @@ def generate(card_path, out, handoff_path=None):
                 lines.append(f"- {clip}　" + ("、".join(present) or "已核模型未見"))
             lines.append("")
         lines += ["## 共通與混合評分基線", "",
-                  f"完整評分、缺陷與依賴見 {linked(card_path, out)}。以下列名供追溯，獨立於本表門檻。", ""]
-        lines.extend("- review/" + k for k in baseline)
+                  f"完整評分、缺陷與依賴見 {linked(card_path, out)}。共通評分獨立於本表門檻。", ""]
+        if tier == 0:
+            lines.extend("- review/" + k for k in baseline)
         result.append("\n".join(lines) + "\n")
-    out.mkdir(parents=True, exist_ok=True)
-    for name, text in zip(FILES, result):
-        (out / name).write_text(text, encoding="utf-8")
+    publish(out, result)
 
 
 if __name__ == "__main__":
