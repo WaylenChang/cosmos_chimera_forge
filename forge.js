@@ -1306,9 +1306,9 @@
             reviewState.activeDesignedKey = "creature:" + state.preset.toLowerCase();
             reviewState.filterCat = "all";
             document.querySelectorAll("#catSeg .segb").forEach(b => b.classList.toggle("on", b.dataset.cat === "all"));
-            setViewMode("review");
+            setViewMode("package-review");
           }
-        }, "📋 前往審查台檢閱 →")
+        }, "📋 開啟交付包覆核 →")
       );
       box.append(banner);
       return;
@@ -1333,9 +1333,9 @@
             reviewState.activeDesignedKey = "character:" + state.presetChar.toLowerCase();
             reviewState.filterCat = "all";
             document.querySelectorAll("#catSeg .segb").forEach(b => b.classList.toggle("on", b.dataset.cat === "all"));
-            setViewMode("review");
+            setViewMode("package-review");
           }
-        }, "📋 前往審查台檢閱 →")
+        }, "📋 開啟交付包覆核 →")
       );
       box.append(banner);
       return;
@@ -1399,7 +1399,7 @@
       const vm = JSON.parse(localStorage.getItem(VIEW_MEMORY_KEY) || "null");
       if (!vm || typeof vm !== "object") return;
       _restoringViewMemory = true;
-      if (["forge", "review", "settings"].includes(vm.activeTab)) state.activeTab = vm.activeTab;
+      if (["forge", "review", "package-review", "settings"].includes(vm.activeTab)) state.activeTab = vm.activeTab;
       if (typeof vm.currentRound === "number") state.currentRound = vm.currentRound;
       if (["all", "designed", "chr", "cr", "mdl", "fx", "pending"].includes(vm.filterCat)) {
         reviewState.filterCat = vm.filterCat;
@@ -1983,9 +1983,9 @@
     const viewEl = $("#stage3dView");
     if (!viewEl || !viewEl.isConnected || viewEl.style.display === "none") return false;
     if (viewEl.classList.contains("stage3d-embedded")) {
-      return state.activeTab === "review" && $("#reviewDesignedDetails")?.style.display === "block";
+      return state.activeTab === "package-review" && $("#reviewDesignedDetails")?.style.display === "block";
     }
-    return state.activeTab === "review" && reviewState.viewMode === "3d";
+    return state.activeTab === "package-review" && reviewState.viewMode === "3d";
   }
 
   function mountDesigned3dViewer(host, pkg, linkedPkg, onLoaded) {
@@ -2794,7 +2794,7 @@
   async function jumpToReview(pkgIdOrSubject, stage = null) {
     reviewState.creatureReviewMode = "single";
     reviewState.activeDesignedKey = null;
-    await setViewMode("review");
+    await setViewMode("package-review");
     const s = (pkgIdOrSubject || "").trim().toLowerCase();
 
     // 1. Exact match by package ID
@@ -5160,7 +5160,7 @@
         url = "";
       }};
     reviewState.fourFormViewers.set(slot, record);
-    const live = () => active && reviewState.fourFormViewers.get(slot) === record && state.activeTab === "review";
+    const live = () => active && reviewState.fourFormViewers.get(slot) === record && state.activeTab === "package-review";
     const fail = error => {
       if (!live()) return;
       record.failed = true;
@@ -5450,6 +5450,7 @@
 
   // Single index for designed subjects and review packages.
   function renderReviewView() {
+    if (state.activeTab !== "package-review") return;
     window.COSMI_DRIVE?.prioritize?.();
     const entries = reviewDeskEntries();
     const filtered = ["chr", "cr", "mdl", "fx", "pending"].includes(reviewState.filterCat);
@@ -7007,21 +7008,26 @@
 
   // 視圖切換
   async function setViewMode(mode) {
-    if (mode === "designed") mode = "review";
-    if (mode !== "review") disposeFourFormViewers();
+    if (mode === "designed") mode = "package-review";
+    const skillReview = mode === "review";
+    const frame = $("#skillReviewFrame");
+    $("#skillReviewView")?.classList.toggle("active", skillReview);
+    if (skillReview && !frame.hasAttribute("src")) frame.src = "character-skill-demo.html?desk=1";
+    if (!skillReview && frame?.src) frame.removeAttribute("src");
+    if (mode !== "package-review") disposeFourFormViewers();
     state.activeTab = mode;
     saveViewMemory();
     $("#gameDataView")?.classList.remove("active");
     $("#viewBtnGameData")?.classList.remove("on");
-    if (mode === "review") {
+    if (skillReview || mode === "package-review") {
       $("#forgeView").style.display = "none";
-      $("#reviewView").classList.add("active");
+      $("#reviewView").classList.toggle("active", !skillReview);
       $("#settingsView")?.classList.remove("active");
       $("#viewBtnSettings")?.classList.remove("on");
       $("#viewBtnForge").classList.remove("on");
       $("#viewBtnReview").classList.add("on");
       $("#forgeHeaderControls").style.display = "none";
-      renderReviewView();
+      if (!skillReview) renderReviewView();
       if (!window.COSMI_DRIVE?.pipelineIndex?.()?.syncedAt) {
         void window.COSMI_DRIVE?.syncPipelineIndex?.().catch(() => {});
       }
@@ -7296,7 +7302,7 @@
 
     // 鍵盤快速鍵支援 (空白鍵暫停/播放、[ ] 切換動作、B 骨架、W 拓撲、L 循環、R 重設)
     window.addEventListener("keydown", e => {
-      if (state.activeTab !== "review" || !isStage3dActive()) return;
+      if (state.activeTab !== "package-review" || !isStage3dActive()) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" || e.target.isContentEditable) return;
 
@@ -7474,12 +7480,20 @@
       if (pkg.stage) reviewState.activeStage = pkg.stage;
       reviewState.activeImgIdx = 0;
       if (is3dType(pkg.type) || pkg.glbFile || pkg.animSpec) reviewState.viewMode = "3d";
+      setViewMode("package-review");
+    },
+    openSharedReview: pkg => {
+      if (!pkg?.glbFile || !["chr", "cr"].some(kind => window.COSMI_MODEL_REVIEW.matchesCategory(pkg, kind))) return false;
+      $("#skillReviewFrame").src = "character-skill-demo.html?desk=1&package=" + encodeURIComponent(pkg.id);
       setViewMode("review");
+      return true;
     },
     versionInfo: () => ({tool:TOOL_VERSION,catalog:C.version,spec:SPEC,templates:Object.fromEntries(TASKS.map(t=>[t.id,t.version]))}),
     packages: () => reviewState.packages,
-    characterSkillSources: () => reviewState.packages
-      .filter(pkg => pkg.driveFolderId && pkg.glbFile && isAcceptedStatus(pkg.status) && window.COSMI_MODEL_REVIEW.isCharacterModelPkg(pkg))
+    characterSkillSources: (includeCreatures = false) => reviewState.packages
+      .filter(pkg => pkg.glbFile && (includeCreatures
+        ? ["chr", "cr"].some(kind => window.COSMI_MODEL_REVIEW.matchesCategory(pkg, kind))
+        : pkg.driveFolderId && isAcceptedStatus(pkg.status) && window.COSMI_MODEL_REVIEW.isCharacterModelPkg(pkg)))
       .map(pkg => {
         const subject = pkg.subjectId || pkg.manifest?.subject_id || pkg.drivePath?.split("/").pop() || pkg.id;
         const linked = linkedAssetPackages(subject);
@@ -7517,7 +7531,7 @@
       delivery: {spec: "cosmimera-art-task/1", task_header: lastBuild.ctx.header, task_id: lastBuild.ctx.taskId,
         task_type: lastBuild.ctx.task.id, subject_id: lastBuild.ctx.subjectId, source_pack: lastBuild.ctx.opts?.source_pack || "",
         produced_by: "", files: [], missing: []}}),
-    refresh: () => { renderAll(); if (state.activeTab === "review") renderReviewView(); },
+    refresh: () => { renderAll(); if (state.activeTab === "package-review") renderReviewView(); },
     setPortraitRound: round => { state.currentRound = round; saveViewMemory(); renderOutput(); },
     activePackage: getActivePkg,
     packageBlob: pkg => createZipBlob(pkg.rawFiles),

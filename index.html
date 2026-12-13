@@ -215,6 +215,12 @@
   #reviewDesignedDetails #designedStageHeader { display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px; }
   #reviewDesignedDetails #designedDetailView { overflow:visible !important;height:auto;min-height:0;padding:0 !important; }
   #reviewView.active { display: flex; }
+  #skillReviewView { display: none; }
+  #skillReviewView.active { display: flex; flex: 1; min-height: 0; }
+  #driveApp:has(#skillReviewView.active) { height: 100dvh; }
+  #driveApp:has(#skillReviewView.active) .view-container { min-height: 0; }
+  #skillReviewFrame { width: 100%; height: 100%; border: 0; }
+  #skillReviewView.active + #reviewView { display: none; }
   .four-form-review-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start; }
   @media (max-width:600px) { .four-form-review-grid { grid-template-columns:1fr; } }
   .four-form-3d { min-width:0;display:flex;flex-direction:column;gap:5px; }
@@ -1073,7 +1079,11 @@
     </div>
   </main>
 
-  <!-- 視圖 2: 成果審查台 (三欄佈局，參考 steel_vs_swarm) -->
+  <section id="skillReviewView" aria-label="成果審查台">
+    <iframe id="skillReviewFrame" title="角色與宙獸模型審查"></iframe>
+  </section>
+
+  <!-- 交付包覆核 -->
   <div id="reviewView">
     <!-- 左欄: 名冊欄 (#rail) -->
     <nav id="rail">

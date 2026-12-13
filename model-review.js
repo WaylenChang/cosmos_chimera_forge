@@ -371,7 +371,7 @@
     const all = window.COSMI_FORGE?.packages() || [];
     const active = pkg || window.COSMI_FORGE?.activePackage();
     const target = active || all.find(isModel) || all[0] || null;
-    if (target) window.COSMI_FORGE?.openReviewPackage?.(target);
+    if (target && !window.COSMI_FORGE?.openSharedReview?.(target)) window.COSMI_FORGE?.openReviewPackage?.(target);
   }
 
   function onPackagesChanged() {

@@ -188,7 +188,7 @@ test('embedded 3D viewer remains visible in reviewDesignedDetails and restores t
     'mdl-chr/models/chr.glb': new Uint8Array([1, 2, 3, 4])
   }, { name: 'mdl-chr' }, { silent: true });
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const charRow = nodes.railList.children.find(ch => ch.listeners?.click?.length && collectText(ch).includes(charId));
   assert.ok(charRow, 'character row should exist in railList');
   charRow.listeners.click[0]();
@@ -287,7 +287,7 @@ test('single-form design detail embeds 3D viewer defaulting to adult and switche
     'mdl-cr-adult/models/adult.glb': new Uint8Array([4, 5, 6])
   }, { name: 'mdl-cr-adult' }, { silent: true });
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const creatureRow = nodes.railList.children.find(r => collectText(r).includes(creature.line_id));
   assert.ok(creatureRow, 'creature row should appear in review rail');
   creatureRow.listeners.click[0]();
@@ -399,7 +399,7 @@ test('GLB animations populate designed 3D clip bar and count after model loads',
     'mdl-adult/models/adult.glb': new Uint8Array([0x67, 0x6c, 0x54, 0x46, 2, 0, 0, 0])
   }, { name: 'mdl-adult' }, { silent: true });
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const creatureRow = nodes.railList.children.find(r => collectText(r).includes(creature.line_id));
   creatureRow.listeners.click[0]();
   enterSingleDesign(nodes);
@@ -611,7 +611,7 @@ test('switching forms, creatures, and characters reuses one 3D viewer without re
     'mdl-chr1/models/chr1.glb': new Uint8Array([0x67, 0x6c, 0x54, 0x46, 4, 0, 0, 0])
   }, { name: 'mdl-chr1' }, { silent: true });
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const flushRaf = async () => {
     for (const fn of rafQueue.splice(0, rafQueue.length)) await fn();
   };
@@ -763,7 +763,7 @@ test('Drive deferred GLBs load across creatures, characters, and refresh without
   await addDrivePkg('mdl-drv-c2', 'creature-model-rig', creature2.line_id, 'adult', 'drive-glb-c2');
   await addDrivePkg('mdl-drv-chr', 'character-model-rig', char1.id, null, 'drive-glb-chr');
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
 
   // 1. Creature 1
   nodes.railList.children.find(r => collectText(r).includes(creature1.line_id)).listeners.click[0]();
@@ -879,7 +879,7 @@ test('SHA256 mismatch with review descriptor still displays 3D model and keeps w
     'mdl-sha-mismatch/models/chr1.glb': new Uint8Array([0x67, 0x6c, 0x54, 0x46, 9, 0, 0, 0])
   }, { name: 'mdl-sha-mismatch' }, { silent: true });
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const flushRaf = async () => {
     for (const fn of rafQueue.splice(0, rafQueue.length)) await fn();
   };
@@ -922,7 +922,7 @@ test('downstream 3D completion suppresses upstream missing badges everywhere exc
   }, { name: 'mdl-3d-adult' }, { silent: true });
   mdlPkg.status = 'pending';
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const row = nodes.railList.children.find(r => collectText(r).includes(creature.line_id));
   assert.ok(row, 'creature row must exist in railList');
   const rowText = collectText(row);
@@ -1014,7 +1014,7 @@ test('view memory persists active tab, creature form, 3D clip, and character 2D 
     'mdl-juv/models/juv.glb': new Uint8Array([0x67, 0x6c, 0x54, 0x46, 1, 0, 0, 0])
   }, { name: 'mdl-juv' }, { silent: true });
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const row = nodes.railList.children.find(r => collectText(r).includes(creature.line_id));
   assert.ok(row, 'creature row must exist');
   row.listeners.click[0]();
@@ -1041,7 +1041,7 @@ test('view memory persists active tab, creature form, 3D clip, and character 2D 
   assert.equal(nodes.btn3dPlayPause.textContent, '⏸', 'play/pause button must be icon-only without text');
   const rawMem = c.localStorage.getItem('cosmimera.view-memory.v1');
   const savedMem = JSON.parse(rawMem || '{}');
-  assert.equal(savedMem.activeTab, 'review');
+  assert.equal(savedMem.activeTab, 'package-review');
   assert.equal(savedMem.creature3dStage?.[creature.line_id], 'juvenile');
   assert.equal(savedMem.rememberedClips?.[`${creature.line_id}:juvenile`], 'cr_attack_01');
 
@@ -1094,7 +1094,7 @@ test('default creature overview creates four separate interactive model-viewer s
       [id+'/models/a.glb']:new Uint8Array([1,2,3])
     },{name:id},{silent:true});
   }
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   nodes.railList.children.find(r=>collectText(r).includes(creature.line_id)).listeners.click[0]();
   const findAll=(node,pred,out=[])=>{if(!node)return out;if(pred(node))out.push(node);for(const child of node.children||[])findAll(child,pred,out);return out;};
   const viewers=findAll(nodes.designedDetailView,n=>n.tagName==='MODEL-VIEWER');
@@ -1102,7 +1102,7 @@ test('default creature overview creates four separate interactive model-viewer s
   assert.equal(new Set(viewers.map(v=>v.alt)).size,4);
   assert.ok(viewers.every(v=>v['camera-controls'] !== undefined));
   const initial=viewers.slice();
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const rerendered=findAll(nodes.designedDetailView,n=>n.tagName==='MODEL-VIEWER');
   assert.equal(rerendered.length,4);
   rerendered.forEach((viewer,i)=>assert.equal(viewer,initial[i],'unchanged GLB slots retain their elements across review rerender'));
@@ -1122,7 +1122,7 @@ test('four-form review lock defaults on and labels all eligible drafts without w
   pkgs[3].completed=true;
   let writes=0;
   c.COSMI_DRIVE={review:async()=>{writes++;}};
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   nodes.railList.children.find(r=>collectText(r).includes(creature.line_id)).listeners.click[0]();
   const findAll=(node,pred,out=[])=>{if(!node)return out;if(pred(node))out.push(node);for(const child of node.children||[])findAll(child,pred,out);return out;};
   const lock=findAll(nodes.designedStageHeader,n=>n.id==='fourFormSync')[0];
@@ -1153,7 +1153,7 @@ test('four-form viewer lock propagates user camera, animation phase, and unlock 
       [id+'/models/a.glb']:new Uint8Array([1,2,3])
     },{name:id},{silent:true});
   }
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   nodes.railList.children.find(r=>collectText(r).includes(creature.line_id)).listeners.click[0]();
   const findAll=(node,pred,out=[])=>{if(!node)return out;if(pred(node))out.push(node);for(const child of node.children||[])findAll(child,pred,out);return out;};
   const viewers=findAll(nodes.designedDetailView,n=>n.tagName==='MODEL-VIEWER');

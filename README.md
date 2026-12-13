@@ -20,9 +20,9 @@
 
 ## Drive 互動 3D 驗收（Tool 2.9.0）
 
-登入 Google 並同步資產後，點上方 🧊「互動 3D 驗收」，或在成果審查台點「互動驗收」。可選擇角色／宙獸模型、拖曳旋轉與縮放、切換 GLB 實際動畫、暫停或拖曳時間軸，並讀取 Drive 四視角與動作影片。此流程不啟動 Colab、GPU 推論或 Blender。
+點上方「成果審查台」，從角色／宙獸與版本選單載入模型。審查台直接使用角色建模技能的展示頁，提供 2D 對照、視圖拖曳與縮放、模型部位、換裝及 GLB 內建動作。宙獸型態由版本選單切換。交付包的審查狀態與管線操作可從鍛造台進入交付包覆核。
 
-「複製驗收連結」產生 `?review=<asset_id>`；GitHub Pages 開啟後仍需登入有專案權限的 Google 帳號。資產保持原 Drive 權限，GLB 經 Drive API 授權讀取成暫時 Blob URL，關閉驗收視窗即釋放。Pages 的部署白名單不含私人模型或影片。
+驗收分享連結使用 ?review=<asset_id>。GitHub Pages 需登入有專案權限的 Google 帳號。私人 GLB 經 Drive 授權讀取，網頁切換或釋放模型後清理暫時 Blob URL。Pages 的部署白名單排除私人模型和影片。
 
 在資產目錄放 `review_viewer.json`，指定 `spec: "cosmimera-model-review/1"`、`title`、`model: {path, sha256}`、`camera_orbit`、`animations`，以及 `previews`／`videos` 的 `{path,label}` 陣列。所有 `path` 都是包內相對路徑；不支援外部媒體 URL。模型 SHA256 不符時停止顯示，不以原始網格或替代模型冒充。無此檔的歷史包仍可依 manifest 的 L1 GLB 或 `models/` 優先載入。
 

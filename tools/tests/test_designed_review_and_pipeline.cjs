@@ -143,7 +143,7 @@ test('designed items display approved and provisional review deliverables and pr
   }, { name: 'chr-ok' }, { silent: true });
   okPkg.status = 'ok';
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   // Find the character row in railList and click it
   const charBtn = nodes.railList.children.find(ch => ch.listeners?.click?.length && collectText(ch).includes(charId));
   assert.ok(charBtn, 'character row should exist in railList');
@@ -182,7 +182,7 @@ test('unprocessed parts of designed items track pipeline generation progress inc
   }, { name: 'mdl-juv' }, { silent: true });
   runPkg.drivePath = '02_3d/ai_blender/mdl-juv';
 
-  await f.setViewMode('review');
+  await f.setViewMode('package-review');
   const creatureBtn = nodes.railList.children.find(ch => ch.listeners?.click?.length && collectText(ch).includes(creature.line_id));
   assert.ok(creatureBtn, 'creature row should exist in railList');
   creatureBtn.listeners.click[0]();
