@@ -521,23 +521,32 @@ class CharacterQualityGateTest(unittest.TestCase):
                                  "--note", "same frames", "--alternative", "changed binding",
                                  "--evidence", self.path.parent / "render")
         self.assertEqual(record("1", "slip", "no_improvement").returncode, 2)
-        for r in ["1", "2", "3", "4"]:
-            self.assertEqual(prepare(r, "slip", "method " + r).returncode, 0)
+        for r in ["1", "2", "3"]:
+            extra = []
+            if r == "3":
+                self.assertEqual(prepare(r, "slip", "method 3").returncode, 1)
+                basis = self.path.parent / "cause"
+                basis.write_text("mount mismatch")
+                extra = ["--basis", basis]
+            self.assertEqual(prepare(r, "slip", "method " + r, *extra).returncode, 0)
             self.assertEqual(record(r, "slip", "no_improvement").returncode, 0)
             if r == "1":
                 self.assertEqual(prepare("2", "slip", "method 1").returncode, 1)
             if r == "3":
                 self.assertEqual(prepare(r, "clip", "new rig").returncode, 0)
                 self.assertEqual(record(r, "clip", "improved").returncode, 0)
-        self.assertEqual(record("4", "slip", "no_improvement").returncode, 0)
-        self.assertEqual(prepare("5", "slip", "method 5").returncode, 1)
+        self.assertEqual(record("3", "slip", "no_improvement").returncode, 0)
+        self.assertEqual(prepare("4", "slip", "method 4").returncode, 1)
         for cmd in ["check", "progress"]:
             report = self.workflow(cmd, self.path)
-            self.assertIn("motion/Roll｜4｜slip slips｜4｜method 4 / no_improvement｜跳過此缺陷", report.stdout)
-            self.assertIn("motion/Roll｜4｜clip clips｜0", report.stdout)
-        self.assertEqual(prepare("5", "slip", "method 5", "--reopen", "new rig binding").returncode, 0)
-        self.assertEqual(record("5", "slip", "improved").returncode, 0)
-        self.assertIn("motion/Roll｜5｜slip slips｜0", self.workflow("progress", self.path).stdout)
+            self.assertIn("motion/Roll｜3｜slip slips｜3｜method 3 / no_improvement｜跳過此缺陷", report.stdout)
+            self.assertIn("motion/Roll｜3｜clip clips｜0", report.stdout)
+        reopen = ["--reopen", "new rig binding", "--basis", basis]
+        self.assertEqual(prepare("4", "slip", "method 4", *reopen).returncode, 1)
+        basis.write_text("updated rig")
+        self.assertEqual(prepare("4", "slip", "method 4", *reopen).returncode, 0)
+        self.assertEqual(record("4", "slip", "improved").returncode, 0)
+        self.assertIn("motion/Roll｜4｜slip slips｜0", self.workflow("progress", self.path).stdout)
 
     def test_legacy_rounds_count_only_toward_part_total(self):
         rounds = [dict(item="coat", round=str(i), result="no_improvement", evidence="old comparison")

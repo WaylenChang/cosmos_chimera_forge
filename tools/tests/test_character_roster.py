@@ -52,6 +52,24 @@ class CharacterRosterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve(starter, self.specs)
 
+    def test_archives_and_preset_changes_are_visible(self):
+        archive = self.root / self.b / "old.zip"
+        archive.write_bytes(b"inventory only")
+        def entries():
+            return {row["id"]: row for row in self.build()[0]["characters"]}
+
+        before = entries()
+        assets = before[self.b]["assets"]
+        self.assertEqual(assets["status"], "archives_only")
+        self.assertEqual(assets["archives"], [archive.relative_to(self.root).as_posix()])
+        self.assertIsNone(before[self.b]["preset_sha256"])
+        preset = self.specs / "chr_base.json"
+        preset.write_bytes(encode({"id": "chr_base", "height_cm": 171}))
+        after = entries()
+        self.assertEqual(before[self.a]["profile_sha256"], after[self.a]["profile_sha256"])
+        for field in ("preset_sha256", "build_sha256"):
+            self.assertNotEqual(before[self.a][field], after[self.a][field])
+
     def test_overrides_are_per_id_and_keep_unmodified_settings(self):
         overrides = {self.a: {"rig": {"required_clips": ["custom"]}},
                      self.b: {"face": {"mode": "簡化"}},

@@ -247,6 +247,7 @@ def prepare_collider(body, modifier_type):
     if modifier_type == "CLOTH":
         if not any(m.type == "COLLISION" for m in body.modifiers):
             body.modifiers.new("ACG Body Collision", "COLLISION")
+            body.collision.thickness_outer = 0.001
     else:
         asset = dynamics_asset("Collider")
         collider = next((m for m in body.modifiers if m.type == "NODES"
@@ -434,7 +435,63 @@ def fitted_band_contact(outer, inner, reach, clearance, hem_weight, lower_band, 
     return graph.modifier
 
 
-def configure(obj, fit, pins=None, body=None, inner_layers=()):
+# Starting values for single-layer simulation meshes, not measured fabric data.
+# density (kg/m²), bending stiffness, stretch compliance, bend compliance,
+# damping, friction, contact radius (m).
+FABRICS = {
+    "silk":   (0.075, 0.08, 0.04, 0.85, 0.6, 0.22, 0.0010),
+    "cotton": (0.180, 0.45, 0.06, 0.52, 1.2, 0.48, 0.0018),
+    "denim":  (0.380, 1.80, 0.02, 0.20, 1.8, 0.65, 0.0025),
+    "knit":   (0.240, 0.25, 0.24, 0.70, 1.5, 0.60, 0.0020),
+}
+
+
+def apply_fabric(obj, mod, fabric):
+    density, bend, stretch, flex, damping, friction, radius = FABRICS[fabric]
+    mesh = obj.data
+    transform = obj.matrix_world.to_3x3()
+    area = 0.0
+    for tri in mesh.loop_triangles:
+        a, b, c = (mesh.vertices[i].co for i in tri.vertices)
+        area += (transform @ (b - a)).cross(transform @ (c - a)).length * 0.5
+    if not math.isfinite(area) or area <= 0:
+        raise ValueError(f"{obj.name}: fabric requires nonzero world area")
+    # Both backends accept mass per vertex. Keep total mass independent of tessellation.
+    mass = density * area / len(mesh.vertices)
+    if mod.type == "CLOTH":
+        settings = mod.settings
+        settings.mass = mass
+        settings.quality = 12
+        settings.tension_stiffness = settings.compression_stiffness = 2 / (1 + 12 * stretch)
+        settings.shear_stiffness = settings.tension_stiffness * 0.5
+        # Fixed drag overwhelms the small vertex masses of a fine simulation mesh.
+        settings.bending_stiffness = bend * .001
+        settings.air_damping = 15 * mass * damping
+        settings.tension_damping = settings.compression_damping = settings.shear_damping = 80 * mass * damping
+        settings.bending_damping = 2 * mass * damping
+        contact = mod.collision_settings
+        contact.distance_min = radius
+        contact.collision_quality = 8
+        contact.use_self_collision = True
+        contact.self_distance_min = radius
+        contact.self_friction = 10 * friction
+        actual = settings.mass
+    else:
+        node = next(n for n in mod.node_group.nodes if n.bl_idname == "GeometryNodeGroup"
+                    and n.node_tree.get("acg_garment_asset") == ASSET)
+        for key, value in {"Mass": mass, "Stretchiness": stretch, "Bendiness": flex,
+                           "Linear Damping": damping, "Friction": friction, "Collision Radius": radius,
+                           "Substeps": 10, "Constraint Steps": 20}.items():
+            node.inputs[key].default_value = value
+        actual = node.inputs["Mass"].default_value
+    if not math.isclose(actual, mass, rel_tol=1e-5):
+        raise ValueError(f"{obj.name}: vertex mass {mass} outside solver range")
+
+
+def configure(obj, fit, pins=None, body=None, inner_layers=(), *, fabric=None):
+    fabric = fabric or obj.get("acg_fabric", "cotton")
+    if fabric not in FABRICS:
+        raise ValueError(f"Unknown fabric {fabric}")
     surfaces = ([body] if body is not None else []) + list(inner_layers)
     validate_contacts(obj, surfaces)
     solver = FIT_SOLVERS[fit]
@@ -471,13 +528,12 @@ def configure(obj, fit, pins=None, body=None, inner_layers=()):
         else:
             settings = mod.settings
             settings.vertex_group_mass = anchors.name
-            settings.quality = 8
-            settings.tension_stiffness = 35
-            settings.compression_stiffness = 35
-            settings.shear_stiffness = 20
             settings.use_dynamic_mesh = True
         if surfaces:
             apply_collision(obj, mod, surfaces[0], surfaces[1:])
+        elif mod.type == "CLOTH":
+            mod.collision_settings.use_collision = False
+        apply_fabric(obj, mod, fabric)
         # Evaluate the skinned surface before adding thickness and subdivision.
         stack = list(obj.modifiers)
         position = max((i + 1 for i, m in enumerate(stack) if m.type == "ARMATURE"), default=0)
@@ -495,6 +551,7 @@ def configure(obj, fit, pins=None, body=None, inner_layers=()):
     mod.name = MODIFIER
     obj["acg_garment_solver"] = solver
     obj["acg_garment_fit"] = fit
+    obj["acg_fabric"] = fabric
     return mod
 
 
@@ -502,6 +559,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--garment", nargs=2, action="append", default=[],
                         metavar=("OBJECT", "FIT"))
+    parser.add_argument("--fabric", nargs=2, action="append", default=[], metavar=("OBJECT", "MATERIAL"),
+                        help="Per-garment preset: " + ", ".join(FABRICS))
     parser.add_argument("--pins", nargs=2, action="append", default=[],
                         metavar=("OBJECT", "VERTEX_GROUP"))
     parser.add_argument("--over", nargs=2, action="append", default=[],
@@ -518,6 +577,9 @@ def main():
         parser.error("output must be a new .blend file")
     pins = dict(args.pins)
     garments = dict(args.garment)
+    fabrics = dict(args.fabric)
+    if len(fabrics) != len(args.fabric) or fabrics.keys() - garments.keys() or set(fabrics.values()) - FABRICS.keys():
+        parser.error("duplicate, unknown or unassigned fabric")
     if len(garments) != len(args.garment) or len(pins) != len(args.pins) or pins.keys() - garments.keys():
         parser.error("duplicate garment or pins for an unspecified garment")
     targets = list(garments) + args.contacts
@@ -537,7 +599,7 @@ def main():
         if fit not in FIT_SOLVERS:
             parser.error(f"unsupported fit {fit!r}, choose from {list(FIT_SOLVERS)}")
         configure(bpy.context.scene.objects[name], fit, pins.get(name),
-                  bpy.context.scene.objects[args.body], layers[name])
+                  bpy.context.scene.objects[args.body], layers[name], fabric=fabrics.get(name))
     body = bpy.context.scene.objects[args.body]
     for name in args.contacts:
         obj = bpy.context.scene.objects[name]

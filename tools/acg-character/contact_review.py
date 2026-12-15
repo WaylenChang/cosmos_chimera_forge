@@ -1,4 +1,4 @@
-"""Classify intersection counts without clearing object-to-object or self contacts."""
+"""Use reviewed playback to classify visual impact, retaining raw contact scans."""
 import hashlib
 import json
 from collections import Counter
@@ -26,6 +26,7 @@ def evaluate(scan_path, review_path=None):
     footwear = pairs[0] == ["L_Boot", "skin"]
     observations = {}
     roll_playback = {}
+    playback = {}
     if review_path is not None:
         report = json.loads(review_path.read_text(encoding="utf-8-sig"))
         if report["scan_sha256"] != fingerprint(scan_path) or report["model_sha256"] != scan["sha256"]:
@@ -41,6 +42,17 @@ def evaluate(scan_path, review_path=None):
             if not row["note"].strip() or fingerprint(review_path.parent / row["evidence"]) != row["evidence_sha256"]:
                 raise ValueError("Missing roll playback evidence or changed file")
             roll_playback[clip] = row["result"]
+        for row in report.get("playback", []):
+            clip = row["clip"]
+            if (clip not in scan["clips"] or clip in playback or clip in roll_playback
+                    or row["result"] not in {"clear", "minor", "visible_defect"}
+                    or row.get("watched_1x") is not True or not row["note"].strip()):
+                raise ValueError("Invalid whole-clip visual review")
+            video = review_path.parent / row["evidence"]
+            if (video.suffix.lower() not in {".mp4", ".webm", ".mov", ".gif"}
+                    or not video.stat().st_size or fingerprint(video) != row["evidence_sha256"]):
+                raise ValueError("Missing or changed playback evidence")
+            playback[clip] = row["result"]
         for row in report.get("observations", []):
             key = row["clip"], row["frame"], tuple(row["pair"])
             if key in observations or row["result"] not in OUTCOMES:
@@ -53,8 +65,8 @@ def evaluate(scan_path, review_path=None):
     for clip, frames in scan["clips"].items():
         if not frames:
             raise ValueError("Missing scan frames")
-        if clip in roll_playback:
-            result = "roll_" + roll_playback[clip]
+        if clip in playback or clip in roll_playback:
+            result = "visual_" + playback[clip] if clip in playback else "roll_" + roll_playback[clip]
             totals[result] += 1
             first.setdefault(result, (clip, None, None))
         for index, row in enumerate(frames):
@@ -66,7 +78,7 @@ def evaluate(scan_path, review_path=None):
                 if not count:
                     continue
                 key = clip, frame, tuple(pair)
-                if clip in roll_playback:
+                if clip in playback or clip in roll_playback:
                     observations.pop(key, None)
                     continue
                 result = observations.pop(key, "unknown") if BODY.intersection(pair) else "object_or_self"
@@ -79,8 +91,8 @@ def evaluate(scan_path, review_path=None):
 
 def assess(scan, review=None):
     counts, first = evaluate(scan, review)
-    failures = {k:n for k,n in counts.items() if k not in {"inner_local", "roll_clear"}}
-    print(scan.name, "配對幀數", counts, "首個位置", first)
+    failures = {k:n for k,n in counts.items() if k not in {"inner_local", "roll_clear", "visual_clear", "visual_minor"}}
+    print(scan.name, "實播片段與未覆蓋的配對幀", counts, "首個位置", first)
     return not failures
 
 

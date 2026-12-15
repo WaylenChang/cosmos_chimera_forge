@@ -527,6 +527,9 @@ def regroup(args, rubric):
         stream.write("\n")
 
 
+STOP_AFTER = 3
+
+
 def adjustment_status(rounds):
     """Replay one character's completed adjustment rounds in production order."""
     require(isinstance(rounds, list), "Expected a chronological list of adjustments")
@@ -552,11 +555,12 @@ def adjustment_status(rounds):
         previous = state["defects"].get(defect, {})
         count = previous.get("streak", 0)
         if "reopen" in row:
-            require(count == 4 and words(row["reopen"]), f"{item}/{defect}: invalid reopening")
+            require(count >= STOP_AFTER and words(row["reopen"]), f"{item}/{defect}: invalid reopening")
             count = 0
-        require(count < 4, f"{item}/{defect}: already skipped")
+        # Replay old four-round journals. New writes go through stop_reason.
+        require(count < (STOP_AFTER if row.get("policy") == 3 else 4), f"{item}/{defect}: already skipped")
         count = 0 if row["result"] == "improved" else count + 1
-        state["defects"][defect] = {"streak": count, "skip": count == 4, "last": row}
+        state["defects"][defect] = {"streak": count, "skip": count >= STOP_AFTER, "last": row}
     return states
 
 
@@ -597,8 +601,12 @@ def main():
     retention.add_argument("--expire", type=Path, nargs="+", required=True)
     from review_iterations import add_commands
     add_commands(commands)
+    from compact_review import add_review, review
+    add_review(commands)
     args = parser.parse_args()
     try:
+        if args.command == "review":
+            return review(args)
         if args.command == "adjustments":
             statuses = adjustment_status(json.loads(args.ledger.read_text(encoding="utf-8-sig")))
             print(json.dumps(statuses, ensure_ascii=False, indent=2))

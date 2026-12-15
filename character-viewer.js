@@ -720,7 +720,9 @@ function poseSurface(entry, surface, sample) {
     draw.userData.sample = sample;
   }
   const original = mesh.material;
-  if (!entry.surfaceMaterial) {
+  if (entry.surfaceMaterialSource !== original) {
+    entry.surfaceMaterial?.dispose();
+    entry.surfaceMaterialSource = original;
     entry.surfaceMaterial = original.clone();
     // The thin lining and its outer shell can quantize to the same depth.
     if (original.userData.reviewLining) {

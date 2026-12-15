@@ -1,10 +1,18 @@
-# 葉澄汐｜第二階段交接（2026-12-13）
+# 葉澄汐｜第二階段交接（2026-12-15）
 
-## 2026-12-13 採用整裝 Release
+## 2026-12-15 採用 Blush Release
+
+使用者指定採用 `20261215-yeh-blush`。原裝為預設，原裝和混搭各有 BLEND、完整 GLB、LOD1，共用相鄰的 surfaces 目錄。以角色根目錄的採用索引核對六份模型。舊版 drape 的原索引留作快照，還原舊模型請用備份區 backup-index.json 的實際 Drive ID。
+
+[目前採用版本](https://drive.google.com/file/d/15c9L5hhF53Fv0Rzgb1FXXr0Xa2T1I2lR/view) · [正式目錄](https://drive.google.com/drive/folders/1mmDSViwuaz8Kc2781MktCfFs32Rc1b6o) · [同版驗證](https://drive.google.com/drive/folders/1iQhCAIFnMsnafOAhqS3eKvP_TOVv8MRT) · [舊版備份](https://drive.google.com/drive/folders/1HV7ORahDxm9PQTOFg8RLAhBcS-6IT8W_) · [掛載試播](http://127.0.0.1:8687/character-skill-demo.html?character=chr_protagonist_yeh_chengxi&version=mounted%3Achr_protagonist_yeh_chengxi%3A20261215-yeh-blush)
+
+四個 GLB 的動作順序和指紋一致，163 段、5,950 幀解碼通過。掛載試播已驗部署、奔跑、前跳、開包及四格。此版含七段後領修正，未納入 Blink 和 Fitted。原速美術、遊戲互動與 Unity Editor 待驗，無同版 FBX。下列先前版本紀錄保留當時狀態。
+
+## 2026-12-13 整裝 Release 歷史紀錄
 
 [葉專屬待辦](release-plan.md) · [全角色共用待辦](../shared-plan.md)
 
-[正式模型](https://drive.google.com/drive/folders/1mmDSViwuaz8Kc2781MktCfFs32Rc1b6o) · [動態與驗證紀錄](https://drive.google.com/drive/folders/1PvBP6_V6sf6BLJGQPDDhm_UyRJIXIHXg) · [原 HTML 掛載 Drive 試播](http://127.0.0.1:8687/character-skill-demo.html?character=chr_protagonist_yeh_chengxi&version=mounted%3Achr_protagonist_yeh_chengxi%3A20261213-yeh-drape)
+[正式模型](https://drive.google.com/drive/folders/1mmDSViwuaz8Kc2781MktCfFs32Rc1b6o) · [動態與驗證紀錄](https://drive.google.com/drive/folders/1PvBP6_V6sf6BLJGQPDDhm_UyRJIXIHXg) · [舊版備份](https://drive.google.com/drive/folders/1HV7ORahDxm9PQTOFg8RLAhBcS-6IT8W_)
 
 使用者指定採用 `20261213-yeh-drape`。完整 GLB SHA-256 為 `54db0cf8218908901e35eaf6162545df5e4b032d996d9a72fe2a9b9b0a678e53`，BLEND 為 `ab5e1d78ce4400b63251a190df9c0f256ec090976eda6676cef317baa66943bd`。兩者與相鄰的 `surfaces/` 328 檔一起取用。新入口以 `目前採用版本.json` 為準。舊版含 LOD1 移至專案備份區 [previous-20261211-yeh-stage-two](https://drive.google.com/drive/folders/1V7qG3DbKoWT0WUHxtS0k9SO_Mx1BCC1Z)。
 

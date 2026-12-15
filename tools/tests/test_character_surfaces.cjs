@@ -138,3 +138,32 @@ test('mounted releases resolve both sidecars beside the GLB and keep the revisio
   assert.equal(read('/__local_drive__/read?path=bad.bin'), null);
   assert.equal(read('https://example.com/__local_drive__/read?path=model.glb'), null);
 });
+
+test('surface draw follows the current outfit and releases obsolete material clones', () => {
+  const pose = vm.runInNewContext(source.slice(source.indexOf('function poseSurface('),
+    source.indexOf('function clearViews(')) + '\nposeSurface');
+  const base = {attributes: {_surface: {}}};
+  const draw = {userData: {sample: 0}};
+  const disposed = [];
+  function material(color, reviewLining) {
+    return {color, userData: {reviewLining}, clone() {
+      return {color, dispose() { disposed.push(color); }};
+    }};
+  }
+  const original = material('white', true);
+  const alternate = material('blue', false);
+  const mesh = {geometry: base, visible: true, material: original, isSkinnedMesh: true};
+  const entry = {mesh, surfaceDraws: new Map([[base,draw]])};
+  for (const current of [original,original,alternate,alternate,original]) {
+    mesh.material = current;
+    const restore = pose(entry, {}, 0);
+    assert.equal(mesh.material.color, current.color);
+    assert.equal(!!mesh.material.polygonOffset, current.userData.reviewLining);
+    assert.equal(mesh.material.skinning, false);
+    restore();
+    assert.equal(mesh.material, current);
+    assert.equal(mesh.geometry, base);
+    assert.equal(mesh.isSkinnedMesh, true);
+  }
+  assert.deepEqual(disposed, ['white','blue']);
+});

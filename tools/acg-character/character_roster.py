@@ -67,7 +67,7 @@ def _load_index(index):
 
 
 def _assets(root, key):
-    result = {"status": "unknown", "files": [], "prompts": []}
+    result = {"status": "unknown", "files": [], "prompts": [], "archives": []}
     if root is None:
         return result
     folder = root / key
@@ -77,10 +77,22 @@ def _assets(root, key):
     result["prompts"] = sorted(p.relative_to(root).as_posix() for p in folder.glob("*.prompt.md*")
                                if p.is_file())
     # A zipped handoff or reference image does not demonstrate a usable model.
-    files = [p for p in folder.rglob("*")
-             if p.suffix.lower() in MODEL_EXT and p.is_file() and p.stat().st_size > 0]
-    result["files"] = sorted(p.relative_to(root).as_posix() for p in files)
-    result["status"] = "model_files" if files else "unmodeled"
+    archives = {".zip", ".7z", ".rar", ".tar", ".tgz", ".gz"}
+    for path in folder.rglob("*"):
+        suffix = path.suffix.lower()
+        if suffix not in MODEL_EXT and suffix not in archives:
+            continue
+        if path.is_file() and path.stat().st_size > 0:
+            field = "files" if suffix in MODEL_EXT else "archives"
+            result[field].append(path.relative_to(root).as_posix())
+    result["files"].sort()
+    result["archives"].sort()
+    if result["files"]:
+        result["status"] = "model_files"
+    elif result["archives"]:
+        result["status"] = "archives_only"
+    else:
+        result["status"] = "unmodeled"
     receipt = folder / "目前採用版本.json"
     if receipt.is_file():
         record = parse(receipt.read_bytes())
@@ -132,11 +144,12 @@ def build_roster(characters=None, *, specs=SPECS, overrides=None, index=None):
                 profile["face"] = {**face, "mode": "simplified"}
             elif face["mode"] not in ("standard", "simplified"):
                 raise ValueError(f"{key}: invalid face.mode")
-        spec, _ = resolve(profile, specs, require_preset=False)
+        spec, plan = resolve(profile, specs, require_preset=False)
         profiles[key] = profile
         entries.append({"id": key, "source": row["source"], "assets": _assets(characters, key),
                         "profile": f"profiles/{key}.json", "template": path,
                         "profile_sha256": digest(encode(profile)),
+                        "preset_sha256": plan["preset_sha256"], "build_sha256": plan["build_sha256"],
                         "mode": "starter" if spec is None else "preset",
                         "preset": profile.get("preset"), "overridden": bool(changes)})
     return {

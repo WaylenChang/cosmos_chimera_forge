@@ -153,7 +153,7 @@ def compare(full, lod):
     return differences
 
 
-def check(plan, folder, source_id=None):
+def check(plan, folder, source_id=None, *, single_glb=None):
     from character_face import audit_face
     from character_rig import audit_rig
     from character_motion_screen import screen
@@ -164,8 +164,11 @@ def check(plan, folder, source_id=None):
     if not ID.fullmatch(prefix):
         raise ValueError("invalid source ID")
     assets, errors, warnings = {}, [], []
-    for tag, suffix in (("full", ".glb"), ("lod", "_LOD1.glb")):
-        path = folder / (prefix + suffix)
+    if single_glb is None:
+        paths = {"full": folder / (prefix + ".glb"), "lod": folder / (prefix + "_LOD1.glb")}
+    else:
+        paths = {"single": single_glb}
+    for tag, path in paths.items():
         doc, sha = read_glb(path)
         asset = assets[tag] = {"file": path.name, "sha256": sha}
         for section, audit in validators.items():
@@ -181,7 +184,7 @@ def check(plan, folder, source_id=None):
         for slot in plan["profile"].get("outfit_defaults", {}):
             if slot not in slots:
                 errors.append(f"{tag}: unknown outfit slot {slot}")
-    if not errors:
+    if single_glb is None and not errors:
         errors.extend(compare(assets["full"], assets["lod"]))
     return {**plan, "source_id": prefix, "assets": assets, "errors": errors, "warnings": warnings,
             "structure_ok": not errors, "pending": [
@@ -284,7 +287,11 @@ def main(argv=None):
         if cmd == "trial":
             p.add_argument("--blender", type=Path)
             p.add_argument("--source-id", help="explicit base character ID when deriving a new trial")
-        if cmd in ("check", "trial"):
+        if cmd == "check":
+            inputs = p.add_mutually_exclusive_group(required=True)
+            inputs.add_argument("--candidate", type=Path)
+            inputs.add_argument("--single-glb", type=Path, help="inspect one GLB without comparing LODs")
+        if cmd == "trial":
             p.add_argument("--candidate", required=True, type=Path)
     args = parser.parse_args(argv)
     if args.cmd == "init":
@@ -309,7 +316,9 @@ def main(argv=None):
         write_new(args.out / "plan.json", plan)
         print(args.out / "build.json")
         return 0
-    report = check(plan, args.candidate)
+    if args.single_glb and (args.baseline or args.timeline):
+        parser.error("--baseline and --timeline require a paired --candidate")
+    report = check(plan, args.candidate, single_glb=args.single_glb)
     if args.baseline:
         from character_review_scope import queue
         scope = queue(args.baseline, args.candidate, plan["id"])

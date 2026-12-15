@@ -26,6 +26,7 @@ SHARED_FILES = tuple(map(Path, (
     "tools/acg-character/mesh_contacts.py", "tools/acg-character/garment_physics.py",
     "tools/acg-character/rigid_accessory_contact.py", "tools/acg-character/garment_glb_tracks.py",
     "tools/acg-character/resources/yeh-stage-one.blend", "tools/acg-character/resources/yeh-stage-one.json",
+    "tools/acg-character/compact_review.py",
     "tools/acg-character/strand_dynamics.py", "tools/acg-character/review_iterations.py",
     "tools/acg-character/character_profile.py",
     "tools/acg-character/character_fbx.py",

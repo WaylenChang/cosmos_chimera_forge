@@ -159,8 +159,16 @@ def stop_reason(plan, rounds):
     state = adjustment_status(rounds).get(plan["item"], {}).get("defects", {}).get(plan["defect"], {})
     if bool(plan.get("reopen")) != bool(state.get("skip")):
         return "跳過後須說明新依據才能重開；其餘輪次不填 reopen"
+    from quality_gate import STOP_AFTER
     def normalize(value):
         return " ".join(value.casefold().split())
+    if state.get("streak", 0) >= STOP_AFTER - 1:
+        basis = plan.get("basis_sha256")
+        prior = [r for r in rounds if (r["item"], r.get("defect")) == (plan["item"], plan["defect"])]
+        if not basis or any(basis in (r.get("basis_sha256"), r.get("sha256")) for r in prior):
+            return "第三輪或重開前，須用 --basis 提供新對照或根因證據"
+        if normalize(plan["method"]) == normalize(prior[-1].get("method", "")):
+            return "請更換上一輪修法"
     for old in rounds:
         if (old["item"] == plan["item"] and old.get("observation") == plan["observation"]
                 and old.get("defect") != plan["defect"]):
@@ -179,8 +187,13 @@ def stop_reason(plan, rounds):
 def pre_repair(args, rubric, check):
     from quality_gate import digest, require, words
     state = {}
-    with contextlib.redirect_stdout(io.StringIO()):
-        check(args.card, rubric, snapshot=state)
+    if read(args.card).get("schema") == "compact-1":
+        from compact_review import verify
+        card = verify(args.card)
+        state = {"card": card, "results": {k: (None, v["result"] == "fail") for k, v in card["review"].items()}}
+    else:
+        with contextlib.redirect_stdout(io.StringIO()):
+            check(args.card, rubric, snapshot=state)
     card = state["card"]
     require(all(words(v) for v in (args.item, args.defect, args.round, args.method, args.condition, args.target)),
             "Missing defect, method, comparison condition or improvement target")
@@ -189,12 +202,12 @@ def pre_repair(args, rubric, check):
         print("停止：先確認缺陷與證據並登錄穩定 ID")
         return 1
     row = card["review"][args.item]
-    findings = set(row["issues"] or [])
+    findings = {row["note"]} if card.get("schema") == "compact-1" else set(row["issues"] or [])
     findings.update(cell.get("finding") for cell in row.values() if isinstance(cell, dict))
-    if names[args.defect] not in findings or args.item in card["blocked_by"]:
+    if names[args.defect] not in findings or args.item in card.get("blocked_by", {}):
         print("停止：缺陷缺少現行觀察，或仍有相依阻擋")
         return 1
-    plan = dict(item=args.item, defect=args.defect, round=args.round, method=args.method.strip(),
+    plan = dict(policy=3, item=args.item, defect=args.defect, round=args.round, method=args.method.strip(),
                 condition=args.condition.strip(), target=args.target.strip(), before_assets=card["assets"],
                 observation=names[args.defect])
     if args.basis:
@@ -225,15 +238,21 @@ def pre_repair(args, rubric, check):
 
 def record_round(args, rubric, check):
     from quality_gate import adjustment_status, digest, require, words
-    with contextlib.redirect_stdout(io.StringIO()):
-        check(args.card, rubric)
     card = read(args.card)
+    if card.get("schema") == "compact-1":
+        from compact_review import verify
+        verify(args.card)
+    else:
+        with contextlib.redirect_stdout(io.StringIO()):
+            check(args.card, rubric)
     require(args.item in card["review"] and words(args.note), "Unknown item or missing comparison")
     require(args.result != "no_improvement" or words(args.alternative), "Record the cause and alternative approach")
     path = adjustment_ledger(args.card)
     plan = read(plan_path(path, args.item, args.defect, args.round))
     require((plan["item"], plan["defect"], plan["round"]) == (args.item, args.defect, args.round),
             "Repair plan identity mismatch")
+    if "basis_file" in plan:
+        require(digest(path.parent / plan["basis_file"]) == plan["basis_sha256"], "Repair basis changed")
     row = dict(plan, result=args.result, after_assets=card["assets"], evidence=args.note, file=os.path.relpath(args.evidence.resolve(), path.parent),
                sha256=digest(args.evidence))
     if args.alternative:

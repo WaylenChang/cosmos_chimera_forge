@@ -42,6 +42,64 @@ def points(values):
     return array
 
 
+def soft_response(anchors, *, fps, frequency_hz, damping_ratio, travel_m,
+                  planes=(), friction=.35, restitution=.05, substeps=8):
+    """World-space offsets (m) for a supported soft region, relative to animated rest.
+
+    Each contact plane is (unit outward normal, animated point on the surface Nx3).
+    The rest pose includes gravity sag. Only relative inertia drives deformation.
+    """
+    rest = points(anchors)
+    params = (fps, frequency_hz, damping_ratio, travel_m, friction, restitution)
+    if (not np.isfinite(params).all() or min(fps, frequency_hz, travel_m) <= 0
+            or min(damping_ratio, friction, restitution) < 0 or restitution > 1
+            or type(substeps) is not int or substeps < 1):
+        raise ValueError("Invalid soft response settings")
+    contacts = []
+    for normal, surface in planes:
+        n = np.asarray(normal, dtype=float)
+        surface = points(surface)
+        if n.shape != (3,) or not np.isclose(np.linalg.norm(n), 1) or surface.shape != rest.shape:
+            raise ValueError("Expected unit normal and one contact point per frame")
+        contacts.append((n / np.linalg.norm(n), surface))
+    omega = math.tau * frequency_hz
+    steps = max(substeps, math.ceil(omega / fps * (2 + 4 * damping_ratio)))
+    dt = 1 / (fps * steps)
+    result = np.zeros_like(rest)
+    x = rest[0].copy()
+    velocity = np.zeros(3)
+    for i in range(len(rest)):
+        prev = max(0, i - 1)
+        drive = (rest[i] - rest[prev]) * fps
+        for j in range(1, (steps if i else 1) + 1):
+            t = j / steps
+            target = rest[prev] + drive * (t / fps)
+            if i:
+                velocity += dt * (omega**2 * (target - x) + 2 * damping_ratio * omega * (drive - velocity))
+                x += velocity * dt
+            offset = x - target
+            distance = np.linalg.norm(offset)
+            if distance > travel_m:
+                direction = offset / distance
+                x = target + direction * travel_m
+                velocity -= max(0., (velocity - drive) @ direction) * direction
+            for n, surface in contacts:
+                wall = (surface[i] - surface[prev]) * fps
+                depth = (surface[prev] + wall * (t / fps) - x) @ n
+                if depth > 0:
+                    x += depth * n
+                    relative = velocity - wall
+                    speed = relative @ n
+                    impulse = max(0., -speed) * (1 + restitution)
+                    tangent = relative - speed * n
+                    velocity += impulse * n - tangent * min(1., friction * impulse / max(1e-12, np.linalg.norm(tangent)))
+            if np.linalg.norm(x - target) > travel_m + 1e-8 or any(
+                    (x - ((1 - t) * s[prev] + t * s[i])) @ n < -1e-8 for n, s in contacts):
+                raise ValueError(f"Conflicting contact or support limits at frame {i}")
+        result[i] = x - rest[i]
+    return result
+
+
 def edge_stretch(rest, current, edges, *, limit_m, limit_ratio):
     """Measure absolute extension and count edges exceeding both limits."""
     rest, current = points(rest), points(current)

@@ -95,6 +95,12 @@ class CharacterProfileTests(unittest.TestCase):
         self.assertFalse(report["art_approved"])
         self.assertTrue(report["errors"])
         self.assertTrue(report["pending"])
+        full = self.folder / (plan["id"] + ".glb")
+        (self.folder / (plan["id"] + "_LOD1.glb")).unlink()
+        single = cp.check(plan, None, single_glb=full)
+        self.assertEqual(set(single["assets"]), {"single"})
+        self.assertEqual(single["assets"]["single"], report["assets"]["full"])
+        self.assertFalse(single["structure_ok"])
 
     def test_empty_or_incompatible_trial_does_not_write(self):
         for config in ({}, {"variant": {"jaw_width": .03}},

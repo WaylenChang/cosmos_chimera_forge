@@ -448,7 +448,7 @@ def build(h, rig, spec):
                             material = bpy.data.materials[entry["material"]]
                             surfaces = [material_surface(source, material) for source in surfaces]
                         layers.extend(surfaces)
-                    configure(target, garment["fit"], garment.get("pins"), h, layers)
+                    configure(target, garment["fit"], garment.get("pins"), h, layers, fabric=garment.get("fabric"))
     tuck_body(body, spec.get("outfit", []), spec.get("tuck", 0.012))
     return out
 
