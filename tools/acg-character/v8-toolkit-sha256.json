@@ -28,8 +28,9 @@
   ".agents/skills/blender-game-motion-extended/SKILL.md": "04039b7ba18eb73424b944e1647cdecac366465a8d79ec7755f2b27a31fdac26",
   "Art/_incoming/20261201-role-script-snapshots/ABC整併後-三主角腳本.zip": "2d5408d9fc1d7219e685f65d8072928960d8f1182bc7f815c1f12aa3f8ca6622",
   "catalog.js": "e46710dfb558831e51adfe544d8a7da6675857d745d9d248794941ed4882eb6e",
-  "character-skill-demo.html": "3c02887e2c13597a4e3cc4a987c6490a4be20f1d3f07fb021805ca235972f66d",
-  "character-viewer.js": "ff2d76936a2a4fbf54eac5fbf0dc31458eeb0d613146e74c9d48377ae00f1376",
+  "character-skill-demo.html": "3f1ba79a9032a97c1ff130eac42501f9f3de3011dbb85c223ef60fb5d9d4f164",
+  "character-style05.js": "29b4aa4455633c4fa758be6be1f983dea855b5df6822e4176ec3b1248d62b6bd",
+  "character-viewer.js": "8f25cf66f0c2d5078bb2eef277e673ca06938c07ea92afe12b7135acebc61173",
   "docs/character-reviews/shared-review.md": "1cc1275e151b3fe6b6ba68a1510ba1637d4766574e8ffb5c04b5155db3352380",
   "docs/character-reviews/timeline.md": "90b75f2ebd5a0242d42f495619b00bb9a17ffedb52f3f4eed17ac8c7bc4ae2c9",
   "docs/character-reviews/unity-freshness.md": "6ad3d1edb452938147d5c19dca573ceefc28e2d35627b0af354b9288254022d4",
@@ -103,7 +104,7 @@
   "tools/character_candidates.py": "f913e1b1d49dfa04a59be56dd170dd459ed881021ebb9698034de4699a29d5fc",
   "tools/local_server.py": "f57ffc29f768ec61ccac4adebe88268799313a3d4207e657e54a2b659cb5467e",
   "tools/project_drive.py": "2618ebcd7af21e27f73a57fe729b3f94896dfa1a43b72b9717a075c1f80ca5f4",
-  "tools/sync_character_toolkit.py": "199196f9a226d1981bdeb0c2bd7c25eec7b4ec8047fefc85bca643ba6f56efb1",
+  "tools/sync_character_toolkit.py": "b04371b90165043e3d7c8c1faeaab5a99c91e18a40fb799509cbfbf4209b7767",
   "vendor/GLTFLoader.js": "0b87e5987b45707560214e894ea0b7a46c12cdf7f2374108ce745c022d8781a8",
   "vendor/three.min.js": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9"
 }

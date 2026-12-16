@@ -6016,6 +6016,10 @@
       clearThreeModel(three);
       three.loadingPkgId = null;
       targetPkg.glbLoadError = false;
+      const character05 = targetPkg.type === "character-model-rig" || [targetPkg.subjectId, targetPkg.id, targetPkg.manifest?.source_pack].some(id => id?.startsWith("chr"));
+      $("#stage3dView").classList.toggle("character05", character05);
+      three.gridHelper.visible = !character05 && three.showGrid;
+      if (character05) model.traverse(CharacterStyle05.apply);
       three.modelGroup = model;
       three.scene.add(model);
 

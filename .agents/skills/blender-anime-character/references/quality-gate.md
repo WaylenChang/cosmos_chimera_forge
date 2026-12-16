@@ -12,7 +12,7 @@ python tools/acg-character/quality_gate.py review 角色ID
 
 | 證據 | 通過條件 |
 |---|---|
-| reference、overall 圖 | 核准圖與匯出全身正斜側背並排，沿版再加改前同鏡。看比例、剪裁、整體色調與臉頸四肢明暗。 |
+| reference、overall 圖 | 核准圖與匯出全身正斜側背並排，沿版再加改前同鏡。看比例、剪裁、整體色調與臉頸四肢明暗。正式外觀依[角色渲染標準](head-and-expressions.md#2-分離膚色光照與配件材質)核對全身與近景。 |
 | worst 圖 | 並排[最能暴露問題的近景](character-production.md)與相鄰區。臉看表情與捏臉極值，衣看接縫和布料受力。記角度、差異與連動。影響整體觀感的缺陷未解或退步填 fail。 |
 | technical 報告 | 重開實際輸出，核對依賴、變形、穿戴與接觸。全驗覆蓋委託格式、穿搭與片段。Unity 另記實測。 |
 

@@ -326,10 +326,10 @@ const stage = $("stage"), tiles = $("tiles");
 const materialTextures = new Set(["map","normalMap","roughnessMap","metalnessMap","emissiveMap","aoMap","alphaMap"]);
 
 function createRenderer() {
-  const result = new THREE.WebGLRenderer({antialias:true, alpha:false});
+  const result = new THREE.WebGLRenderer({antialias:true, alpha:true});
   result.setPixelRatio(Math.min(devicePixelRatio,1.75));
   result.outputEncoding = THREE.sRGBEncoding;
-  result.setClearColor(0x182328);
+  result.setClearColor(0,0);
   stage.prepend(result.domElement);
   result.domElement.setAttribute("aria-hidden","true");
   return result;
@@ -472,7 +472,7 @@ function createView(id, clip) {
   const {clone,nodes,skeletons} = cloneRig(asset.model,asset.meshInfo);
   scene.add(clone);
   scene.add(new THREE.HemisphereLight(0xfff1e3,0x98b0c6,1.0));
-  for (const [xyz,power] of [[[3,7,5],1.0], [[-4,3,-5],.65]]) {
+  for (const [xyz,power] of [[[-6,7,5],1.0], [[-4,3,-5],.65]]) {
     const light = new THREE.DirectionalLight(0xfff5e8,power);
     light.position.set(...xyz);
     scene.add(light);
@@ -585,7 +585,11 @@ function surfaceSource(gltf, source) {
   if (covered !== points) throw Error("逐幀網格缺少新增部件");
   const encoding = meta.encoding ?? "raw";
   if (!["raw","deflate-xyz-delta"].includes(encoding)) throw Error("逐幀網格編碼無效");
-  return {url,points,basePoints,frames,rate,sha256,ranges,replaced,encoding,clips:gltf.animations};
+  const revisions = meta.style05Clips ?? [];
+  if (!Array.isArray(revisions) || revisions.some(i =>
+    !Number.isInteger(i) || !["chr_idle","chr_idle_long"].includes(gltf.animations[i]?.name)))
+    throw Error("肩袖修正版片段不符");
+  return {url,revisions,points,basePoints,frames,rate,sha256,ranges,replaced,encoding,clips:gltf.animations};
 }
 
 // Restore signed 0.1 mm differences along each frame's vertex list.
@@ -638,7 +642,8 @@ async function loadSurface(view, source) {
   label.textContent = caption + " · 載入逐幀網格…";
   view.pending = true;
   try {
-    const url = surfaceFile(source.url,index + ".bin");
+    const file = source.revisions.includes(index) ? index + ".s05" : index;
+    const url = surfaceFile(source.url,file + ".bin");
     const response = await fetch(url,{signal:controller.signal,cache:"no-store"});
     if (!response.ok) throw Error("無法讀取");
     const baseStride = 12 + 6 * source.basePoints;
@@ -652,7 +657,7 @@ async function loadSurface(view, source) {
         dst.set(new Uint8Array(base,f*baseStride,baseStride), f*stride);
     }
     if (source.replaced) {
-      const layer = surfaceFile(source.url,index + ".motion.bin");
+      const layer = surfaceFile(source.url,file + ".motion.bin");
       const response = await fetch(layer,{signal:controller.signal,cache:"no-store"});
       if (!response.ok) throw Error("缺少物理資料");
       const bytes = await response.arrayBuffer();
@@ -697,6 +702,7 @@ function poseSurface(entry, surface, sample) {
   if (!draw) {
     draw = new THREE.BufferGeometry();
     draw.setIndex(base.index);
+    draw.setAttribute("styleRest",base.attributes.position);
     for (const [name,attribute] of Object.entries(base.attributes)) {
       if (!["position","normal","skinWeight","skinIndex","_surface","tangent"].includes(name)) draw.setAttribute(name,attribute);
     }
@@ -716,6 +722,7 @@ function poseSurface(entry, surface, sample) {
       dst[j+2] = -center[1] - offsets[k+1]*.0001;
     }
     positions.needsUpdate = true;
+    if (CharacterStyle05.isYehShirt(mesh,base)) CharacterStyle05.relaxShoulder(base,draw);
     draw.computeVertexNormals();
     draw.userData.sample = sample;
   }
@@ -1058,6 +1065,7 @@ function draw(now) {
         const restore = (view.surface && poseSurface(entry,view.surface,sample)) || prepareMorphDraw(entry);
         if (restore) restores.push(restore);
       }
+      if (!creatureId.test(selectedSubject || "")) view.clone.traverseVisible(CharacterStyle05.apply);
       renderer.render(view.scene,view.camera);
     } finally {
       for (const restore of restores) restore();

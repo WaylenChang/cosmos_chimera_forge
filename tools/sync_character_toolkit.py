@@ -19,7 +19,7 @@ RELEASE = "v8"
 MANIFEST = Path("tools/acg-character/v8-toolkit-sha256.json")
 SKILL_ROOT = Path(".agents/skills")
 SHARED_FILES = tuple(map(Path, (
-    "character-skill-demo.html", "character-viewer.js", "catalog.js", "start_local.ps1",
+    "character-skill-demo.html", "character-viewer.js", "character-style05.js", "catalog.js", "start_local.ps1",
     "tools/character_candidates.py", "tools/local_server.py", "tools/project_drive.py",
     "tools/sync_character_toolkit.py", "vendor/three.min.js", "vendor/GLTFLoader.js",
     "tools/acg-character/共用角色工具.md", "tools/acg-character/loft.py",
