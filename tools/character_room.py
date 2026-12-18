@@ -36,15 +36,25 @@ def serve(handler, home=False):
  if not (here/'enabled').exists() or not handler._is_loopback():return False
  if path=='/' and home:path='/character-skill-demo.html'
  files=resources()
+ revision=getattr(handler.server,'room_revision',39)
+ files.update(getattr(handler.server,'room_overrides',{}))
  if path=='/character-skill-demo.html':
   s=(root/'character-skill-demo.html').read_text(encoding='utf8')
-  panel=(show/'panel.html').read_text(encoding='utf8').replace('CHIMERA　/　36','CHIMERA　/　39')
+  panel=(show/'panel.html').read_text(encoding='utf8').replace('CHIMERA　/　36',f'CHIMERA　/　{revision}')
   order=['fit','thumb','roen','amemori_sumiha','yeh_chengxi','refine','rig','try','sync39','rain39','yeh39','cuff39','hair','room']
+  order[order.index('hair'):order.index('hair')]=getattr(handler.server,'room_layers', ['shoulder40'] if '/shoulder40.js' in files else [])
   scripts='<script>window.refine={};window.roleFix={};window.roleTune={}</script>'+''.join(f'<script src="/{k}.js"></script>' for k in order if '/'+k+'.js' in files)
   s=s.replace('</head>','<style>'+(show/'style.css').read_text(encoding='utf8')+'</style><link rel="stylesheet" href="/room.css"></head>').replace('</body>',panel+scripts+'</body>')
   mime='text/html'
  elif path=='/versions':
-  s=json.dumps({k:39 for k in roles});mime='application/json'
+  s=json.dumps({k:revision for k in roles});mime='application/json'
+ elif path=='/room.js' and revision!=39:
+  mime='text/javascript'
+  s=files[path].read_text(encoding='utf8')
+  for token,count in [('motion39',2),('第 39 輪',2),('references(k)},39)',1)]:
+   if s.count(token)!=count:raise RuntimeError(f'Unexpected room version hook: {token}')
+   value=json.dumps(revision) if token.startswith('references') else str(revision)
+   s=s.replace(token,token.replace('39',value))
  elif path in ['/character-viewer.js','/try.js','/rig.js','/fit.js']:
   mime='text/javascript'
   if path=='/character-viewer.js':
@@ -64,7 +74,7 @@ def serve(handler, home=False):
   elif path=='/try.js':
    s=files[path].read_text(encoding='utf8')
    changes=[
-    ('第 36 輪','第 39 輪'),(' selectMotion(key);',' window.choosingGear=true;try{selectMotion(key)}finally{window.choosingGear=false}'),
+    ('第 36 輪',f'第 {revision} 輪'),(' selectMotion(key);',' window.choosingGear=true;try{selectMotion(key)}finally{window.choosingGear=false}'),
     ("if(!asset)return;","if(!asset||!window.inFitting)return;"),
     ("const k=$('hero').value;selectedSubject='chr_protagonist_'+k;","const k=$('hero').value;selectedSubject='chr_protagonist_'+k;window.enterRoom(k);"),
     ("if(!asset||k!==$('hero').value)return;","if(!asset||k!==$('hero').value||!window.inFitting)return;"),
