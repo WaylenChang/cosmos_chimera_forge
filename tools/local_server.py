@@ -106,6 +106,13 @@ class LocalDriveHandler(SimpleHTTPRequestHandler):
         self._send_json(status, {"error": message})
 
     def do_GET(self) -> None:
+        if (REPO_ROOT / "tools/character_room.py").is_file():
+            if __package__:
+                from .character_room import serve
+            else:
+                from character_room import serve
+            if serve(self, getattr(self.server, "room_home", False)):
+                return
         parsed = urlparse(self.path)
         if parsed.path == "/__local_review__/character-backup":
             if not self._is_loopback():

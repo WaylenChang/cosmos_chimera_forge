@@ -1,12 +1,14 @@
 ---
 name: blender-game-motion-extended
-description: Blender 擴充遊戲動作、互動與轉場。用於指定技能、攀爬、游泳、五指握持、武器與盾牌碰撞、手腕旋轉、取消及全片段回歸驗證。
+description: Create or repair game actions, locomotion, tool use, weapon grips, shield interactions, wrist and forearm motion, climbing, swimming, cancellation and interrupted transitions. Diagnose elbow inversion, shoulder twist, stiff digits and male motion capture adaptation. Audit integrated character previews.
 ---
 
-依[角色共用流程](../blender-anime-character/SKILL.md)的[動態驗收](../blender-anime-character/SKILL.md#動態驗收)執行，切換、取消與回復同樣驗五指聯動、人體自穿與物品物理。短表選 `motion`。先讀[持物與轉場](../blender-anime-character/references/motion-source-coverage.md#持物與轉場)。腕部過轉或扭曲、人體自穿、手持道具／武器／盾牌穿入人體都要退修。只容許握持中五指與該握柄接觸區微穿。按[動作檢查欄位](../blender-anime-character/references/quality-gate.md#動作檢查欄位)填證並執行 review，缺證不可通過。
+# Game motion
 
-1. 用遊戲片段 ID 列出委託範圍、意圖、前置狀態、接觸或命中事件、可取消區間及接回狀態。改時長時同步重標事件。
-2. 並排易混片段，從實際前置動作進入，分別測正常播畢、中途取消及重複觸發。核對移動方向、支撐、握持、道具掛點與回復，確認前段姿勢或衣料權重未殘留。差異與缺證寫回同一短表。
-3. 既有移動先按足底接觸重分類。走路核對交替支撐、雙支撐與重心轉移，正常跑步核對騰空、單腳落地緩衝、擺臂和前傾。依角色比例與真人參考比步頻、步幅、速度、滑步及起停，禁止只靠調速區分走跑。
-
-持物動作必讀[真人操作與工具動力學](../blender-anime-character/references/human-tool-motion.md)。先逐項查真人，再把手腕、前臂、五指、實物軌跡、重量、慣性和反作用力對照及缺證記入動作短表。
+1. Apply the [character handoff](../blender-anime-character/SKILL.md#handoff). Map exact clip IDs, intent, entry pose, contact, hit, release, cancel window and recovery. Retiming requires event updates. Follow [source coverage](../blender-anime-character/references/motion-source-coverage.md).
+2. For every held item, read [human operation and loads](../blender-anime-character/references/human-tool-motion.md) and [collision and transition rules](../blender-anime-character/references/motion-source-coverage.md#held-objects-and-transitions). Check the actual task before reusing a clip. Test the most constrained pose first.
+3. Classify locomotion from foot contacts. Walking needs alternating support and double support. Ordinary running needs flight, single-foot impact absorption, arm swing and appropriate lean. Compare cadence, stride, speed, slipping, weight transfer, starts and stops against character scale and human reference. Changing playback speed alone is insufficient.
+4. Compare similar clips side by side. Enter from the evaluated preceding pose. Test normal completion, cancellation, repeated triggers and re-interruption. Check lingering pose or cloth weights, direction, support and object attachment. Retest after integrating shared code and per-character corrections.
+5. Use [joint diagnostics](../blender-anime-character/references/human-deformation.md) for volume loss, digit synchrony, IK and rotation discontinuities. Consult [secondary motion](../blender-anime-character/references/targeted-repairs.md#secondary-motion) when transferring state between views.
+6. Use [character-room-review](../character-room-review/SKILL.md) for current integrated candidates. For the historical Motion 36 schema only, run `python -B tools/acg-character/inspect_motion_run.py Art/_incoming/current/pass36` with the actual run directory. Use [the handoff guide](../../../docs/pipeline/characters/motion-lessons.md) to interpret output. This diagnostic cannot grant acceptance.
+7. Complete the [motion review](../blender-anime-character/references/quality-gate.md#motion-checks) and [character acceptance](../blender-anime-character/SKILL.md#motion-acceptance). A missing export, load reference, angle curve or playback remains pending. Preserve known violations as failures.

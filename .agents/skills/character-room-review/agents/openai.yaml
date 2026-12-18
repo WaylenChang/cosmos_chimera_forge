@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Room Review"
+  short_description: "Audit the unified viewer and compare character motion"
+  default_prompt: "Use $character-room-review to verify the integrated character preview and identify regressions."

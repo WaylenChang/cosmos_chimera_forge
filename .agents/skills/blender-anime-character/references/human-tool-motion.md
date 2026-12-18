@@ -1,26 +1,29 @@
-# 真人持物與工具動力學
+# Human operation and tool dynamics
 
-## 開工與退修
+## Before solving
 
-1. 逐角色、片段 ID、工具與左右手建紀錄。從 Drive 的 characters/_motion_sources/humanoid_motion_library/game_actions.md 追到 BVH、手編段及實際採用的骨軌。另查真人操作影片或量測，留網址、可重現的時間段或圖表、慣用側、視角、負重、手與工具是否同時可見。分列實測、手編、類比及未知。來源只有動作名稱或肩髖、腕軌時，補查手部和工具。不得宣稱有逐指動捕。
-2. 先校準同一時軸的胸肩、肘、前臂旋前旋後、腕屈伸與橈尺偏、掌、拇指對掌及四指各節。標工具兩端、握區、軸向、重心與接觸點。逐段對照預備、抓緊、加速、接觸或釋放、減速及回復。調整手位須重解上肢，禁止以腕軸硬轉追工具。雙手各負其責，滑握只按參考允許的範圍。
-3. 量或查質量 kg、重心 m、慣量 kg·m²、支撐、摩擦與接觸時間。缺值列假設區間並試輕重兩端。比較相同動作空手、持物與實際接觸，查重力矩、加減速、煞停、回彈與身體平衡。可用重心合力 m(a−g)、重心力矩 Iα+ω×Iω 和接觸衝量核對量級，統一座標、單位與時間步。分離手、環境施力及反向受力。碰撞需有真實接觸事件，揮空不得假裝命中，雙手負荷分配不能由合力唯一推出。量不到力就標視覺近似。
-4. 五指逐指記握區、指腹接觸、最大間隙與穿深、抓放時序、滑移。捏握與支撐指按真人任務驗，不強迫所有指尖貼同一面。驗前臂到腕的相對轉角與連續角速度、工具軌跡和接觸前後速度，正反覆播、原速多視角與取消再中斷皆驗。定位點吻合、代理球、單幀或距離門檻都不能代替網格及自然度驗收。任一硬性穿模或扭曲退修，缺負重、指面或真人對照時標待驗。沿用持物與轉場、動作短表的硬性規則。
+For every clip, tool, hand and character, trace Drive `characters/_motion_sources/humanoid_motion_library/game_actions.md` to the actual BVH, hand-keyed segments and exported tracks. Find real operation or measured trials for that tool. Record URL, time range or figure, side, viewpoint, grip zones, load and visible joints. Mark direct evidence, adaptations, inferred values and unknowns. A clip name, paper abstract or wrist track alone cannot establish individual finger motion.
 
-## 真人來源與使用界線
+Synchronize preparation, grip, acceleration, impact or release, braking and recovery. Track shoulder, elbow, forearm roll, wrist flexion and deviation, thumb opposition, each finger joint, both tool ends, center of mass and contact. Preserve bone lengths. Re-solve both arms when a station changes. Allow sliding only when supported by the task. Inspect thumb-base skin weights, especially on Roen.
 
-| 器具 | 操作參考與補驗項 |
+## Geometry and load
+
+- Measure the shaft at each grip station in its local coordinates. Separate collars, taper, end caps and guard. Interpolate pose by local cross section and hand roll. A polygonal handle changes contact as it turns. Verify palm clearance and finger-pad support on actual deformed faces across the swing.
+- Record grip zone, closest surface gap, signed penetration depth, extent, slip and timing per digit. Use face intersections and containment alongside vertex-face and edge-edge distances. Sparse thumb vertices can overstate gaps. An unsigned zero can hide deep penetration. Supporting and pinching fingers have different jobs.
+- Obtain mass in kg, center in m, inertia in kg m^2, friction, supports and contact duration. For unknowns bracket explicitly hypothetical light and heavy cases. Compare unloaded, loaded and contact phases. Estimate required non-gravity force at the center with m(a-g) and torque with I times angular acceleration plus angular velocity cross angular momentum. Use one frame and consistent time steps. Document geometry, density distribution and frame assumptions.
+- Separate hand forces from external contact, water, string tension and supports. Opposing contact impulses require an actual contact interval. Avoid fake impacts on misses. Net force alone cannot resolve two hand loads. A shell estimate or replay at two masses gives a sensitivity check, never measured force. Check spikes against timestamps, resets, visibility and joint flips.
+- Compare normal-speed multi-angle playback with the human reference. Check grasp, contact, finger release, trajectory, weight shift, recovery and interruptions. Record missing physical or visual evidence as pending. Apply [collision rules](motion-source-coverage.md#held-objects-and-transitions) and [motion checks](quality-gate.md#motion-checks).
+
+## Reference map
+
+Use these as starting points. Verify the exact trial or footage and record time codes before using it as evidence.
+
+| Task | Reference and boundary |
 |---|---|
-| 單手劍、短刃、雙持、劍盾 | [花劍握柄與前臂肌電](https://pubmed.ncbi.nlm.nih.gov/19544957/)用於握型差異。[劍盾史料](https://shop.royalarmouries.org/blogs/news/introducing-the-i-33-sword)只看構形，另查真人盾握把或臂帶、盾緣、卸力及兩臂獨立動線。 |
-| 大劍 | [劍道握壓分期](https://pmc.ncbi.nlm.nih.gov/articles/PMC9921416/)比兩手抓放相位。竹劍的質量與握壓不可直接移植。 |
-| 槍、杖、戰旗、鐮刀 | [楊家槍轉身扎槍實驗](https://www.physactiv.eu/index.php/par/article/view/121)只供該動作對照。[武術槍術規範](https://wfa-asia.org/en/uploads/ueditor/file/20250801/1754021568791730.pdf#page=118)只看動作定義。另查真人導向手與推進手、滑握、長桿慣性、偏心刃以及旗面阻力。 |
-| 斧、鍛槌、礦鎬 | [模擬錘擊腕與前臂](https://pmc.ncbi.nlm.nih.gov/articles/PMC2901240/)配 CMU 79_04、79_01。區分頭重、揮空、接觸及反彈，靜態量測不提供撞擊力。 |
-| 釣竿、撈網 | [拋竿時序](https://www.flycastinginstitute.com/researchfiles/okeefe_isb2005.pdf)配 CMU 79_34、79_35、80_12。分開竿身彎曲、放線與收線，撈網另驗水阻與提重。 |
-| 菜刀、鍋、勺 | [捏握示意](https://eatwell.uky.edu/sites/default/files/2024-05/knife-skills-4.pdf#page=4)、[真人炒鍋運動](https://pmc.ncbi.nlm.nih.gov/articles/PMC7061713/)。分辨指掌支撐、案板接觸、鍋沿支點與盛物重心。炒鍋不能直接代表平底鍋或勺。 |
-| 鍛鉗、魔杖、迴力鏢及其他 | [拇指與四指負荷協調](https://pubmed.ncbi.nlm.nih.gov/32232541/)只供原理。另取真人夾鉗開合、短棒操控與投接，驗鉗口負重、釋放與再接觸。無真人同物時記錄替代物和差異。 |
-
-## 補充操作索引
-
-- [美國林務局斧具手冊](https://www.pcta.org/wp-content/uploads/2020/12/USFS-Ax-Manual-2020.pdf#page=138)對照斧頭運動平面。[迴力鏢協會紀錄](https://www.usba.org/wp-content/uploads/2026/10/MHR-056.pdf#page=11)對照旋轉與前進速度。勿以翻腕角度單獨推算飛行。
-- [雙持對練](https://www.youtube.com/watch?v=PKISUXuS0_I)、[割草鐮示範](https://www.youtube.com/watch?v=1ReB-4quchc)、[鍛鉗製作](https://www.youtube.com/watch?v=CH980wjMyaM)為影片檢索入口。採用時補逐段時間碼與可見部位，示範名稱不能當作手部或力學證據。
-- 採礦先核對 chr_mine_pick 的雙手同桿設定。鍛鉗區分夾緊、承重、移動與鬆開，不能沿用鍛槌擊打。菜刀、鍋、勺及撈網共用來源時，各自補實物路徑與接觸。無工件、刀板或液體時註明未驗。
+| One-handed blade, dagger, dual wield, shield | [Foil handle EMG](https://pubmed.ncbi.nlm.nih.gov/19544957/) informs grip differences. [Dual practice](https://www.youtube.com/watch?v=PKISUXuS0_I) is a footage lead. [Sword and buckler](https://shop.royalarmouries.org/blogs/news/introducing-the-i-33-sword) illustrates configurations only. Verify separate arm paths, straps and recoil with live examples. |
+| Greatsword | Compare bilateral pressure timing in [kendo](https://pmc.ncbi.nlm.nih.gov/articles/PMC9921416/). Recalibrate for the actual mass and balance. |
+| Spear, staff, banner, scythe | [Spear study](https://www.physactiv.eu/index.php/par/article/view/121), [wushu definitions](https://wfa-asia.org/en/uploads/ueditor/file/20250801/1754021568791730.pdf#page=118) and [mowing footage](https://www.youtube.com/watch?v=1ReB-4quchc). Verify guiding hand, drive, sliding, off-axis blade and flag drag separately. |
+| Axe, hammer, pickaxe | [Simulated hammering](https://pmc.ncbi.nlm.nih.gov/articles/PMC2901240/), [axe manual](https://www.pcta.org/wp-content/uploads/2020/12/USFS-Ax-Manual-2020.pdf#page=138), CMU 79_04 and 79_01. Compare windup, head-heavy swing, hit, miss and rebound. Use both hands on one shaft for chr_mine_pick. |
+| Rod and net | [Casting sequence](https://www.flycastinginstitute.com/researchfiles/okeefe_isb2005.pdf) and CMU 79_34, 79_35, 80_12. Separate rod bend, release, wait and reel. Test net drag and lift independently. |
+| Knife, pan and ladle | [Pinch grip](https://eatwell.uky.edu/sites/default/files/2024-05/knife-skills-4.pdf#page=4) and [wok motion](https://pmc.ncbi.nlm.nih.gov/articles/PMC7061713/). Verify board contact, rim pivot, contents and liquid separately. Shared cooking clips need distinct paths. |
+| Tongs, wand, boomerang | [Digit-load coupling](https://pubmed.ncbi.nlm.nih.gov/32232541/), [tongs footage lead](https://www.youtube.com/watch?v=CH980wjMyaM), [boomerang notes](https://www.usba.org/wp-content/uploads/2026/10/MHR-056.pdf#page=11). Separate squeeze, lift and release from hammer impact. Verify short-stick analogues, spin, flight and catch independently. State missing workpieces and surrogate differences. |

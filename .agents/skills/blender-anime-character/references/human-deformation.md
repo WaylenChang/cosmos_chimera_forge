@@ -1,24 +1,43 @@
-# 人體變形與接合
+# Human deformation
 
-## 校準與定位
+<a id="&#26657;&#28310;&#33287;&#23450;&#20301;"></a>
+## Controlled comparison
 
-1. 在同一版主模型與 LOD1 執行 `python tools/acg-character/human_deformation.py 模型.glb 報告.json`。核對綁定、關節中心、局部軸與父子空間。依位置及解剖區重建 UV、材質分界的鄰接，區分重疊端蓋和真接縫。
-2. 先試單關節屈伸、軸向扭轉，再試極限與複合姿勢。三點夾角為無符號彎曲，伸直為 0°。`--limits` 可傳角色校準 JSON，鍵為 Leftelbow、Rightelbow、Leftknee、Rightknee。未指定只量測。反折、外展、旋前後與肩胛協同另查局部解剖軸。
-3. 手臂拉細或肩袖錯位時執行 `python tools/acg-character/arm_sections.py --dense --out 量測目錄 主版.glb LOD1.glb`。優先讀 uncoveredMesh，檢查肩肘腕 46 個截面的面積、短軸及非平面程度。看最縮幀正側面、骨長、翻面與接縫。missing 非空留待驗。這兩項工具均不能證明零穿模。
+For every role compare uncovered skin in identical pose, view, light and time, including covered regions. Match scale, anatomical axes and intent. Simple clothing gives no advantage in this test. Separate a static joint sweep, baked GLB playback, then playback with grip IK, wrist constraints and avoidance enabled one at a time. Keep contact and support controls. A failure before the viewer implicates the asset. A failure introduced during playback needs stage-by-stage replay.
 
-## 依根因修正
+Run from the repository root on fresh output paths.
 
-- 先查肩帶、肘腕路徑與握距，再調手指。長軸用 swing_twist 分解，連續化並解開跨 ±180° 的角度後分攤。distribute_twist 僅用於單姿勢最短弧。比對修改前後最大逐幀角差，追查突跳及鎖死。
-- 骨架合理仍塌陷時，檢查權重跨肢、環線及端蓋。regional_weights 只在確認過的區域正規化。局部折疊可按蒙皮後表面反解姿勢修正鍵，平滑淡入淡出，完整與著衣人體共用，保留舊曲線、接縫及未授權通道。檢查播放器驅動、法線與光影，未重算法線須註記。
-- 眼瞼、眉眼、眼球、嘴角、牙舌與表情鍵共同檢查。看混合口型、眨眼前中後與閉合度。不得靠刪除或隱藏衣下皮膚過關。
+```powershell
+python -B tools/acg-character/human_deformation.py main.glb main.json
+python -B tools/acg-character/human_deformation.py lod.glb lod.json
+python -B tools/acg-character/arm_sections.py --dense --out sections main.glb lod.glb
+```
 
-## 人體交叉檢查
+Check joint centers, local and parent axes, skin weights, UV splits, end caps and seams. Three-point flexion is unsigned with straight at zero. Calibrate character-specific limits before using --limits. Examine hyperextension, lateral bend and axial roll separately. Inspect all 46 arm contours, missing stations, minimum area relative to bind, minor axis, nonplanarity and silhouette at the same key. Measure knees separately. Section area alone cannot establish anatomical quality.
 
-1. 全身掃描同時存在的完整及著衣人體表面，含遮蔽處、內部與五官。用形變、蒙皮後的三角形檢查，補查共頂點折返。分列純接觸、共面、容差及未測區。任何部位實質穿越即 fail，缺測 pending。
-2. 先重現舊命中及相鄰區間，再逐段掃原幀、半幀、循環、切換、取消與回復。舊命中附近、變更區間及快速貼近處加密至 1/4 幀，極近、轉折或仍命中時至 1/8 幀或更細。優先用實際播放矩陣。重現 Three.js 時旋轉用最短弧 SLERP 和 Float32，位置與形狀依原通道插值。半幀以外不可用正規化線性插值代替 SLERP。
-3. 以角色、版本、LOD、動作 ID、時間、部位與三角面對追蹤。輸出修前後命中幀、面對、新增及退步清單。按動作與精確取樣時刻去重，另報插值複查覆蓋。局部掃描只證明受檢面，離散取樣不保證任意時刻或任意混合。
+<a id="&#20381;&#26681;&#22240;&#20462;&#27491;"></a>
+## Diagnose before correction
 
-## 增量複驗與凍結
+- Tube-like bend. Check weight spread, supporting loops and volume at the joint. Compare flexion with unchanged endpoints before tuning corrective shapes. Distribute rotation across partial-angle helpers. Preserve elbow point, patella, condyles and compressed inner crease. Inspect the entire tangent arc in deep flexion, including upper rings before the nominal elbow. Recompute normals and check both outfits.
+- Shoulder collapse. Plot slice centers, signed progression along the limb, spacing, radius and adjacent normals. Reorder inverted sections and unwrap twist over time. Adjacent principal angles can choose opposite branches. Split swing and twist along the anatomical axis and carry a continuous branch across rotations. A per-pose shortest arc can flip in sequence. Check helper bones after IK and check both sides independently.
+- Inward elbow. In chest space measure shoulder, elbow and wrist against the torso. Search outward and downward elbow poles while preserving both grip stations. Verify roll, helper volumes, wrist limits and fingertip clearance. Blend toward the first solved pose while equipment is hidden. Warm-start from the previous valid solve, reset on seek or incompatible clip, and retest at first visibility. Tiny endpoint error cannot establish surface clearance.
+- Stiff hands. Measure local rotations relative to bind, peak flexion, excursion, lag, neighboring digit synchrony and skinned fingertips. A channel, a peak angle or a bone count cannot prove natural movement. Use wrist motion relative to the shoulder for free-hand response. Vary digit and joint timing, thumb opposition and relaxation. Protect pointing, gripping, release and contact events. Report untouched clips.
+- Human reference. Use actor metadata and verified BVH hashes. Solve world transforms in recorded channel order. Align cycles using foot exchanges, compare support, flight, trunk opposition, shoulder yaw, elbow swing and knee poles. Preserve task timing and planted foot orientation during partial correction. Compare adjacent angular steps before and after smoothing. Preserved foot positions can retain old sliding. Label partial adaptations and designed fingers explicitly.
 
-- 同時核對拓撲、綁定、蒙皮、形狀、共存遮罩、姿勢矩陣及檢測設定。雙版輸入一致才共用結果，附雙方雜湊。跨版逐樣本證明未變，或比對所有相關輸入及曲線證明影響範圍。重掃變動鍵涵蓋的相鄰插值區間及相關轉場，覆蓋舊紀錄後檢查時間集合完整。新增骨、改拓撲或無法界定影響時全掃。
-- 通過後凍結人體，再依[服裝權重](body-and-wardrobe.md#服裝骨骼權重)處理兩套穿搭。主版及 LOD1 分別執行 `python tools/acg-character/rebake_character_fabric.py 輸入.glb 獨立輸出目錄`。新角色先校準骨名與分區。取代舊 Fabric16 軌，核對 -bake.json 來源及結果雜湊、自由端、固定點與首尾。重開成品驗證人體與非衣料通道未變，再進[原速回放](motion-preview.md#成品原速回放)。
+<a id="&#20154;&#39636;&#20132;&#21449;&#27298;&#26597;"></a>
+## Body overlap
+
+Since Motion 38 the user permits slight human self-overlap when it preserves natural motion. Record region, time span, depth if measured, spatial extent, visibility, effect at 1x and nearby controls. Retain minor reviewed contacts. Flag visible breakthrough, collapse, large or persistent folding, lost support and unnatural constraints. Leave uncertain severity pending. Never trade reach, cadence, wrist freedom or hand articulation for zero hits. Keep held items under [their own rules](motion-source-coverage.md#held-objects-and-transitions).
+
+Scan actual deformed triangles on both LODs including hidden skin, palms, face and shared-vertex folds. Separate tangency, coplanar contact, strict crossing and containment. Replay original failures and neighbors, loops, cancels and repeated interrupts. Densify near hits from half frames to quarters or eighths and use swept checks for fast motion. Reproduce Float32, shortest-arc SLERP and native channel interpolation. Count positive samples and triangle pairs separately. Neither gives penetration depth. Track newly affected poses and removed contacts by ordered scene, clip, time, region and LOD.
+
+<a id="&#22686;&#37327;&#35079;&#39511;&#33287;&#20941;&#32080;"></a>
+## Freeze and retest
+
+Reuse measurements only for proven identical topology, binding, morphs, masks, transforms and test settings. Retest affected interpolation intervals and transitions. Rescan fully after topology or bone changes or unknown impact. Freeze reviewed skin before wardrobe baking. For compatible Fabric16 assets use the following separately per LOD and outfit after calibrating regions and bone names.
+
+```powershell
+python -B tools/acg-character/rebake_character_fabric.py input.glb fresh-output
+```
+
+Inspect the bake manifest, fixed and free ends, loop seam and hashes. Reopen both outputs and check unrelated channels and body geometry before [full-speed review](motion-preview.md).

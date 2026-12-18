@@ -1,0 +1,34 @@
+{
+  "version": "20261218-Motion36Release",
+  "channel": "Release",
+  "scope": "Three-character integrated motion viewer",
+  "quality": "Known violations. No production or Unity approval.",
+  "archive": "characters/20261218-Motion36Release/20261218-Motion36Release.zip",
+  "sha256": "9cf10338a474f3cd6064df677f38a0c474e4402d0ed7a818c0b72020b732f11e",
+  "manifest_sha256": "a86e7b3b1004a4a10a93447810c6cd76344fa68f80378381a45ce6b62f94759e",
+  "roles": [
+    "roen",
+    "amemori_sumiha",
+    "yeh_chengxi"
+  ],
+  "preview_only_equipment": true,
+  "restore_test": {
+    "main_and_lod_runs": 6,
+    "scenes_per_run": 38,
+    "passed": true
+  },
+  "source_adoptions": {
+    "roen": {
+      "version": "20261217-roen-motion26",
+      "sha256": "024477b93297f7a981498b5ce1b9a61ac828f775bb7cdbfec65a8fb4e9b821bc"
+    },
+    "amemori_sumiha": {
+      "version": "20261215-amemori-profile",
+      "sha256": "0b8b6ee0bf63a527a5fc0588b2897c53dd94567d5b3fce3377972dad27a67636"
+    },
+    "yeh_chengxi": {
+      "version": "20261217-yeh-motion26",
+      "sha256": "cf96704c2223f873081f2688583ef664f40d75ea4ad340eb4926b2d6ee4791e4"
+    }
+  }
+}

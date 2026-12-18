@@ -1,41 +1,36 @@
-# 動作來源與部位驗證
+# Motion provenance and physical checks
 
-## 選路
+## Choose inputs
 
-- 指定真人全身重製或禁止沿用舊動畫，先[隔離輸入](full-body-mocap.md#隔離輸入)。核准共用動捕庫才走[共用重定向](mocap-retarget.md)。
-- 新編看[角色表演](motion-and-clearance.md#遊戲動作的逐段參考與角色表演)。沿版修正先盤點真正缺軌、鎖死或錯相的片段，保護其他曲線、端點與事件。
+When full-body human reconstruction or isolation is required, follow [input isolation](full-body-mocap.md). Use [shared retargeting](mocap-retarget.md) only for approved sources. For new actions see [performance](motion-and-clearance.md). For repairs identify missing, frozen or mistimed regions and protect unrelated curves, endpoints and events.
 
-## 來源表
+<a id="&#20358;&#28304;&#34920;"></a>
+## Source mapping
 
-以實際片段 ID 為鍵，核對大小寫、別名及轉場用途。未知 ID 報錯，避免把「翻滾回站」套成攻擊。逐段填 mapping.json。
+Key `mapping.json` by exact clip ID. Resolve case, aliases and transitional uses. Reject unknown IDs. Do not map a roll recovery to an attack.
 
-| 欄位 | 內容 |
-|---|---|
-| file、sha256、source_fps、start0、end0 | 原檔及零起算區間，回讀核對雜湊、幀率與範圍。另記出處、授權、演員、軸系及關節順序 |
-| match | 同類實錄、跨動作改編、設計或展示定格。記裁切、重定時、鏡像、混合及接觸修正，統計不同原檔和重複區間 |
-| regions | 分根髖、軀幹、頭頸、肩肘、手腕、手指、腿足標出實錄、靜態、解算、推導或手調。影片與研究列為參照，未知演員性別與缺少的訊號明列缺證 |
+- Verify `file`, `sha256`, `source_fps`, `start0` and `end0` against the source. Record origin, license, actor, axes and joint order.
+- In `match` distinguish direct capture, cross-task adaptation, designed motion and display poses. Record cropping, timing, mirroring, blending, contact edits and reused ranges.
+- In `regions` distinguish captured, static, solved, inferred and keyed root, hips, trunk, neck, head, shoulders, elbows, wrists, fingers, legs and feet. Label research and video as references. Mark unknown performer details and missing signals.
 
-執行 `python tools/acg-character/motion_source_coverage.py 主版.glb LOD1.glb mapping.json report.json`。工具比對第一套 skin 的骨名、片段與骨骼軌。僅支援 LINEAR 骨骼通道，局部四元數最大差角超過 0.01° 記為活動。完整匹配指骨名，避免把 Fringe 算作 Ring。活動數不代表世界位移、真人來源或自然度。
+Run `python tools/acg-character/motion_source_coverage.py main.glb lod1.glb mapping.json report.json`. It compares first-skin bone names, clips and LINEAR skeletal channels. Local rotation changes above 0.01 degrees count as activity. Match complete digit names to avoid classifying Fringe as Ring. Activity alone cannot prove world motion, provenance or natural movement.
 
-## 手指
+## Fingers
 
-1. 分左右手核對骨鏈、實際頂點權重及曲線，分開列無軌、常數、已活動與單幀展示。依[骨架動作規格](../../../../docs/pipeline/characters/skeleton_actions.md)核對事件語意、幀率及起算幀。放手對齊釋放事件，解鎖不代表接觸。無道具網格時分列腕掌推導、掛點與未驗的實物接觸。單幀展示預設保留，若要求全段皆動，保持展示姿勢並另記延長時長。
-2. 有骨有權重時補缺軌，已有軌若反折、突跳、錯相或抓放失配，局部修正並保留合理靜止。缺分節才保留原骨序，按指長加入近端、遠端指間關節，拇指另設指間關節，更新反綁定矩陣及分區蒙皮。
-3. 依握持、觸碰、投擲或放鬆選真人試次，記物件、目標側、執行手、試次及接觸時間。目標左右不代表慣用手。拇指至四指的距離可重定時並分攤為相對綁定的分節角，明列推導與手調，禁止當作逐節動捕。
-4. 先在全身動作對照肩肘、腕掌換向與接觸事件，按局部骨軸查拇指對掌、其餘四指屈伸與指節連動，避免五指套同一曲線。再固定腕部，比對各指末節高權重代表頂點的蒙皮後軌跡，檢查掌面、指縫、手套、握物及放手。身體或片長改變時，重對閉合與承重相位，循環首尾重合的樣本只算一次。
+Check both hands against the [event specification](../../../../docs/pipeline/characters/skeleton_actions.md). Separate absent tracks, constants, activity and single-frame poses. Preserve intentional stillness. Extend display poses only when requested and record timing. Repair joint order, inverse binds and regional weights if phalanges are missing. Keep existing bone order and respect thumb anatomy.
 
-## 持物與轉場
+Record object, target side, acting hand, trial and contact time. Do not infer dominance from target side. Label angles inferred from thumb-to-finger distances. Check opposition, knuckle sequence and distal motion in local axes. Verify skinned high-weight fingertip trajectories relative to a fixed wrist and in whole-body motion. Recheck closure and load phases after timing or proportion changes. Count a duplicate loop endpoint once.
 
-持物動作必讀[真人操作與工具動力學](human-tool-motion.md)。先逐項查真人，再把手腕、前臂、五指、實物軌跡、重量、慣性和反作用力對照及缺證記入動作短表。
+<a id="&#25345;&#29289;&#33287;&#36681;&#22580;"></a>
+## Held objects and transitions
 
-1. **先列測試範圍**　從 Drive 全角色接手索引核對同版模型、腳本、動作及紀錄。查專案骨架動作規格、實際骨軌與事件，再查各武器的真人操作或動捕參考，記來源、慣用手、握位、負重、發力及回復。缺參考不猜角度。三位角色共同試裝時，洛恩、葉澄汐、雨森澄葉各自展示主版和 LOD1，分角平行修正後再整合複測。維持奧術式全身與原神式臉部，依性格選色，避免全員高對比互補色。
-2. **載入實物**　從 Drive 專案 procedural_gear_tryon 取程序化裝備和 field_tools 生活道具，生活技能配專案宙獸或招式。只在獨立展示層掛載，不寫回角色、採用版或存檔。逐角驗雙手武器無盾且兩手落在同一實物的指定區段，雙持單手武器左右獨立攻擊，單手武器加盾依實際握把或臂帶承力。核對盾緣、背帶、護手、柄尾、刃、工具頭及裝備互撞。逐手逐指驗拇指對掌、虎口、各指關節和指腹，查張手到承重再到放手的輪廓與權重。洛恩加看拇指尖受掌骨殘留牽拉。
-3. **解算與校準**　以左右各自中立姿勢、局部骨軸、真人參考與角色骨長校準可用活動範圍。量手相對前臂的屈伸、橈尺偏及軸向旋轉，考慮聯合姿勢、速度及負重。旋前旋後由前臂帶動，肩肘分攤方向改變。連續化四元數符號，查峰值、角速度突變、翻轉及網格塌陷，連同輔助骨和分段蒙皮複查。超限先改站位、握點、肘向、肩或步法，重解雙臂，禁止強扭腕、拉長骨或移動道具掩蓋不可達。握點誤差為零仍須驗實際表面。
-4. **找穿越**　在動畫混合、IK、表情、權重及碰撞回應全部求值後，以相同世界座標檢查人體自交、實物對全身及裝備彼此。含被衣服遮住的皮膚、另一手及握持側前臂。代理只篩查，複核三角面交叉、內含及高速掃掠。貼合可接受。只有已確認握持區間內、握持手的手指對其握把才可逐筆判定微穿，記指別、面區、深度、範圍、時段與近照，按實物比例複核。無法判斷程度列待驗。禁止整手排除、用指尖豁免掌面、把指間自穿算成微穿，或以隱藏、短暫、鏡頭遠作為通過理由。未持握、放手後、武器飛行或盾帶接觸均無此例外。
-5. **重現任意時點**　列所有合法起訖、換裝及取消區間。從實際輸出姿勢進入下一動作，涵蓋收握、命中、放手、回復、循環接縫、重觸發及混合途中再次打斷。掃各可觸發幀並補事件前後、隨機子幀與高速區間連續碰撞檢查。記種子、起訖時間、混合權重、最差幀和失敗物件對。隨機抽樣不能證明任意時間安全，未覆蓋範圍留待驗。修後重播原失敗時點、鄰幀及原本乾淨對照，再驗所有受影響組合。逐項記錄實物、人體、腕部與裝備結果，不用局部握姿取代整合回放。
+1. Read [human operation and loads](human-tool-motion.md). For three-character requests cover Roen, Yeh Chengxi and Amemori Sumiha on main and LOD1. When delegated, assign independent character directories, freeze changes and rerun the shared integration. Preserve Arcane-style bodies, Genshin-style faces and personality-specific palettes without forcing strong complementary colors.
+2. Use Drive `procedural_gear_tryon` and `field_tools` geometry. Pair life skills with project creatures or moves. Mount in a disposable preview only. Never write demo equipment to the character, adopted version or player save. For two-handed actions both hands grip separate zones on one object with no shield. Exercise dual attacks independently and weapon plus shield with the correct handle or arm strap.
+3. Calibrate local axes and neutral poses separately. Measure wrist flexion, deviation and twist relative to the forearm under load. Let the forearm pronate and supinate. Share reach with elbow, shoulder, torso and stance. Test combined extremes and angular velocity. Never stretch bones, force the wrist or detach the tool to hide an unreachable target.
+4. Evaluate after blending, IK, morphs, skinning and collision response in the same world space. Test skin against skin, equipment against equipment and all held parts against the entire body, including shield rim, straps, guard, pommel, tool head, covered skin and the opposite hand. Proxies only locate candidates. Test triangle crossing, containment and fast swept paths.
+5. Evaluate human self-crossings under the [body overlap policy](human-deformation.md#body-overlap). Reject held-object penetration. The only held-object exception is minute local overlap of an actively gripping digit with its own assigned handle patch. Review each instance with side, digit, surface, depth, extent, time and close-up at scale. Exclude palms, wrists, forearms, other fingers, shield straps, blades, release and flight. Never waive whole meshes, unseen or brief events. Surface contact is allowed. Unresolved contacts stay pending.
+6. Enumerate legal ordered transitions, loadout changes and cancel windows. Start from actual output including grip, impact, release, recovery and loop seams. Interrupt again during blending. Cover each trigger frame, event boundaries, random subframes and fast continuous sweeps. Save seed, times, blend weights, worst frame and object pair. Replay failures, neighbors and clean controls before rerunning affected combinations. Random sampling cannot certify arbitrary timing.
 
-## 泳姿與攀爬
+## Swimming and climbing
 
-- 自由式先定前向與水面，逐手以髖部為原點，比較後推與前移時的高度、肘部帶動、胸髖滾轉和打腿時序。後推應低於空中回臂。潛泳、踩水及待機依各自泳姿驗證。另測控制器方向及水面。
-- 攀爬把雙手高度、肘屈曲、指節開合與足底支撐放在同一時間軸。伸手鬆指，到點握緊，承重下拉屈肘，移重後釋放。另測岩點鎖定、滑移及牆距。
-- 陸上模擬泳姿、遊具攀爬應標明改編。缺實際水域或岩面驗證時保留限制。不得照搬其他角色的角度、幀偏移或動作時長。
+For freestyle compare hip-relative pull and recovery heights, elbow lead, torso roll and kicks in a defined water plane. Check submerged pull below recovery. Test other strokes, controller direction and waterline separately. For climbing align relaxed reach, closure, loaded elbow pull, weight transfer, release and foot support. Check slipping, hold lock and wall distance. Label dry-land or playground adaptations and missing environment tests. Recalibrate angles, offsets and durations for each character.
