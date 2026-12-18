@@ -78,6 +78,8 @@ def serve(handler, home=False):
     ("if(!asset)return;","if(!asset||!window.inFitting)return;"),
     ("const k=$('hero').value;selectedSubject='chr_protagonist_'+k;","const k=$('hero').value;selectedSubject='chr_protagonist_'+k;window.enterRoom(k);"),
     ("if(!asset||k!==$('hero').value)return;","if(!asset||k!==$('hero').value||!window.inFitting)return;"),
+    (" choose(current);\n}"," await choose(current);\n}"),
+    ("$('info').textContent=title+'　/　'+desc;", "$('info').textContent=title;"),
     ("open().catch(fail);\n})();","window.openRoom=open;window.leaveGear=()=>{++seq;active=null;window.trial=null;closeUp=false};\n})();")]
   else:
    s=files[path].read_text(encoding='utf8')
