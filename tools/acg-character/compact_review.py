@@ -11,6 +11,41 @@ IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
 MEDIA = {".mp4", ".webm", ".mov", ".gif"}
 
 
+# Counts come from the reviewed technical report. A missing count is not zero.
+MOTION_CHECKS = ("body_crossings", "wrist_violations", "finger_faults")
+HELD_CHECKS = ("held_body_crossings", "grip_faults", "equipment_faults")
+
+
+def motion_template():
+    return dict.fromkeys((*MOTION_CHECKS, *HELD_CHECKS, "held", "finger_exceptions",
+                          "wrist_reference", "switches", "mesh", "loadouts", "exception_evidence"))
+
+
+def motion_status(data):
+    if not isinstance(data, dict):
+        return "待驗"
+    checks = MOTION_CHECKS + HELD_CHECKS
+    for key in checks:
+        value = data.get(key)
+        if type(value) is int and value > 0:
+            return "待修"
+    held = data.get("held")
+    if type(held) is not bool:
+        return "待驗"
+    counts = MOTION_CHECKS + (HELD_CHECKS + ("finger_exceptions",) if held else ())
+    if any(type(data.get(k)) is not int or data[k] < 0 for k in counts):
+        return "待驗"
+    if not held and any(data.get(k) is not None for k in (*HELD_CHECKS, "finger_exceptions")):
+        return "待驗"
+    if not all(words(data.get(k)) for k in ("wrist_reference", "switches", "loadouts")):
+        return "待驗"
+    if data.get("mesh") != "evaluated":
+        return "待驗"
+    if held and data["finger_exceptions"] and not words(data.get("exception_evidence")):
+        return "待驗"
+    return "通過"
+
+
 def add_review(commands):
     p = commands.add_parser("review", help="Prepare or verify the current character review")
     p.add_argument("role")
@@ -83,6 +118,7 @@ def review(args):
                     review={k: dict(result="pending", note="") for k in fields})
         if args.prepare == "motion":
             data["review"]["playback"]["watched_1x"] = False
+            data["motion_checks"] = motion_template()
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = staged_json(path, data)
         try:
@@ -113,6 +149,11 @@ def review(args):
             return "待驗"
         return "通過"
     results = {key: status(key) for key in (*art, "technical")}
+    if card["scope"] == "motion":
+        checks = motion_status(card.get("motion_checks"))
+        if checks == "待修" or results["technical"] == "通過":
+            results["technical"] = checks
+        print("人體、腕部與握持", checks)
     if args.release and card["coverage"] != "full" and results["technical"] == "通過":
         results["technical"] = "待全驗"
     print("美術", *(f"{k}={results[k]}" for k in art), "技術", results["technical"], card["coverage"])

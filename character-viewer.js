@@ -17,6 +17,7 @@ const icons = {
   scarf:'M5 5h14v5H5z M14 10v10l-3-2-3 2V10',
   jewellery:'M12 3l7 8-7 10-7-10z M5 11h14 M8 7l4 14 4-14',
   crown:'M4 7l4 4 4-6 4 6 4-4-2 11H6z',
+  walk:'M14 2a2 2 0 1 0 .01 4A2 2 0 0 0 14 2 M6 13V9l6-2 3 5 4 1 M12 7l-2 8-4 6 M10 14l5 3 1 5',
   run:'M15 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M6 11l4-4 5 1 2 5h4 M13 8l-4 6 6 2-1 5 M9 14l-3 5H3',
   roll:'M4 13a8 8 0 1 1 4 6 M3 8l1 5 5-2 M10 14l3-5 3 5z',
   jump:'M12 3v6 M9 6l3-3 3 3 M5 14l5-2 3 2 4-2 M10 12l1 6-5 2 M11 18l5 2 3-2',
@@ -97,13 +98,24 @@ const garments = {
   censer:["香爐吊飾","jewellery",/^(?:Censer|Suspension jade)/i],
 };
 function selectMotion(id) {
+  if (asset?.cycles && state.motion === id) return;
+  // Keep the pose actually on screen, including an interrupted transition.
+  const from = views.find(view => view.id === id && view.drawn) || views.find(view => view.drawn);
+  const previous = from && asset?.cycles ? snapshotPose(from, true) : views[0]?.transition;
   state.motion = id;
-  orbitStarted = 0;
+  orbitStarted = previous ? orbitStarted - clock : 0;
   buildViews();
+  for (const view of views) {
+    if (!previous || !view.clip) continue;
+    view.transition = previous;
+    // Give a new roll or jump time to take the outgoing pose before lift-off.
+    view.leadIn = asset.cycles.has(view.clip.name) ? 0 : switchSeconds / 2;
+  }
   rememberView();
 }
 
 const motions = {
+  walk:["走路","walk",["chr_walk","walk","walking"]],
   run:["跑步","run",["chr_run","run","running"]],
   roll:["翻滾（鏡頭跟隨）","roll",["chr_roll_dodge","roll_dodge","roll","dodge_roll"]],
   rollIdle:["翻滾接待機","roll",["roll_to_standing_idle"]],
@@ -490,7 +502,41 @@ function createView(id, clip) {
     action.clampWhenFinished = true;
     action.play();
   }
-  return {id, clip, scene, clone, camera, mixer, meshes, bones, root, restRoot,skeletons};
+  return {id, clip, scene, clone, camera, mixer, meshes, bones, root, restRoot, restRootLocal:root?.position.clone(), skeletons};
+}
+
+// A viseme and an expression can drive the same jaw displacement.
+// Use the face's budget for all primitives, including eyes with fewer targets.
+const mouthTargets = new Set([
+  "Viseme_A", "Viseme_I", "Viseme_U", "Viseme_E", "Viseme_O", "Viseme_MBP",
+  "Smile", "Surprise", "Angry", "Sad", "JawOpen"
+]);
+function prepareMouthDraw(view) {
+  const parts = view.mouthParts ||= view.meshes.flatMap(({mesh}) => {
+    if (!mesh.morphTargetInfluences) return [];
+    const indices = Object.entries(mesh.morphTargetDictionary || {})
+      .filter(([name]) => mouthTargets.has(name)).map(([,i]) => i);
+    return indices.length ? [{mesh, indices}] : [];
+  });
+  let total = 1;
+  for (const {mesh, indices} of parts) {
+    if (indices.length !== mouthTargets.size) continue;
+    let sum = 0;
+    for (const i of indices) sum += Math.max(0, mesh.morphTargetInfluences[i]);
+    total = Math.max(total, sum);
+  }
+  if (total === 1) return;
+  const saved = [];
+  for (const {mesh, indices} of parts) {
+    const weights = mesh.morphTargetInfluences;
+    saved.push([mesh,weights]);
+    const next = weights.slice();
+    for (const i of indices) if (next[i] > 0) next[i] /= total;
+    mesh.morphTargetInfluences = next;
+  }
+  return () => {
+    for (const [mesh, weights] of saved) mesh.morphTargetInfluences = weights;
+  };
 }
 
 // r128 has four shader slots when morph normals are enabled, or eight for positions alone.
@@ -904,6 +950,9 @@ async function loadModel(source) {
     const nextAsset = await inspectAsset(gltf);
     if (revision !== loadRevision) { disposeModel(nextAsset.model); nextAsset.variantSources.forEach(disposeModel); nextAsset.meshInfo.forEach(e => e.alternateMaterial?.dispose()); return; }
     nextAsset.surface = surfaceSource(gltf,data);
+    nextAsset.limitMouth = gltf.parser.json.asset.extras?.mouthBlendLimit === 1;
+    const cycles = gltf.parser.json.asset.extras?.cyclicClips;
+    if (!nextAsset.surface && Array.isArray(cycles)) nextAsset.cycles = new Set(cycles);
     renderer.toneMapping = nextAsset.surface ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
     renderer.toneMappingExposure = nextAsset.surface ? .85 : 1;
     asset = nextAsset;
@@ -947,6 +996,104 @@ async function loadModel(source) {
 }
 
 function resetCamera() { yaw = pitch = 0; zoom = 1; orbitStarted = clock; rememberView(); }
+// Clones of the same asset have identical bone and mesh order. Capture local
+// transforms so rotations follow the shortest arc without shortening limbs.
+function snapshotPose(view, camera = false) {
+  const pose = {
+    bones: Array.from(view.bones.values(), bone => ({
+      position: bone.position.clone(), quaternion: bone.quaternion.clone(), scale: bone.scale.clone()
+    })),
+    weights: view.meshes.map(({mesh}) => mesh.morphTargetInfluences?.slice())
+  };
+  if (camera) {
+    pose.eye = view.camera.position.clone();
+    pose.facing = view.camera.quaternion.clone();
+  }
+  return pose;
+}
+
+function blendPose(view, pose, amount) {
+  const rotation = new THREE.Quaternion();
+  let i = 0;
+  for (const bone of view.bones.values()) {
+    const target = pose.bones[i++];
+    bone.position.lerp(target.position, amount);
+    if (amount === 1) bone.quaternion.copy(target.quaternion);
+    else {
+      // Float32 keys can have length just above one. Without normalization
+      // slerp can mistake distinct, near-parallel rotations for identical keys.
+      rotation.copy(target.quaternion).normalize();
+      bone.quaternion.normalize().slerp(rotation, amount);
+    }
+    bone.scale.lerp(target.scale, amount);
+  }
+  view.meshes.forEach(({mesh}, index) => {
+    const source = pose.weights[index];
+    if (!source) return;
+    const values = mesh.morphTargetInfluences;
+    for (let j = 0; j < source.length; j++) values[j] += (source[j] - values[j]) * amount;
+  });
+}
+
+function smoothMotion(t) {
+  return t * t * (3 - 2 * t);
+}
+
+const switchSeconds = .20;
+const recoverySeconds = .24;
+
+function sampleMotion(view, elapsed) {
+  // The mixer skips unchanged tracks. Restore their unblended values first.
+  if (view.rawPose) {
+    blendPose(view, view.rawPose, 1);
+    view.rawPose = null;
+  }
+  const {clip, mixer} = view;
+  const duration = clip.duration;
+  const periodic = asset.cycles.has(clip.name);
+  const time = Math.max(0, elapsed - (view.leadIn || 0));
+  const phase = duration > 0 ? time % (periodic ? duration : duration + 2 * recoverySeconds) : 0;
+  const action = mixer.existingAction(clip);
+  function seek(t) {
+    action.paused = false;
+    action.enabled = true;
+    mixer.setTime(t);
+    // In the preview the camera follows planar travel. Use that same frame
+    // of reference when mixing a travelling roll with an in-place pose.
+    if (view.root?.name === "Root" && !periodic && /roll|_dash|dodge_miss/i.test(clip.name)) {
+      view.root.position.x = view.restRootLocal.x;
+      view.root.position.z = view.restRootLocal.z;
+    }
+  }
+  if (phase > duration) {
+    if (!asset.neutralPose) {
+      const idle = createView("idle", asset.clips.idle);
+      idle.mixer.setTime(0);
+      asset.neutralPose = snapshotPose(idle);
+      idle.mixer.uncacheRoot(idle.clone);
+      idle.skeletons.forEach(skeleton => skeleton.dispose());
+    }
+    const u = (phase - duration) / recoverySeconds;
+    seek(u < 1 ? duration : 0);
+    view.rawPose = snapshotPose(view);
+    blendPose(view, asset.neutralPose, smoothMotion(1 - Math.abs(1 - u)));
+  } else {
+    // Match the zero velocity at both ends of the recovery blend.
+    const edge = Math.min(.06, duration / 2);
+    const gap = Math.min(phase, duration - phase);
+    if (!periodic && gap < edge) {
+      const u = gap / edge;
+      const eased = gap * u * (2 - u);
+      seek(phase < edge ? eased : duration - eased);
+    } else seek(phase);
+  }
+  if (view.transition && elapsed >= switchSeconds) view.transition = null;
+  if (view.transition) {
+    view.rawPose ||= snapshotPose(view);
+    blendPose(view, view.transition, 1 - smoothMotion(elapsed / switchSeconds));
+  }
+}
+
 function clipTime(view, elapsed) {
   if (view.clip.duration <= 0) return 0;
   if (view.id !== "squat" || view.clip.name.toLowerCase() !== "chr_getup") return elapsed % view.clip.duration;
@@ -1042,7 +1189,9 @@ function draw(now) {
     const rect = view.tile.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) continue;
     let sample;
-    if (view.clip) {
+    if (view.clip && asset.cycles) {
+      sampleMotion(view, clock);
+    } else if (view.clip) {
       const action = view.mixer.existingAction(view.clip);
       action.paused = false;
       action.enabled = true;
@@ -1057,18 +1206,26 @@ function draw(now) {
     }
     view.clone.updateMatrixWorld(true);
     frameCamera(view,rect.width / rect.height,sample);
+    if (view.transition) {
+      const previous = 1 - smoothMotion(clock / switchSeconds);
+      view.camera.position.lerp(view.transition.eye, previous);
+      view.camera.quaternion.slerp(view.transition.facing, previous);
+    }
+    view.drawn = true;
     renderer.setViewport(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
     renderer.setScissor(rect.left-left,bottom-rect.bottom,rect.width,rect.height);
+    const restoreMouth = asset.limitMouth && prepareMouthDraw(view);
     const restores = [];
     try {
       for (const entry of view.meshes) {
         const restore = (view.surface && poseSurface(entry,view.surface,sample)) || prepareMorphDraw(entry);
         if (restore) restores.push(restore);
       }
-      if (!creatureId.test(selectedSubject || "")) view.clone.traverseVisible(CharacterStyle05.apply);
+      if (!creatureId.test(selectedSubject || "")) view.clone.traverseVisible(mesh => CharacterStyle05.apply(mesh, selectedSubject));
       renderer.render(view.scene,view.camera);
     } finally {
       for (const restore of restores) restore();
+      if (restoreMouth) restoreMouth();
     }
   }
 }

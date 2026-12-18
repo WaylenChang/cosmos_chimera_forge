@@ -48,6 +48,8 @@ SHARED_FILES = tuple(map(Path, (
     "tools/acg-character/character_unity_freshness.py",
     "tools/acg-character/character_face.py",
     "tools/acg-character/character_rig.py",
+    "tools/acg-character/human_deformation.py", "tools/acg-character/test_human_deformation.py",
+    "tools/acg-character/arm_sections.py", "tools/acg-character/rebake_character_fabric.py",
     "tools/acg-character/character_wardrobe.py",
     "tools/acg-character/character_variant.py",
     "tools/acg-character/character_face_transfer.py",

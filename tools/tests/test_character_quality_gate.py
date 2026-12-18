@@ -212,6 +212,18 @@ class CharacterQualityGateTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.inspection_rows(self.rubric, ["wardrobe"], {"wardrobe": owners | conflict})
 
+    def test_historical_source_chapters_require_exact_archive(self):
+        old = gate.RUBRIC.with_name("quality-rubric-v8-original.json")
+        self.card["rubric_sha256"] = gate.digest(old)
+        inventory = json.loads((self.path.parent / self.card["inventory"]).read_bytes())
+        rows = gate.inspection_rows(json.loads(old.read_bytes()), self.card["items"], inventory)
+        for key, row in self.card["review"].items():
+            row["criteria"] = gate.review_criteria(rows[key])
+        self.assertEqual(self.result(), 0)
+        self.card["rubric_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "Rubric changed"):
+            self.result()
+
     def test_section_sources_resolve_and_cover_subject_chapters(self):
         base = gate.RUBRIC.parents[1]
         chapters = {}

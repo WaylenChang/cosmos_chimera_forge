@@ -273,6 +273,13 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
     card = json.loads(card_path.read_text(encoding="utf-8-sig"))
     require(card.get("version") == rubric["version"], "Earlier or unknown rubric version; create a new card and reassess the evidence")
     catalog = rubric["items"]
+    # Historical cards bind their source chapter names as well as their scores.
+    if rubric_path == RUBRIC and card["rubric_sha256"] != digest(RUBRIC):
+        archived = RUBRIC.with_name("quality-rubric-v8-original.json")
+        if archived.is_file() and card["rubric_sha256"] == digest(archived):
+            print("舊版章節複查，未驗證現行動作規則")
+            return check(card_path, json.loads(archived.read_bytes()), explain, snapshot,
+                         rubric_path=archived, phase=phase)
     require(card["rubric_sha256"] == digest(rubric_path), "Rubric changed; review again")
     phase = phase or card.get("phase", "all")
     require(phase in {"local", "publish", "all"}, "Invalid review phase")

@@ -60,7 +60,7 @@
       "name": "逐條設定與實作位置",
       "sources": [
         "references/remake.md#鎖定角色與畫面",
-        "SKILL.md#先做一組能驗證的樣本",
+        "SKILL.md#按任務選讀",
         "references/character-production.md#新建角色的處理順序"
       ],
       "criteria": [
@@ -85,7 +85,7 @@
       "parent": "reference",
       "name": "參考庫來源、選樣與適用範圍",
       "sources": [
-        "SKILL.md#先做一組能驗證的樣本"
+        "SKILL.md#按任務選讀"
       ],
       "criteria": [
         "列出實際使用的庫版本、章節、樣本 ID、適用部位與缺項；核對零污染、年齡體型分布及力學單位、材料、參數依據。"
@@ -110,7 +110,7 @@
       "parent": "reference",
       "name": "來源、版本與保留要求",
       "sources": [
-        "SKILL.md#接手與選路",
+        "SKILL.md#接手",
         "references/character-production.md#建立基準、精修與交付驗收"
       ],
       "criteria": [
@@ -421,7 +421,8 @@
         "references/body-and-wardrobe.md#分件製作與穿戴後的組裝",
         "references/motion-and-clearance.md#多層服裝接觸",
         "references/body-and-wardrobe.md#換裝與空身素體實測",
-        "references/character-fit.md#裁片、靴面與紋路"
+        "references/character-fit.md#裁片、靴面與紋路",
+        "references/body-and-wardrobe.md#服裝骨骼權重"
       ],
       "criteria": [
         "各槽保持其餘件穿著，卸下、換入相容件、動作後換回；逐格式核對底層網格、貼圖、遮體及其餘件。"
@@ -523,9 +524,16 @@
       "parent": "motion",
       "name": "動作功能與實際播放入口",
       "sources": [
-        "SKILL.md#先做一組能驗證的樣本",
+        "SKILL.md#按任務選讀",
         "references/motion-and-clearance.md#遊戲動作的逐段參考與角色表演",
-        "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因"
+        "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因",
+        "SKILL.md#動態驗收",
+        "references/motion-preview.md#成品原速回放",
+        "references/motion-source-coverage.md#選路",
+        "references/motion-source-coverage.md#來源表",
+        "references/motion-source-coverage.md#泳姿與攀爬",
+        "references/full-body-mocap.md#隔離輸入",
+        "references/full-body-mocap.md#重建與核對"
       ],
       "criteria": [
         "列翻滾、跳躍、奔跑、蹲下、站姿待機五功能的實際 ID、來源、時長、幀率與入口；蹲下起立與低姿待機分開，缺少功能須留缺項。展示定格另列。"
@@ -580,7 +588,11 @@
       "sources": [
         "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因",
         "references/motion-and-clearance.md#服裝問題幀與動作切換",
-        "SKILL.md#先做一組能驗證的樣本"
+        "SKILL.md#按任務選讀",
+        "references/human-deformation.md#校準與定位",
+        "references/human-deformation.md#依根因修正",
+        "references/human-deformation.md#人體交叉檢查",
+        "references/human-deformation.md#增量複驗與凍結"
       ],
       "criteria": [
         "只驗五項基本動作範圍內受測片段的交接，量混合長度、支撐腳、上一段通道殘留。單段循環接縫在實際片段列驗收。"
@@ -605,7 +617,9 @@
       "parent": "motion",
       "name": "持物握點與職業事件",
       "sources": [
-        "references/character-fit.md#持物、虎口與職業動作"
+        "references/character-fit.md#持物、虎口與職業動作",
+        "references/motion-source-coverage.md#手指",
+        "references/motion-source-coverage.md#持物與轉場"
       ],
       "criteria": [
         "比對掌側、虎口、指腹與握柄有號距離，逐幀查道具相對掌骨、另一手操作、事件及收納狀態。"
@@ -736,7 +750,7 @@
       "name": "可攜依賴、重建與獨立重開",
       "sources": [
         "references/remake.md#單一 GLB 的結構檢查",
-        "SKILL.md#驗收、發布與交接"
+        "SKILL.md#交付"
       ],
       "criteria": [
         "另開交付目錄，驗依賴、相對 URI、圖檔、共享來源及可獨立載入。輸出外觀和播放差異歸重匯一致性。"
@@ -811,7 +825,7 @@
       "name": "使用者驗收入口與版本",
       "sources": [
         "references/motion-preview.md#互動式 2D／3D 展示",
-        "SKILL.md#驗收、發布與交接"
+        "SKILL.md#交付"
       ],
       "criteria": [
         "從本機清單重載並核對實際 GLB、對照圖與套裝／動作切換；指定只用 Blender 時，重開驗收場景、鏡位及幀號。"
@@ -835,8 +849,8 @@
       "parent": "delivery",
       "name": "發布讀回與可回復留存",
       "sources": [
-        "SKILL.md#接手與選路",
-        "SKILL.md#驗收、發布與交接"
+        "SKILL.md#接手",
+        "SKILL.md#交付"
       ],
       "criteria": [
         "核對獲授權的現用路徑、目錄同步、整組大小與雜湊；讀回成功後才按留存要求撤出舊版。"
@@ -861,7 +875,7 @@
       "parent": "delivery",
       "name": "多人共用 Blender 驗收場景",
       "sources": [
-        "SKILL.md#驗收、發布與交接",
+        "SKILL.md#交付",
         "references/motion-preview.md#多角色同動作比較"
       ],
       "criteria": [
@@ -888,8 +902,8 @@
       "name": "問題追溯、保留項與複驗",
       "sources": [
         "references/remake.md#結構、穿戴與運動",
-        "SKILL.md#驗收、發布與交接",
-        "SKILL.md#先做一組能驗證的樣本",
+        "SKILL.md#交付",
+        "SKILL.md#按任務選讀",
         "references/character-production.md#建立基準、精修與交付驗收",
         "references/character-production.md#局部修改後的全身複查"
       ],
@@ -944,7 +958,7 @@
       "sources": [
         "references/remake.md#最小交付紀錄",
         "references/character-production.md#新建角色的處理順序",
-        "SKILL.md#驗收、發布與交接"
+        "SKILL.md#交付"
       ],
       "criteria": [
         "保存底座版本、形變參數、曲線控制點、截面、厚度、原點及左右差異；依來源重建後，以原地標核對位置與剪影。"

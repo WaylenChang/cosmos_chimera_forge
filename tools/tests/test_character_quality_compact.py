@@ -52,12 +52,47 @@ class ShortReview(unittest.TestCase):
 
     def test_original_speed_is_separate(self):
         self.prepare("motion")
+        self.card["motion_checks"].update(body_crossings=0, wrist_violations=0, finger_faults=0,
+                                          held=False, wrist_reference="rest vs. walk", switches="walk to run",
+                                          mesh="evaluated", loadouts="unarmed gait")
+        self.save()
         self.assertEqual(self.run_gate("review", "hero", "--release"), 1)
         self.assertIn("playback=待驗", self.output)
         self.assertIn("技術 通過", self.output)
         self.card["review"]["playback"]["watched_1x"] = True
         self.save()
         self.assertEqual(self.run_gate("review", "hero", "--release"), 0)
+
+    def test_motion_evidence_and_grip_exception(self):
+        self.prepare("motion")
+        self.card["review"]["playback"]["watched_1x"] = True
+        self.save()
+        self.assertEqual(self.run_gate("review", "hero"), 1)
+        checks = self.card["motion_checks"]
+        checks.update(held=True, wrist_reference="arm calibration A", switches="sword to shield at 0.42s",
+                      loadouts="sword and shield", mesh="evaluated", finger_exceptions=1)
+        for key in compact.MOTION_CHECKS + compact.HELD_CHECKS:
+            checks[key] = 0
+        self.save()
+        self.assertEqual(self.run_gate("review", "hero", "--release"), 1)
+        checks["exception_evidence"] = "technical #3 right index pad on grip during hold"
+        self.save()
+        self.assertEqual(self.run_gate("review", "hero", "--release"), 0, self.output)
+        for key in compact.MOTION_CHECKS + compact.HELD_CHECKS:
+            with self.subTest(key=key):
+                checks[key] = 1
+                self.save()
+                self.assertEqual(self.run_gate("review", "hero"), 1)
+                self.assertIn("待修", self.output)
+                checks[key] = 0
+        for key, bad in [("mesh", "proxy"), ("switches", ""), ("held", False),
+                         ("wrist_reference", ""), ("finger_exceptions", -1), ("grip_faults", False)]:
+            with self.subTest(key=key):
+                old, checks[key] = checks[key], bad
+                self.save()
+                self.assertEqual(self.run_gate("review", "hero"), 1)
+                self.assertIn("待驗", self.output)
+                checks[key] = old
 
     def test_local_and_full(self):
         self.prepare()

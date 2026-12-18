@@ -3,6 +3,13 @@
 // Keep the alpha pipeline (including alphaTest and premultiplication) intact.
 window.CharacterStyle05 = (() => {
   const installed = new WeakMap(), variants = new WeakMap();
+  // Keep the authored albedo and shape language. Palette controls reflected light only.
+  const rimPalette = {
+    roen: [[.16,.23,.27],[.30,.29,.25],.34],
+    yeh_chengxi: [[.12,.29,.36],[.44,.30,.16],.64],
+    amemori_sumiha: [[.21,.16,.24],[.35,.23,.15],.44],
+    neutral: [[.19,.23,.28],[.32,.27,.23],.48]
+  };
   const fragment = `
     vec3 n05 = normalize(normal);
     vec3 l05 = normalize(mat3(viewMatrix)*vec3(-.76,.84,.54));
@@ -23,7 +30,7 @@ window.CharacterStyle05 = (() => {
       paint05 += vec3(.026,.018,.055)*smoothstep(.04,.25,lum05);
       #ifdef STYLE05_SKIN
         float cheek05 = smoothstep(.06,.62,rim05+.35*max(0.,-n05.y));
-        paint05 += vec3(.042,.036,.035)+mix(vec3(-.105,.005,.13),vec3(.087,.017,-.056),smoothstep(-.28,.42,sun05))*(.19+.72*cheek05);
+        paint05 += vec3(.042,.036,.035)+mix(vec3(-.105,.005,.13),vec3(.087,.017,-.056),smoothstep(-.28,.42,sun05))*warmth05*(.19+.72*cheek05);
       #endif
     #else
       // Rest coordinates stay attached to the surface as the camera moves.
@@ -35,10 +42,10 @@ window.CharacterStyle05 = (() => {
       float tone05 = clamp(light05+.029*stroke05,0.,1.);
       float bands05 = floor(tone05*5.+.5)/5.;
       float level05 = mix(tone05,bands05,.57);
-      paint05 = mix(vec3(lum05),base05,1.15)*mix(vec3(.39,.42,.65),vec3(1.30,1.075,.90),level05);
+      paint05 = mix(vec3(lum05),base05,1.15)*mix(mix(vec3(.45,.46,.52),vec3(.39,.42,.65),warmth05),mix(vec3(1.14,1.09,1.035),vec3(1.30,1.075,.90),warmth05),level05);
       paint05 += vec3(.025,.012,.058)+stroke05*.012;
       float edge05 = smoothstep(.19,.92,rim05);
-      paint05 += edge05*mix(vec3(.04,.61,.88),vec3(.92,.42,.13),smoothstep(-.25,.25,sun05+.18*side05));
+      paint05 += edge05*mix(shadeRim05,sunRim05,smoothstep(-.25,.25,sun05+.18*side05));
       paint05 += smoothstep(.82,1.,tone05)*vec3(.11,.071,.04)*(1.-.6*roughnessFactor);
     #endif
     paint05 *= 1.-.28*smoothstep(.78,1.,rim05);
@@ -53,31 +60,36 @@ window.CharacterStyle05 = (() => {
       return /skin|face|complexion/i.test(name) ? "skin" : "feature";
     return /skin - head|face skin/i.test(name) ? "skin" : "body";
   }
-  function apply(mesh) {
+  function apply(mesh, subject="") {
+    const role=Object.keys(rimPalette).find(id=>subject==="chr_protagonist_"+id) || "neutral";
     if (!mesh.isMesh) return;
     if (!Array.isArray(mesh.material)) tailor(mesh);
     function prepare(source) {
       if (!source?.isMeshStandardMaterial) return source;
-      const mode = classify(mesh,source);
-      if (installed.get(source) === mode) return source;
+      const mode = classify(mesh,source), key = role + "/" + mode;
+      if (installed.get(source) === key) return source;
       // Some GLBs share one skin material between the head, neck and hands.
       let material=source;
       if (installed.has(source)) {
         if (!variants.has(source)) variants.set(source,new Map());
         const cache=variants.get(source);
-        if (cache.has(mode)) return cache.get(mode);
+        if (cache.has(key)) return cache.get(key);
         material=source.clone();
-        cache.set(mode,material);
+        cache.set(key,material);
       }
-      installed.set(material,mode);
+      installed.set(material,key);
       material.toneMapped = false;
       const cached=!!mesh.geometry.attributes.styleRest;
-      material.customProgramCacheKey = () => "character05-" + mode + (cached ? "-surface" : "");
+      material.customProgramCacheKey = () => "character05-" + key + (cached ? "-surface" : "");
       material.onBeforeCompile = shader => {
         const flags = mode === "body" ? "" : "#define STYLE05_FACE\n" + (mode === "skin" ? "#define STYLE05_SKIN\n" : "");
         shader.vertexShader = (cached ? "attribute vec3 styleRest;\n" : "") + "varying vec3 rest05;\n" + shader.vertexShader.replace(
           "#include <begin_vertex>", "#include <begin_vertex>\nrest05 = "+(cached ? "styleRest" : "position")+";");
-        shader.fragmentShader = flags + "varying vec3 rest05;\n" + shader.fragmentShader.replace(
+        const [shade,sun,warmth]=rimPalette[role];
+        shader.uniforms.shadeRim05={value:new THREE.Vector3(...shade)};
+        shader.uniforms.sunRim05={value:new THREE.Vector3(...sun)};
+        shader.uniforms.warmth05={value:warmth};
+        shader.fragmentShader = flags + "uniform vec3 shadeRim05,sunRim05; uniform float warmth05; varying vec3 rest05;\n" + shader.fragmentShader.replace(
           "#include <tonemapping_fragment>", fragment + "\ngl_FragColor.rgb = outgoingLight;");
       };
       material.needsUpdate = true;
