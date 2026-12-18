@@ -37,6 +37,10 @@ class Preview(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     files={'/studio.js':room.root/'tools/character-room/studio.js'}
+    props=art/'fitting/props'
+    files['/shared/tools.json']=props/'tools.json'
+    for prop in props.glob('tryon_action_*.glb'):
+        files['/shared/'+prop.name]=prop
     for role in room.roles:
         files['/'+role+'-astra_fit.glb']=art/'fitting'/(role+'.glb')
         files['/'+role+'-astra_art.glb']=art/role/'final.glb'

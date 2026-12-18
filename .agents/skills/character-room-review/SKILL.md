@@ -5,7 +5,7 @@ description: Maintain the existing character room, test fitted GLBs and compare 
 
 # Character room review
 
-For fitting prototypes use [local reproduction](../../../docs/pipeline/characters/static-fitting.md#local-reproduction) and [integration checks](../../../docs/pipeline/characters/static-fitting.md#integration-checks). Confirm server identity before launch or reuse.
+Use the [Astra audit](../astra-fitting-audit/SKILL.md) for fitted studies. Confirm server identity before launch or reuse. Keep archived playback separate.
 
 For recorded [Motion 39 evidence](../../../docs/pipeline/characters/motion39.md), run `python -B tools/acg-character/inspect_character_room.py`. Use the [older inspector](../../../docs/pipeline/characters/motion-lessons.md#inspect-before-editing) only for Motion 36. Report source drift separately from live results.
 
@@ -16,6 +16,14 @@ For recorded [Motion 39 evidence](../../../docs/pipeline/characters/motion39.md)
 - Reconnect to one dedicated Chrome session. Use an isolated tab per probe. Check server identity, actual loaded role, LOD, clip, bone count, errors and network failures. A page returning 200 can still have a missing overlay. Reacquire the view after every selection. Wait for the intended new mount. A stale view can have a disposed mixer.
 - Test both directions between fitting and inspection. Exercise original sources and references, layer and part filters, outfit changes, split resizing, four views, arbitrary clips, orbit, pause, seek, replay and return to a held object. Verify desktop and narrow layouts. Exercise optional Drive or import routes only when available and authorized. Record untested routes.
 - For missing hair movement and loose sleeves use [secondary motion](../blender-anime-character/references/targeted-repairs.md#secondary-motion). Check actual vertex displacement and restoration at a repeated timestamp.
+
+## Fitting regressions
+
+- Compare the same bare, partial and fully dressed frame. Record the active mesh and draw range. Verify both finger motion and grip release. Treat runtime exceptions as test failures even when the runner exits successfully. See [Astra replays](../../../docs/pipeline/characters/static-fitting.md#dressed-clip-replay).
+
+- Check slot membership, actual geometry, material, draw range and parent. Verify removal, alternate, restore, partial dress, body and clothing-only modes. A successful dropdown change proves little about the rendered parts.
+- Preserve the full index buffer. A temporary grip mesh must reference the original coverage source. Reset grip draws, release state, drape and visibility on switches. Discard late loads for stale views.
+- Mount shared props outside character exports. Verify preview socket, flight parent and cleanup. Check the actual clip clock after retiming. Repeat timestamps after a backward seek.
 
 ## Compare a revision
 

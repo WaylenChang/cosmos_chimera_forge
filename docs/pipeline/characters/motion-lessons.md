@@ -1,6 +1,6 @@
 # Motion 36 evidence and recovery
 
-For independent static work, follow [input isolation](static-fitting.md#independent-art). The recovery steps below apply to existing assets and motion evidence.
+For independent static work, follow [input isolation](static-fitting.md#independent-art). The recovery steps below apply to existing assets and motion evidence. For local Astra derivatives use the [fitting handoff](static-fitting.md#local-studies) and [40b transfer lessons](astra40b-lessons.md).
 
 ## Restore the right inputs
 

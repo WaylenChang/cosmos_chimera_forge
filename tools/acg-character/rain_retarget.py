@@ -6,9 +6,10 @@ import numpy as np
 
 LIB = Path(__file__).resolve().parents[2]/'Art/_incoming/humanoid_motion_library'
 CAT = json.loads((LIB/'catalog.json').read_bytes())
+ROEN_HEAD_DROP = .033
 PROFILES = {
     # shoulder, arm height, elbow, wrist, hip width/2, hip, knee, ankle, foot width/2, head pivot
-    'roen': (.163,1.347,.342,.506,.091,.871,.492,.142,.109,1.50),
+    'roen': (.163,1.347,.342,.506,.091,.871,.492,.142,.109,1.484-ROEN_HEAD_DROP),
     'yeh_chengxi': (.148,1.323,.327,.508,.094,.883,.487,.148,.147,1.419),
     'amemori_sumiha': (.137,1.325,.321,.509,.082,.873,.491,.143,.101,1.433),
 }
@@ -102,7 +103,18 @@ class RainRig:
                 targets[side+key]=[s*x,y,z]
         for key,y in [('Spine',.974),('Chest',1.09),('UpperChest',1.197)]:
             targets[key]=[0,h+(y-.855)*(arm-h)/(.423),0]
+        if role=='roen' and 'LeftShoulderSection264' in self.ids:
+            targets.update(Neck=[0,arm+.039,-.008],Head=[0,head,0])
+        if 'LeftShoulderSection264' in self.ids:
+            from fitting_digits import targets as digit_targets
+            for side,sign in [('Left',1),('Right',-1)]:
+                targets.update(digit_targets(role,side,sign,wrist,arm))
         orig=bind.copy()
+        for k,i in enumerate(self.joints):
+            name=nodes[i]['name']
+            if 'ShoulderSection' in name:
+                sign=1 if name.startswith('Left') else -1
+                targets[name]=orig[k,:3,3]+[sign*(shoulder-.1194),arm-1.2782,0]
         for k,i in enumerate(self.joints):
             if i not in self.parent:continue
             node=nodes[i]

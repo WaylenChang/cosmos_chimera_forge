@@ -10,7 +10,7 @@ description: Coordinate isolated character art, integrate sealed studies or buil
 Choose one path before inspecting assets.
 
 - **Independent study** — Follow [isolation and sealing](../../../docs/pipeline/characters/static-fitting.md#independent-art). Stop here for static art. Give the artist only the task and approved design sheets.
-- **Fitting prototype** — [Verify the seal and rebuild a derivative](../../../docs/pipeline/characters/static-fitting.md#local-studies). Follow [integration checks](../../../docs/pipeline/characters/static-fitting.md#integration-checks).
+- **Fitting prototype** — Use the [Astra audit](../astra-fitting-audit/SKILL.md) for sealed derivatives. Test each uncovered body before transferring techniques. Preserve its design, rig scale and facial controls. Label estimated dimensions.
 - **Existing production asset** — [Resolve matching Drive inputs](../../../docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Keep review inputs read-only. Use approved designs and specifications. Exclude key art and its derivatives.
 
 <a id="&#25353;&#20219;&#21209;&#36984;&#35712;"></a>
@@ -22,6 +22,14 @@ Read only the references relevant to the change. Choose the implementation freel
 - Body and wardrobe — [Fitting](references/body-motion-fitting.md), [weights](references/body-and-wardrobe.md), [material response](references/motion-and-clearance.md). Anatomy references live in Drive `pipeline/blender-anime-character/reference-library/README.md`.
 - Local face, hair, sleeves or technique transfer — [Targeted repairs](references/targeted-repairs.md).
 - Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For integrated playback use [room review](../character-room-review/SKILL.md).
+
+## Skin and wardrobe
+
+Fit the uncovered proportions before moving a collar, headset or hood. Check surface landmarks separately from joint lengths and edge strain. Trace the visible mesh after clothing changes. See [fitting failures](../../../docs/pipeline/characters/astra40b-lessons.md#separate-geometry-from-animation).
+
+- For seamless anatomy, reconstruct the join before triangulation. Reopen the export and check connectivity, winding, normals and morph extremes. Inspect the jaw, neck and shoulders in motion. A closed surface can still fold.
+- Assign one owner to each trim piece using source groups, material and bind position. Names alone can confuse skin with gloves or hair bows with shoe ties. Move fasteners and trim with their owner in both styles.
+- Fit rigid hardware, draped panels and stretch fabric separately. Test underlying skin with coverage disabled and actual dressed visibility with it enabled. Review changes in both skin and layer intersections.
 
 ## Motion acceptance
 

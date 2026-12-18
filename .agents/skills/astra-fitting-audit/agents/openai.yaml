@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astra Fitting Audit"
+  short_description: "Check Astra fitting evidence and replay wardrobe failures"
+  default_prompt: "Use $astra-fitting-audit to verify the local fitting handoff and identify the next unresolved replay."

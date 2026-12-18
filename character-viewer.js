@@ -358,6 +358,11 @@ function classify(mesh, arjun) {
   return garment ? ["clothes",garment] : ["unspecified",""];
 }
 
+const fittingParts = {
+  inner:["內層","dressed"],middle:["中層","dressed"],outer:["外層","clothes"],
+  bottoms:["下身","waist"],hat:["帽子","crown"],footwear:["鞋襪","feet"],
+  hands:["手套與腕飾","hands"],studio_frames:["眼鏡","head"],ear:["耳環","jewellery"],pack:["背包","belt"],
+};
 async function inspectAsset(gltf) {
   const model = gltf.scene;
   model.updateMatrixWorld(true);
@@ -380,7 +385,8 @@ async function inspectAsset(gltf) {
     && definitions.some(({name}) => /^Layered sandal sole/i.test(name));
   const variants = new Map();
   const meshInfo = await Promise.all(definitions.map(async definition => {
-    const [layer,garment] = classify(definition,namedArjun);
+    const [layer,category] = classify(definition,namedArjun);
+    const garment = model.userData.rainProfile && definition.userData.wardrobeSlot || category;
     const mesh = definition.mesh;
     const {coveredBySlot,uncoveredMesh} = definition.userData;
     if (coveredBySlot && Number.isInteger(uncoveredMesh)) {
@@ -845,7 +851,7 @@ function buildViews() {
 function updateControls() {
   const clothing = state.layer === "clothes";
   const hair = state.layer === "hair";
-  const layerParts = clothing ? {full:["整套服裝"],...garments,other:["其他衣件"]} : parts;
+  const layerParts = clothing ? {full:["整套服裝"],...garments,...fittingParts,other:["其他衣件"]} : parts;
   for (const [id,button] of Object.entries(buttons).filter(([key]) => key.startsWith("part-"))) {
     const part = id.slice(5);
     button.hidden = !Object.hasOwn(layerParts,part) || (hair && !["full","head"].includes(part));
@@ -872,11 +878,15 @@ function updateControls() {
 const wardrobeLabels = {scarf:"領巾",ribbon:"髮結",hairpin:"髮夾",earrings:"耳飾",cap:"帽子",hood:"帽兜",shirt:"上衣／內搭",undershirt:"短版背心",jacket:"外套",sleeves:"袖件",skirt:"褶裙",shorts:"短褲",waistwrap:"腰繩",belt:"腰帶",bedroll:"睡墊",backpack:"背包",pouch:"腰包",legbag:"腿包",cargo:"工裝袋",watch:"腕帶",gloves:"手套",socks:"襪子",boots:"鞋靴",headphones:"耳機",console:"掌機",charm:"吊飾",cup:"掛杯",gems:"繩網寶石"};
 $("wardrobeSlot").onchange = () => {
   $("wardrobeStyle").value = asset?.outfit.get($("wardrobeSlot").value) || "original";
+  wardrobeOptions();
   rememberView();
 };
 $("wardrobeStyle").onchange = () => {
   if (!asset) return;
   const slot = $("wardrobeSlot").value, style = $("wardrobeStyle").value;
+  if (asset.model.userData.rainProfile && (state.layer==="body" || state.layer==="hair")) {
+    state.layer="dressed"; state.part="full"; zoom=1;
+  }
   asset.outfit.set(slot,style);
   for (const entry of asset.meshInfo) {
     if (entry.ownerSlot === slot) asset.outfit.set(entry.slot,style);
@@ -885,19 +895,43 @@ $("wardrobeStyle").onchange = () => {
   rememberView();
 };
 
+function wardrobeOptions() {
+  const one = asset?.model.userData.onePieceStyle;
+  const joined = one && asset.outfit.get(one.slot) === one.style;
+  const slots = $("wardrobeSlot");
+  for (const option of slots.options) {
+    if (option.value === "bottoms") option.disabled = option.hidden = !!joined;
+  }
+  if (joined && slots.value === "bottoms") {
+    slots.value = one.slot;
+    $("wardrobeStyle").value = one.style;
+  }
+  $("wardrobeStyle").options[1].textContent = one && slots.value === one.slot ? "連身旅行款" : "旅行款";
+  return joined;
+}
+
 function applyVisibility() {
+  const joined = wardrobeOptions();
+  const partial = state.layer === "dressed" && asset?.model.userData.rainProfile &&
+    ["inner","middle","outer","bottoms","footwear","hands"].some(slot =>
+      !(joined && slot==="bottoms") && asset.outfit.get(slot)==="off" && asset.meshInfo.some(e=>e.slot===slot && e.mesh.userData.wardrobeDefault!=="off"));
   for (const view of views.filter(view => view.scene)) {
     view.garmentMeshes = [];
     for (const entry of view.meshes) {
       const {mesh,layer,garment} = entry;
       mesh.visible = state.layer === "dressed" || (layer === state.layer && (layer !== "clothes" || state.part === "full" || garment === state.part));
       if (state.layer === "body" && layer === "hair" && asset.hasWardrobe) mesh.visible = true;
+      if (mesh.userData.fittingOnlyLayer) mesh.visible = (partial ? "body" : state.layer) === mesh.userData.fittingOnlyLayer;
+      if (mesh.userData.fittingOnlyLayer==="body" && mesh.visible) {
+        window.fitCoverage?.(mesh,partial,joined);
+      }
       if (entry.coveredBySlot) {
         const uncovered = state.layer === "body" || asset.outfit.get(entry.coveredBySlot) === "off";
         mesh.geometry = uncovered ? entry.uncoveredGeometry : entry.baseGeometry;
       }
       if (entry.slot) {
-        const style = entry.ownerSlot && asset.outfit.get(entry.ownerSlot) === "off"
+        const style = joined && entry.slot==="bottoms" ? "alternate"
+          : entry.ownerSlot && asset.outfit.get(entry.ownerSlot) === "off"
           ? "off" : asset.outfit.get(entry.slot) || "original";
         const geometry = style === "alternate" ? entry.alternateGeometry : entry.baseGeometry;
         if (!geometry) { mesh.visible = false; continue; }
@@ -905,6 +939,9 @@ function applyVisibility() {
         mesh.geometry = geometry;
         mesh.material = style === "alternate" ? entry.alternateMaterial : entry.baseMaterial;
         mesh.visible &&= style !== "off";
+        if (entry.slot==="hat" && asset.model.userData.rainProfile==="amemori_sumiha") {
+          mesh.visible &&= (mesh.userData.wardrobeDefault==="off") === (style==="alternate");
+        }
       }
       if (mesh.visible && state.layer === "clothes" && state.part !== "full") {
         view.garmentMeshes.push(entry);
@@ -957,6 +994,17 @@ async function loadModel(source) {
     renderer.toneMappingExposure = nextAsset.surface ? .85 : 1;
     asset = nextAsset;
     const slots = [...new Set(asset.meshInfo.map(e => e.slot).filter(Boolean))];
+    if (asset.model.userData.rainProfile) {
+      // A cap may replace the authored hair ornaments in the same head slot.
+      for (const entry of asset.meshInfo) {
+        if (entry.slot && entry.mesh.userData.wardrobeDefault !== "off") asset.outfit.delete(entry.slot);
+      }
+    }
+    asset.defaultOutfit = new Map(asset.outfit);
+    if (asset.model.userData.rainProfile && slots.includes("bottoms")) {
+      const order = Object.keys(fittingParts);
+      slots.sort((a,b) => order.indexOf(a)-order.indexOf(b));
+    }
     const labels = new Map(asset.meshInfo.filter(entry => entry.slotLabel).map(entry => [entry.slot,entry.slotLabel]));
     $("wardrobeSlot").replaceChildren(...slots.map(id => new Option(wardrobeLabels[id] || labels.get(id) || id,id)));
     const saved = preferences.versions[currentKey];
@@ -1606,7 +1654,7 @@ iconButton("sourceTools","open","選取本機 GLB、正面圖與多視圖","fold
 for (const [id,[label,icon]] of Object.entries(referenceViews)) {
   iconButton("views","view-"+id,label,icon,() => { state.view = id; showImage(); rememberView(); },false);
 }
-for (const [id,[label,icon]] of Object.entries({...parts,...garments,other:["其他衣件","clothes"]})) {
+for (const [id,[label,icon]] of Object.entries({...parts,...garments,...fittingParts,other:["其他衣件","clothes"]})) {
   iconButton("parts","part-"+id,label,icon,() => selectPart(id),false);
 }
 for (const [id,[label,icon]] of Object.entries(layers)) iconButton("layers","layer-"+id,label,icon,() => selectLayer(id),false);
