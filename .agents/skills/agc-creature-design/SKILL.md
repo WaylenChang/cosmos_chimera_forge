@@ -1,19 +1,11 @@
 ---
 name: agc-creature-design
-description: >-
-  Master SSOT router and hybrid design specification for original AGC creatures.
-  Use when designing, reviewing, or refactoring original creature concepts,
-  evolution lines, or 2D-to-3D production briefs, and route 1 primary plus up to
-  2 secondary morphology sub-skills from the agc-morph-* suite.
+description: Design original AGC creature families and evolution stages, route morphology tags and prepare production briefs.
 ---
 
-# AGC Creature Design (Master SSOT Router)
+# Creature design
 
-Single Source of Truth for designing original, production-ready AGC creatures across 2D concept art and 3D topology/rigging. Select **one Base Entity**, route **one Primary + 0–2 Secondary morphology sub-skills**, and enforce the global laws below without repeating them in sub-skills.
-
-> **Mandatory Pre-Design Gate (Anti-Duplication)**: Before designing any new creature concept or evolution line, **always read** `Drive/creatures/_designed_prompts/_creature_feature_lookup_table.json` (or `.md`) first to check existing archetypes, morphology routes, palettes, and signature motifs. **Primary design archetype (`primary_archetype`) is strictly unique across the entire roster (0% duplication allowed)**; **secondary design archetypes (`secondary_archetypes`) and overall visual feature keywords must retain `Overlap Coefficient <= 60%`**. Never duplicate an existing creature primary archetype or silhouette.
-
----
+Before a new concept or line, check Drive `creatures/_designed_prompts/_creature_feature_lookup_table.json` or its Markdown equivalent. Require a unique primary archetype and silhouette. Keep the overlap coefficient for secondary archetypes and visual keywords at or below 60%. If the roster is unavailable, mark uniqueness unverified.
 
 ## 1. Base Entity Axis & Anatomy Mapping
 
@@ -49,22 +41,11 @@ Route to the relevant sub-skill(s) below. Load **only** the selected sub-skill `
 
 ## 3. Multi-Tag Hybrid Mixing Protocol
 
-Empirical corpus telemetry (1,324 reference creatures) shows **99.9%** of successful designs use **1–3 tags** (78.5% single-tag, 19.1% two-tag, 2.3% three-tag). Never exceed 3 tags.
+Choose one primary tag for anatomy, silhouette and locomotion. Add up to two secondary tags with clear attachment sites. Preserve joint clearance, a single palette and at most four body material groups excluding facial flipbooks. Use at most two major silhouette accents.
 
-1. **Volume & Silhouette Budget**:
-   - **Primary Tag (1 required)**: Owns **60–70%** of macro silhouette, base anatomy, and primary locomotion rig.
-   - **Secondary Tag(s) (0–2 max)**: Own **30–40%** combined—restricted to focal zones (headgear, dorsal crest, tail tip, collar, held prop, or surface shader accents).
-2. **Conflict Arbitration Rules**:
-   - **Skeleton First**: Primary tag owns the spine and root joint hierarchy; secondary attachments bind only to distal sockets or non-deforming plates (never cover shoulder/hip/knee hinges).
-   - **Material Cap**: Merge secondary surface accents into **<= 4 body PBR material groups** (excluding facial eye/mouth flipbook slots).
-   - **Focal Budget**: At most **2** high-detail silhouette protrusions (e.g., horned crown + elemental tail) so secondary traits do not fight each other.
-   - **Palette Lock**: Secondary tags must pull from the **30% Theme** or **10% Accent** slots of the single 60-30-10 palette—never introduce a second independent color scheme.
+Treat morphology examples, corpus medians and suggested visual ratios as starting points. Give priority to the brief, roster constraints, rig compatibility and actual readability at game scale.
 
----
-
-## 4. Global AGC Quality Laws (SSOT)
-
-Sub-skills assume these global invariants and **must not** repeat them:
+## 4. Production checks
 
 1. **3-Second Silhouette Rule**: At 100% black fill (`alpha > 0`), the creature must remain identifiable within 3 seconds via macro torso/head proportion plus 1–2 distinct directional protrusions. Keep 2D silhouette fill ratio roughly `0.45–0.65` (avoid solid featureless blobs or fragmented noise).
 2. **60-30-10 Color Budget**:
@@ -87,7 +68,7 @@ Sub-skills assume these global invariants and **must not** repeat them:
 
 ## 5. Actionable Design Brief Output Contract
 
-When generating or reviewing an AGC creature concept, always emit this compact spec block before drafting prompts or JSON:
+Use this brief for concept handoff before prompts or JSON. During review report deviations against the same fields.
 
 ```yaml
 creature_brief:

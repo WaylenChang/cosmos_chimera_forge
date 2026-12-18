@@ -1,5 +1,7 @@
 # Motion 36 evidence and recovery
 
+For independent static work, follow [input isolation](static-fitting.md#independent-art). The recovery steps below apply to existing assets and motion evidence.
+
 ## Restore the right inputs
 
 From the repository root run the following read-only discovery. Unicode escapes identify existing Drive names independently of shell encoding.
@@ -8,7 +10,7 @@ From the repository root run the following read-only discovery. Unicode escapes 
 python -B -c "from tools.project_drive import project_drive_root as root; p=root()/'characters'; print(*p.glob('*/\u5168\u89d2\u8272\u63a5\u624b\u7d22\u5f15.md'), sep='\n'); print(*p.glob('chr_protagonist_*/\u76ee\u524d\u63a1\u7528\u7248\u672c.json'), sep='\n')"
 ```
 
-Read the handoff index first. Follow each adopted pointer and verify model, rig, motion, dependencies, review and recovery hashes. Consult backup volumes if restoring. Never infer the current version from a dated release name. The roles are `roen`, `amemori_sumiha` and `yeh_chengxi`.
+Read the handoff index first. Follow each adopted pointer and verify model, rig, motion, scripts, dependencies, review and recovery hashes. Consult backup volumes if restoring. Never infer the current version from a dated release name. The roles are `roen`, `amemori_sumiha` and `yeh_chengxi`.
 
 The local `Art/_incoming/` tree is ignored by Git. If absent, retrieve matching artifacts or rebuild in a separate staging directory from verified inputs. A recreated run needs new evidence. Preserve character data and the original runs. For pass 36 specifically, resolve these dependencies relative to `Art/_incoming/current`.
 
@@ -20,7 +22,7 @@ The local `Art/_incoming/` tree is ignored by Git. If absent, retrieve matching 
 | pass36/server.py, show, per-role fix.js, handles and grips | Shared viewer and corrections. Inspect server routes for earlier fallback grips, root viewer, shaders and vendor dependencies |
 | pass36/dense/version.json | Partial source fingerprints. Also record imported scripts, tool GLBs, viewer, shader and model hashes before future runs |
 
-Keep style 05. Roen uses silver gray, cyan accents and small orange pieces. Amemori uses plum, amber and vermilion. Yeh uses marine blue, white and a red scarf. Check full body, facial shading and skin at both LODs. Preserve character-specific contrast.
+For Motion 36 reproduction retain style 05. Roen uses silver gray, cyan accents and small orange pieces. Amemori uses plum, amber and vermilion. Yeh uses marine blue, white and a red scarf. Check full body, facial shading and skin at both LODs. Preserve character-specific contrast.
 
 ## Inspect before editing
 

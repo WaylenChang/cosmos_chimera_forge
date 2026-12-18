@@ -1,7 +1,7 @@
 # 角色骨架與動作規格（`characters`）
 
 > 對應資料來源：`catalog.js`（v2.18.0 `ACTIONS.character`、`WEAPON_ANIM_GROUPS`、`SKELETON_SPECS.character`）、`tasks.js`（`character-model-rig` v5.4.0）、`Data/character-anims/character-anims.json`（`cosmimera-character-anim/1`）。  
-> 更新日期：2026-11-28（共 **151** 支動作：新增 **9** 支非常規武器專屬 clip（`weapon_type`，Q-A42）＋新增 **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、16 個 `CharacterAnimatorDriver` 參數）。
+> 更新日期：2026-11-28（共 **151** 支動作：新增 **9** 支非常規武器專屬 clip（`weapon_type`，Q-A42）＋新增 **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、`CharacterAnimatorDriver` 參數見第 1 節）。
 
 ---
 

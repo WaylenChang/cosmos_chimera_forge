@@ -1,11 +1,6 @@
 # Character handoff
 
-1. Follow the [character skill](.agents/skills/blender-anime-character/SKILL.md) and [Drive lookup](docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Confirm the current adoption pointers, scripts, models, dependencies and reviews. Verify backup volumes during restoration.
-2. [Motion 36](docs/pipeline/characters/motion36-release.md) is the last confirmed viewer Release in this handoff. Editable BLEND adoption is separate. [Motion 40](docs/pipeline/characters/motion40.md) is the latest local body trial. Keep [Motion 39](docs/pipeline/characters/motion39.md) as its control. Neither status establishes Unity acceptance. Do not publish, replace saves or promote experimental gear during preview work.
-3. Follow the [integrated review skill](.agents/skills/character-room-review/SKILL.md). The ignored Art directory may be missing from a new checkout. Run this read-only check from the repository root before resuming.
-
-```powershell
-python -B tools/acg-character/inspect_character_room.py
-```
-
-Review the first unresolved cases in the [handoff](docs/pipeline/characters/motion39.md#next-replays). The user allows slight body overlap from round 38 onward. Preserve natural movement and report new and persistent crossings. Compare all characters without clothing before attributing quality to a rig. Technical transfer requires evidence on the receiving character. A role can contribute no shared technique.
+- **New art** — [Isolate the artist and seal each study](docs/pipeline/characters/static-fitting.md#independent-art).
+- **Current local prototypes** — Yeh, Roen and Amemori have [sealed studies and fitting copies](docs/pipeline/characters/static-fitting.md#local-studies). Use the Amemori Profile rig for these derivatives, fit each female individually and retarget verified male motion for Roen. Next work covers full bodies, individual skinning, complete outfits and game validation. The ignored Art directory may be absent on a fresh checkout.
+- **Adopted assets** — [Resolve the current Drive pointers and matching evidence](docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Verify backup volumes during restoration.
+- **Historical playback** — [Motion 36](docs/pipeline/characters/motion36-release.md) is the last viewer Release recorded here. [Motion 39](docs/pipeline/characters/motion39.md#next-replays) is the control for [40 and 40b](docs/pipeline/characters/motion40.md). Track editable adoption and Unity acceptance separately.

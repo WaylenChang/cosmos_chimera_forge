@@ -60,7 +60,7 @@
       "name": "逐條設定與實作位置",
       "sources": [
         "references/remake.md#鎖定角色與畫面",
-        "SKILL.md#按任務選讀",
+        "SKILL.md#Select the workflow",
         "references/character-production.md#新建角色的處理順序"
       ],
       "criteria": [
@@ -85,7 +85,7 @@
       "parent": "reference",
       "name": "參考庫來源、選樣與適用範圍",
       "sources": [
-        "SKILL.md#按任務選讀"
+        "SKILL.md#Select the workflow"
       ],
       "criteria": [
         "列出實際使用的庫版本、章節、樣本 ID、適用部位與缺項；核對零污染、年齡體型分布及力學單位、材料、參數依據。"
@@ -110,8 +110,9 @@
       "parent": "reference",
       "name": "來源、版本與保留要求",
       "sources": [
-        "SKILL.md#接手",
-        "references/character-production.md#建立基準、精修與交付驗收"
+        "SKILL.md#Handoff",
+        "references/character-production.md#建立基準、精修與交付驗收",
+        "references/targeted-repairs.md#Transfer decisions"
       ],
       "criteria": [
         "確認來源、工作目錄、候選命名、基準留存及保留項。盲建時序由盲建列驗證。"
@@ -213,7 +214,8 @@
       "sources": [
         "references/head-and-expressions.md#1. 讀正側面，先校準輪廓",
         "references/head-and-expressions.md#鼻尖、嘴唇與下巴的側影",
-        "references/character-fit.md#臉頰、鼻樑、眼睛與耳朵"
+        "references/character-fit.md#臉頰、鼻樑、眼睛與耳朵",
+        "references/targeted-repairs.md#Face"
       ],
       "criteria": [
         "眼心、頦底對位，左右斜側比鼻尖高度與前突、鼻唇下巴、頰部深度及頦頸過渡，保留本角辨識特徵。"
@@ -341,7 +343,8 @@
         "references/character-fit.md#從頭頂到耳側的整體髮流",
         "references/head-and-expressions.md#髮型分件與材質驗收",
         "references/head-and-expressions.md#髮束側弧與角色辨識特徵",
-        "references/head-and-expressions.md#固有色、頭頂與側面髮束"
+        "references/head-and-expressions.md#固有色、頭頂與側面髮束",
+        "references/targeted-repairs.md#Secondary motion"
       ],
       "criteria": [
         "底髮及整髮分拍雙側、頂、後斜視；查髮根、旋向、外翻、辮向、瀏海厚度、後腦空隙與高光連續。"
@@ -524,14 +527,14 @@
       "parent": "motion",
       "name": "動作功能與實際播放入口",
       "sources": [
-        "SKILL.md#按任務選讀",
+        "SKILL.md#Select the workflow",
         "references/motion-and-clearance.md#遊戲動作的逐段參考與角色表演",
         "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因",
-        "SKILL.md#動態驗收",
+        "SKILL.md#Motion acceptance",
         "references/motion-preview.md#成品原速回放",
-        "references/motion-source-coverage.md#選路",
-        "references/motion-source-coverage.md#來源表",
-        "references/motion-source-coverage.md#泳姿與攀爬",
+        "references/motion-source-coverage.md#Choose inputs",
+        "references/motion-source-coverage.md#Source mapping",
+        "references/motion-source-coverage.md#Swimming and climbing",
         "references/full-body-mocap.md#隔離輸入",
         "references/full-body-mocap.md#重建與核對"
       ],
@@ -588,11 +591,11 @@
       "sources": [
         "references/motion-and-clearance.md#先辨認播放路徑與顫抖成因",
         "references/motion-and-clearance.md#服裝問題幀與動作切換",
-        "SKILL.md#按任務選讀",
-        "references/human-deformation.md#校準與定位",
-        "references/human-deformation.md#依根因修正",
-        "references/human-deformation.md#人體交叉檢查",
-        "references/human-deformation.md#增量複驗與凍結"
+        "SKILL.md#Select the workflow",
+        "references/human-deformation.md#Controlled comparison",
+        "references/human-deformation.md#Diagnose before correction",
+        "references/human-deformation.md#Body overlap",
+        "references/human-deformation.md#Freeze and retest"
       ],
       "criteria": [
         "只驗五項基本動作範圍內受測片段的交接，量混合長度、支撐腳、上一段通道殘留。單段循環接縫在實際片段列驗收。"
@@ -618,8 +621,11 @@
       "name": "持物握點與職業事件",
       "sources": [
         "references/character-fit.md#持物、虎口與職業動作",
-        "references/motion-source-coverage.md#手指",
-        "references/motion-source-coverage.md#持物與轉場"
+        "references/motion-source-coverage.md#Fingers",
+        "references/motion-source-coverage.md#Held objects and transitions",
+        "references/human-tool-motion.md#Before solving",
+        "references/human-tool-motion.md#Geometry and load",
+        "references/human-tool-motion.md#Reference map"
       ],
       "criteria": [
         "比對掌側、虎口、指腹與握柄有號距離，逐幀查道具相對掌骨、另一手操作、事件及收納狀態。"
@@ -750,7 +756,7 @@
       "name": "可攜依賴、重建與獨立重開",
       "sources": [
         "references/remake.md#單一 GLB 的結構檢查",
-        "SKILL.md#交付"
+        "SKILL.md#Delivery"
       ],
       "criteria": [
         "另開交付目錄，驗依賴、相對 URI、圖檔、共享來源及可獨立載入。輸出外觀和播放差異歸重匯一致性。"
@@ -825,7 +831,7 @@
       "name": "使用者驗收入口與版本",
       "sources": [
         "references/motion-preview.md#互動式 2D／3D 展示",
-        "SKILL.md#交付"
+        "SKILL.md#Delivery"
       ],
       "criteria": [
         "從本機清單重載並核對實際 GLB、對照圖與套裝／動作切換；指定只用 Blender 時，重開驗收場景、鏡位及幀號。"
@@ -849,8 +855,8 @@
       "parent": "delivery",
       "name": "發布讀回與可回復留存",
       "sources": [
-        "SKILL.md#接手",
-        "SKILL.md#交付"
+        "SKILL.md#Handoff",
+        "SKILL.md#Delivery"
       ],
       "criteria": [
         "核對獲授權的現用路徑、目錄同步、整組大小與雜湊；讀回成功後才按留存要求撤出舊版。"
@@ -875,7 +881,7 @@
       "parent": "delivery",
       "name": "多人共用 Blender 驗收場景",
       "sources": [
-        "SKILL.md#交付",
+        "SKILL.md#Delivery",
         "references/motion-preview.md#多角色同動作比較"
       ],
       "criteria": [
@@ -902,8 +908,8 @@
       "name": "問題追溯、保留項與複驗",
       "sources": [
         "references/remake.md#結構、穿戴與運動",
-        "SKILL.md#交付",
-        "SKILL.md#按任務選讀",
+        "SKILL.md#Delivery",
+        "SKILL.md#Select the workflow",
         "references/character-production.md#建立基準、精修與交付驗收",
         "references/character-production.md#局部修改後的全身複查"
       ],
@@ -958,7 +964,7 @@
       "sources": [
         "references/remake.md#最小交付紀錄",
         "references/character-production.md#新建角色的處理順序",
-        "SKILL.md#交付"
+        "SKILL.md#Delivery"
       ],
       "criteria": [
         "保存底座版本、形變參數、曲線控制點、截面、厚度、原點及左右差異；依來源重建後，以原地標核對位置與剪影。"
@@ -1319,7 +1325,7 @@
       "sources": [
         "references/body-motion-fitting.md#深蹲、翻滾與起身",
         "references/character-fit.md#腿長、承重與遊戲動作",
-        "references/quality-gate.md#完整循環與逐層檢查"
+        "references/quality-gate.md#Playback and layers"
       ]
     },
     "idle": {
@@ -1342,7 +1348,7 @@
       "sources": [
         "references/body-motion-fitting.md#深蹲、翻滾與起身",
         "references/character-fit.md#腿長、承重與遊戲動作",
-        "references/quality-gate.md#完整循環與逐層檢查"
+        "references/quality-gate.md#Playback and layers"
       ]
     }
   },

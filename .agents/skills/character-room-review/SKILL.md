@@ -1,17 +1,13 @@
 ---
 name: character-room-review
-description: Maintain the unified character display and fitting room, verify Motion 38 and 39 captures, compare GLB and runtime regressions, and recover missing review inputs in cosmos_chimera_forge.
+description: Maintain the existing character room, test fitted GLBs and compare playback regressions or historical captures.
 ---
 
 # Character room review
 
-Read [project memory](../../../MEMORY.md) and the [current evidence map](../../../docs/pipeline/characters/motion39.md). Use the [character workflow](../blender-anime-character/SKILL.md) for asset edits and the [motion workflow](../blender-game-motion-extended/SKILL.md) for animation. Start with saved evidence.
+For fitting prototypes use [local reproduction](../../../docs/pipeline/characters/static-fitting.md#local-reproduction) and [integration checks](../../../docs/pipeline/characters/static-fitting.md#integration-checks). Confirm server identity before launch or reuse.
 
-```powershell
-python -B tools/acg-character/inspect_character_room.py
-```
-
-A successful comparison verifies recorded data only. An unverified or missing run cannot stand in for an adopted release. Use the [older inspector](../../../docs/pipeline/characters/motion-lessons.md#inspect-before-editing) only for Motion 36.
+For recorded [Motion 39 evidence](../../../docs/pipeline/characters/motion39.md), run `python -B tools/acg-character/inspect_character_room.py`. Use the [older inspector](../../../docs/pipeline/characters/motion-lessons.md#inspect-before-editing) only for Motion 36. Report source drift separately from live results.
 
 ## One viewer
 

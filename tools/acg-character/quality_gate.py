@@ -275,11 +275,12 @@ def check(card_path, rubric, explain=False, snapshot=None, *, rubric_path=RUBRIC
     catalog = rubric["items"]
     # Historical cards bind their source chapter names as well as their scores.
     if rubric_path == RUBRIC and card["rubric_sha256"] != digest(RUBRIC):
-        archived = RUBRIC.with_name("quality-rubric-v8-original.json")
-        if archived.is_file() and card["rubric_sha256"] == digest(archived):
-            print("舊版章節複查，未驗證現行動作規則")
-            return check(card_path, json.loads(archived.read_bytes()), explain, snapshot,
-                         rubric_path=archived, phase=phase)
+        for name in ("quality-rubric-v8-original.json", "quality-rubric-v8-pre-routing.json"):
+            archived = RUBRIC.with_name(name)
+            if archived.is_file() and card["rubric_sha256"] == digest(archived):
+                print("舊版章節複查，未驗證現行動作規則")
+                return check(card_path, json.loads(archived.read_bytes()), explain, snapshot,
+                             rubric_path=archived, phase=phase)
     require(card["rubric_sha256"] == digest(rubric_path), "Rubric changed; review again")
     phase = phase or card.get("phase", "all")
     require(phase in {"local", "publish", "all"}, "Invalid review phase")
