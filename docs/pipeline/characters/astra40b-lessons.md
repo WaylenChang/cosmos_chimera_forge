@@ -1,11 +1,11 @@
 # Astra 40b failure guide
 
-Use the [current measurements and commands](static-fitting.md#open-replays) for the recorded fitting copies. The values below describe experiments on these meshes.
+Use the [Release measurements](static-fitting.md#open-replays) for historical comparisons. See [Review23–25](astra25.md#regressions-to-reproduce) for knee and glove regressions and [Review26–28](astra28.md) for clothing, coverage and hair.
 
 ## Separate geometry from animation
 
 - The user still saw a long bare neck after the first edge ratios improved. Measure chin height above the shoulder surface and the joint line separately. Use identical cameras, times, scale and landmarks. A rigidly misplaced head can have perfect edge lengths. A turn changes the chin trajectory. Hidden endpoints extend inside clothing and the skull.
-- Trace the actual visibility branch in `character-viewer.js`. Full dress uses separate neck and finger pieces. Removing an item can select the continuous surface with an index mask. A full-skin cloth probe tests hidden geometry and cannot substitute for a dressed close-up.
+- Trace the actual visibility branch in `character-viewer.js`. Through review21, full dress used separate neck and finger pieces. Removing an item could select the continuous surface. [Review22](astra22.md#single-surface-candidate) uses one skin and a reversible index mask. A full-skin cloth probe tests hidden geometry and cannot substitute for a dressed close-up.
 - Compare global rest centers, parent transforms, animation channels and inverse binds. The torso-to-head tracks here rotate. A difference in donor stature alone does not explain a visible stretch. Keep facial rings, morph targets, hair, eyes, hats, earrings and frames aligned. Recheck topology, normals and both profiles.
 - Fit the uncovered body first. The original high collar and headphones masked the long neck. Preserve the face design and natural pose. Roen needed a lower head and fuller trapezius. A shared lateral gradient pulled the shoulder into head rotation. Separating chest-to-neck from jaw rotation reduced that artifact. Check the exposed shoulder and upper back even when the face looks correct.
 

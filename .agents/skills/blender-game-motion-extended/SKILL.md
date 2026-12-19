@@ -9,13 +9,27 @@ For [fitting copies](../../../docs/pipeline/characters/static-fitting.md#integra
 
 ## Retargeting evidence
 
+Compare actual exported channel targets, interpolation, key times and values against the donor and each role's own control. Check disabled substitutions, helper tracks, cyclic metadata and the live sampling branch. Distinguish root travel, wrap jumps, camera changes and runtime corrections from changed source motion. See the [Astra source trace](../../../docs/pipeline/characters/astra22.md#inputs-and-failure-history).
+
 Trace donor tracks through parent space, bind transforms and actual weights. Check both hands with props off. Measure each fingertip in palm space on every skin. Restore the underlying animation after contact. Review [transfer failures](../../../docs/pipeline/characters/astra40b-lessons.md#trace-the-deformation).
 
 ## Release and contact
 
+On a shared skin identify digits from actual influences. Keep the role-specific palm origin. Include the palm boundary ring when moving pads. Approach a real face, check the whole swept patch, bound corrections and record failed fallbacks. Transfer deformation to nearby glove sections. Rebuild from rest on each seek. Blend back through release. Preserve the socket and bone motion in surface-only work.
+
+A nearest-vertex gap can miss edge contact. Record face crossings, independent inside votes, correction distance and support separately. Check every manual tool on the mounted hand and repeat the worst samples in flight and through interruptions. See [Astra grip failures](../../../docs/pipeline/characters/astra25.md#regressions-to-reproduce).
+
 - Compare both wrist paths with the socket manifest. Select the active hand from the exported motion. Check the signed forward velocity of the prop center. A valid event marker can land in recovery.
 - Preserve the game event contract when retiming a preview. Map the forward swing smoothly onto release, sample world transforms on both sides and keep the release transform continuous. Restore the requested pose after sampling. Test a direct seek past release, rewind, loop and interruption.
 - Fit opposition and opening to actual prop surfaces. Check all five digits on the rendered hand, including numbered mesh names. Test the moving prop through follow-through. Report gaps, penetration estimates, probe coverage and assumptions separately. See the [Astra throw case](../../../docs/pipeline/characters/static-fitting.md#throw-timing).
+
+Check both triangle directions, closest faces and edge pairs. Compare props off, automatic and manual. Include onset, contact, release and recovery. Retest after mesh replacement.
+
+## Soft attachments
+
+- Inspect the bind mesh first. A strip with only two end rings rotates as a board. Anchor its sewn edge using actual blended weights. Give the strip intermediate sections, distributed inertia, gravity, damping and length constraints. Couple folds, fasteners and attached cards to the correct station. Test the centerline against the rendered strip and measure curvature relative to the endpoint chord over time.
+- Check a sleeve in cross-section. Preserve an open arm passage, lining, rim and separate front and back surfaces. Blend the elbow into the forearm and give the free panel lateral tension and delayed motion. Keep trim and printed motifs on the cloth. Compare lifting and lowering through the same angle. Check the interior when bent.
+- Compare rest, acceleration, reversals and settling. A swinging rigid transform can show large travel. Report actual vertex motion separately from solver states, guide length, edge strain and collisions. Test [state continuity](../blender-anime-character/references/targeted-repairs.md#secondary-motion) across pauses, seeks, wrap and interrupted playback. Preserve natural actions.
 
 ## Review sequence
 

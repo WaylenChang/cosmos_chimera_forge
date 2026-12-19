@@ -17,17 +17,25 @@ For recorded [Motion 39 evidence](../../../docs/pipeline/characters/motion39.md)
 - Test both directions between fitting and inspection. Exercise original sources and references, layer and part filters, outfit changes, split resizing, four views, arbitrary clips, orbit, pause, seek, replay and return to a held object. Verify desktop and narrow layouts. Exercise optional Drive or import routes only when available and authorized. Record untested routes.
 - For missing hair movement and loose sleeves use [secondary motion](../blender-anime-character/references/targeted-repairs.md#secondary-motion). Check actual vertex displacement and restoration at a repeated timestamp.
 
+## Runtime overlays
+
+- Trace source node, primitive, parent metadata, material, skeleton and rendered buffer. Multi-material exports can split a named lock into numbered children without the parent's metadata. Verify the actual Three.js skinning path on a moving pose. A decal can stay at bind pose even when its source arm moves.
+- Check geometry identity after each style, slot and role change. Rebind replaced buffers, restore originals before reuse and dispose only owned clones and children. Include overlays excluded from the viewer mesh list in direct probes. Capture after the last reset and visibility pass. Verify the body layer again after wardrobe actions.
+- For [Review28](../../../docs/pipeline/characters/astra28.md), compare head-relative cameras, headgear toggles and low hem views. Pair identical poses and continuous sequences. Preserve role, camera, clock, outfit, visible geometry and script hashes. Test the shipped rendering API before assuming newer helpers exist.
+
 ## Fitting regressions
 
-- Compare the same bare, partial and fully dressed frame. Record the active mesh and draw range. Verify both finger motion and grip release. Treat runtime exceptions as test failures even when the runner exits successfully. See [Astra replays](../../../docs/pipeline/characters/static-fitting.md#dressed-clip-replay).
+- Test first load before touching restore. Wait for the new clip and outfit mount, then compare the actual slot map by key, visible mesh list, clock and camera. Exercise missing keys, explicit off, original, alternate, joined and mixed parts. Check full index order as well as count. Capture matched rear views with the pack off.
+- Freeze the inputs. Compare same-clock skin landmarks after the viewer correction and actual skinning, including both knees. Pair sampled checks with full-speed plays. Report ordered and interrupted coverage separately from untested pairs. For a stale status page follow [playback recovery](../../../docs/pipeline/characters/astra25.md#playback-recovery).
 
-- Check slot membership, actual geometry, material, draw range and parent. Verify removal, alternate, restore, partial dress, body and clothing-only modes. A successful dropdown change proves little about the rendered parts.
-- Preserve the full index buffer. A temporary grip mesh must reference the original coverage source. Reset grip draws, release state, drape and visibility on switches. Discard late loads for stale views.
-- Mount shared props outside character exports. Verify preview socket, flight parent and cleanup. Check the actual clip clock after retiming. Repeat timestamps after a backward seek.
+- Use the [Astra layer contract](../astra-fitting-audit/SKILL.md#distinguish-skeleton-skin-and-equipment). Compare both layers at identical samples including the last pre-wrap frame. Check active grip vertices, prop identity and transform, skin matrices, morphs, index restoration and actual garment visibility. Reject stale async loads after changes of role, clip or tool.
+- Keep props outside character exports. Check socket, flight parent, cleanup, repeated seeks and the retimed clock. Test style and individual slot changes, clothing-only mode and full removal. Share the original coverage index with temporary grip geometry.
+- Separately play full clips at normal speed. Switch without seeking back after entry. Include interruptions, repeated visits and transitions out of held props. Record ordered source, destination, layer, prop, entry step, wrap step, largest in-clip step, frame timing and rendered cloth probes. Report missing probes and sampling stalls.
+- Fail on runtime exceptions even after a successful process exit. Preserve clip and stack. Verify ordered receipts against the ledger and frozen hashes before resuming. Recreate the previous pose and layer history. Count completed rows once. Keep the [failed and successful controls](../../../docs/pipeline/characters/astra22.md#inputs-and-failure-history).
 
 ## Compare a revision
 
 1. Freeze source and dependency hashes before and after capture. Isolate output directories, ports and per-role edits. Keep exact source versions, shot order, random seed, entry history, frame times, visible equipment, overlays and pose data. A separate role test cannot validate the integrated viewer.
-2. Replay the highest-risk transition and a clean control first. Capture actual matrices after morphs, blending and IK. Review both LODs at normal speed as well as slow motion. Keep raw body, cloth, equipment and hand contact reports separate.
+2. Replay the highest-risk transition and a clean control first. Capture matrices after blending and IK plus final morph and skin results. Review both LODs at normal and slow speed. Keep body, cloth, equipment and hand reports separate.
 3. Compare equal ordered scenes and times. Preserve repeated visits. Report newly affected samples and cleared samples alongside totals and worst locations. Distinguish localized folding from torso penetration. Follow [body overlap](../blender-anime-character/references/human-deformation.md#body-overlap). Missing scans, unmeasured depth and unknown severity remain explicit.
 4. Keep diagnostic playback, visual approval, release selection and Unity validation separate. Record next replays and residuals in the project evidence map. Publish only with authorization.

@@ -20,10 +20,16 @@ Read only the references relevant to the change. Choose the implementation freel
 
 - Existing appearance — [Production](references/character-production.md), [style 05](references/head-and-expressions.md) outside technical views, [remake](references/remake.md) or [local regression](references/character-fit.md).
 - Body and wardrobe — [Fitting](references/body-motion-fitting.md), [weights](references/body-and-wardrobe.md), [material response](references/motion-and-clearance.md). Anatomy references live in Drive `pipeline/blender-anime-character/reference-library/README.md`.
-- Local face, hair, sleeves or technique transfer — [Targeted repairs](references/targeted-repairs.md).
+- Local face, crown flow, headgear, sleeve insignia, cuffs or technique transfer — [Targeted repairs](references/targeted-repairs.md).
 - Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For integrated playback use [room review](../character-room-review/SKILL.md).
 
+## Visual reference checks
+
+For [hair and insignia](references/targeted-repairs.md#hair-and-insignia) compare the original sheets with matched front, oblique, profile, rear and overhead renders. Distinguish observed design from inferred hidden surfaces. Keep the character-specific silhouette, part, accent colors and accessories.
+
 ## Skin and wardrobe
+
+For [Astra outfit changes](../astra-fitting-audit/SKILL.md#distinguish-skeleton-skin-and-equipment), preserve the approved body and motion. Separate visibility, grip and garment deformation. Compare the same frame with the pack off, then on. For collapsing joints follow [knee volume](../astra-fitting-audit/SKILL.md#knee-volume). For displaced hems and trim verify bind cross-sections and the actual moving owner before editing weights.
 
 Fit the uncovered proportions before moving a collar, headset or hood. Check surface landmarks separately from joint lengths and edge strain. Trace the visible mesh after clothing changes. See [fitting failures](../../../docs/pipeline/characters/astra40b-lessons.md#separate-geometry-from-animation).
 
