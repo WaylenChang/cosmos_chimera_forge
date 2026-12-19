@@ -1,6 +1,6 @@
 # Motion 39 handoff
 
-Local candidate, 2026-12-18. Motion 36 remains the last user-selected viewer Release recorded here. See the [recovery guide](motion36-release.md) and [Drive discovery](motion-lessons.md#restore-the-right-inputs). A newer adoption pointer takes precedence. The 36 archive alone cannot recover rounds 37 to 39.
+Local candidate, 2026-12-18. Motion 36 was the earlier user-selected viewer Release; the later local fitting Release is recorded in [the character handoff](../../../MEMORY.md). See the [recovery guide](motion36-release.md) and [Drive discovery](motion-lessons.md#restore-the-right-inputs). A newer adoption pointer takes precedence. The 36 archive alone cannot recover rounds 37 to 39.
 
 ## Resume
 

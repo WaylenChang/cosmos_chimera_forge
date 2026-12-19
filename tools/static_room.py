@@ -3,9 +3,44 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 import json
+import os
 import character_room as room
 
 art = room.root / 'Art/_incoming/astraArt18'
+release_room = room.root / 'Art/_incoming/release-room'
+motion40b = room.root / 'Art/_incoming/current/pass40b'
+
+
+def release_resources():
+    # The archived room keeps its own routing. This server uses a frozen copy.
+    manifest = json.loads((room.root / 'tools/character-room/release-resources.json').read_text(encoding='utf8'))
+    files = {'/' + name: room.root / name for name in
+             ('vendor/three.min.js', 'vendor/GLTFLoader.js', 'catalog.js', 'character-style05.js')}
+    files.update({'/' + name: room.root / 'tools/character-room' / name
+                  for name in ('room.js', 'room.css', 'hair.js')})
+    for url, item in manifest.items():
+        if not url.startswith('/'):
+            continue
+        path = (release_room / item['path']).resolve()
+        if not path.is_relative_to(release_room.resolve()) or not path.is_file():
+            raise RuntimeError(f'Invalid release room resource: {url}')
+        files[url] = path
+    for role in room.roles:
+        for lod in ('', '_LOD1'):
+            name = role + lod + '.glb'
+            path = motion40b / role / 'candidate' / ('chr_protagonist_' + name)
+            if not path.is_file():
+                raise RuntimeError(f'Missing 40b model: {path}')
+            files['/' + name] = path
+    files.update({'/walk40b.js': motion40b / 'yeh_chengxi/walk.js',
+                  '/stride.js': motion40b / 'stride.js',
+                  '/shoulder40.js': motion40b / 'shoulder.js'})
+    return files
+
+
+room.resources = release_resources
+room.here = release_room
+room.show = release_room / 'show'
 class Preview(BaseHTTPRequestHandler):
     def _is_loopback(self):
         return self.client_address[0]=='127.0.0.1'
@@ -46,7 +81,8 @@ if __name__=='__main__':
         files['/'+role+'-astra_art.glb']=art/role/'final.glb'
         for pic in (art/role/'refs').glob('*.png'):
             files['/'+pic.name]=pic
-    with ThreadingHTTPServer(('127.0.0.1',18343),Preview) as server:
-        server.room_layers=['studio']
+    with ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('RELEASE_ROOM_PORT', '18343'))),Preview) as server:
+        server.room_revision='40b'
+        server.room_layers=['walk40b','stride','shoulder40','studio']
         server.room_overrides=files
         server.serve_forever()

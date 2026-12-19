@@ -14,9 +14,17 @@ The ignored study root is `Art/_incoming/astraArt18/`. Each role owns `refs/`, `
 
 Start with the [audit skill](../../../.agents/skills/astra-fitting-audit/SKILL.md). The [historical Profile hashes](astra18-evidence.json) record bytes observed during consolidation. They cannot establish capture-time provenance or recover missing files. If Art is absent, recover the matching inputs, donor receipt, motion library and room dependencies. Preserve intermediates consumed by pass37, pass39 and pass40b. Keep unverified files.
 
+## Retained inputs and cleanup
+
+Keep the sealed `astra_art` studies, 40b donor and the pass30, pass37–40 inputs and captures used by the 40b rebuild and review. The Yeh main and LOD1 inputs match the recorded pass37→38→39→40→40b hashes; see `Art/_incoming/release-room/audit-yeh-rebuild-chain.json`. The pass30→37 source path is recorded but its input hash was not recorded in the pass37 output. Keep the pre-neck and pre-digit comparison records. The local Release viewer uses the [resource manifest](../../../tools/character-room/release-resources.json).
+
+Superseded candidate GLBs and trial geometry were removed while their editable sources, scripts, diagnostics and reports were retained. Their exact historical output bytes are not locally reproducible until verified; regenerate trials in a separate staging copy and treat them as new evidence. The `Art/_incoming/release-room/cleanup-*.json` receipts identify removed paths, hashes and retained or downloadable sources. Old Roen and Yeh baseline BLEND files and the Motion 36 ZIP can be restored from the Drive IDs in those receipts; the Amemori baseline has a matching local copy.
+
+The 40b recorded dependency audit found all 73 files present, with four shared viewer files changed since the recorded run. See `Art/_incoming/release-room/audit-40b-dependencies.json`; preserve the distinction between recorded evidence and current playback.
+
 ## Open replays
 
-The 2026-12-18 local 40b fitting handoff is experimental. Run `python -B tools/acg-character/check_astra40b.py` from the root. It checks all roles, sample clocks, digit and neck evidence and [recorded hashes](astra40b-evidence.json). Use `--candidate` for consistency only. The receipt records files at handoff. It cannot prove which code ran at capture or certify visual quality. Preserve it when recording a successor.
+The user selected the local fitting revision as Release on 2026-12-18; Drive adoption and Unity acceptance remain separate. The Release room reads [its resource manifest](../../../tools/character-room/release-resources.json) and the local copies under `Art/_incoming/release-room/`. The room offers this Release and the retained 40b models; 40b playback uses its own correction layers. Historical room routing remains separate. The previous evidence receipt records the earlier `tools/static_room.py` and `studio.js`; their hashes intentionally differ after the room relocation and Release label update. Run `python -B tools/acg-character/check_fitting_release.py` from the root to check model consistency and the selected Release, viewer and 40b files against the [post-cleanup receipt](fitting-release-evidence.json). The [earlier 40b receipt](astra40b-evidence.json) remains unchanged; `check_astra40b.py --candidate` checks internal consistency without comparing historical hashes. Neither receipt proves which code ran at capture or certifies visual quality. Preserve each when recording a successor.
 
 Each role has 158 game actions, 5,748 uncovered samples at 30 Hz and 2,432 dressed poses at 12 Hz including endpoints. Open `fitting/articulation.html`, `body-review.html` and `wardrobe-motion.html` together. Compare each row with its own control under the study root.
 

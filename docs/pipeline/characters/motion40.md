@@ -6,7 +6,7 @@ Local, 2026-12-18. No release selection. The existing room now accepts a server-
 
 From the repository root run python -B Art/_incoming/current/pass40/server.py for [40](http://127.0.0.1:18340/) or add --baseline for the [39 control](http://127.0.0.1:18341/). Check /versions before starting another instance. Both use the same current tools/character-room files. The current room.js and room.css differ from the archived 39 receipt. This is a new control. Aborted candidate list requests during early tab closure appeared as HTTP 500. A direct retry returned 200. All six candidate mounts and six controls loaded. Optional external sources were not verified.
 
-See the role READMEs under Art/_incoming/current/pass40. Roen and Yeh use candidate/ GLBs. Amemori still uses the pass30 pair with shoulder40.js after the 39 cuff and shoulder layers. Do not substitute Roen's rounded/ experiment. The inner knee still folds poorly. See sections.png and round.png.
+See the role READMEs under Art/_incoming/current/pass40. Roen and Yeh use candidate/ GLBs. Amemori still uses the pass30 pair with shoulder40.js after the 39 cuff and shoulder layers. Do not substitute Roen's rounded experiment. Its unadopted GLBs were removed during local cleanup; `refine.py`, diagnostics and images remain. Recreating it produces new evidence and should use a separate staging copy. The inner knee still folds poorly. See sections.png and round.png.
 
 ## Matched integrated replay
 

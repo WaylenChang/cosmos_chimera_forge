@@ -541,7 +541,7 @@
   updateVersions=()=>{
    prev();
    for(const o of $('version').options){
-    if(o.value.endsWith(':astra_fit'))o.textContent='Astra · 試裝實驗';
+    if(o.value.endsWith(':astra_fit'))o.textContent='Release · 試裝';
     if(o.value.endsWith(':astra_art'))o.textContent='Astra · 靜態原作';
    }
   };
