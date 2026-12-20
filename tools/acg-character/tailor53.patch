@@ -1,0 +1,131 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2391,11 +2391,31 @@
+        .addScaledVector(out,.012*Math.sin(2*Math.PI*h)*(1-.6*t));
+       const i=point(f,j*57+c),d=depthAt(i),progress=advance(d);
+       const gather=S(.14,.94,.76*u+.24*progress);
+-      const curl=S(.42*(1-d),.42*(1-d)+.24,u)*(1-S(.25+.12*d,.66+.06*d,u));
+-      p[i].lerp(guide,gather*S(14,38,c)*S(10,17,j))
+-       .addScaledVector(out,-(.027+.028*d*d)*curl*S(19,48,c)*S(10,29,j));
+-     }
+-    }
++      p[i].lerp(guide,gather*S(14,38,c)*S(10,17,j));
++     }
++    }
++   }
++   // Settle onto the plumb line through the mouth before taking up slack.
++   // The travelling bend reaches the low corner first. On the return the
++   // arm lifts the upper edge before the hanging corner straightens.
++   const toward=new V(),mid=new V(),line=[];
++   for(let j=11;j<=40;j++){
++    const h=(j-10)/30,k=j*57+56;
++    const start=.09+.365*(1-h);
++    const settle=S(0,start,u),take=S(start,start+.32,u);
++    const follow=1-S(.54+.18*(1-h),.87+.11*(1-h),u);
++    const left=point(0,k),right=point(1,k);
++    mid.addVectors(p[left],p[right]).multiplyScalar(.5).sub(pivot);
++    const rest=.405-side*(cut[left].x+cut[right].x)*.5;
++    const bend=(.036+.029*h)*take*(1-.19*S(start+.29,start+.54,u));
++    const target=rest*(1-settle)+bend;
++    const y0=(cut[left].y+cut[right].y)*.5;
++    line[j]={left,right,target,bend,y:y0+((study.idleY?.[j]??y0)-y0)*(.76*u+.24*advance(h))};
++    toward.copy(out).multiplyScalar(-target-mid.dot(out))
++     .addScaledVector(back,-mid.dot(back)-.004*bend/.065);
++    toward.multiplyScalar(S(10,16,j)*follow*S(0,.055,u));
++    for(let c=15;c<=56;c++)for(let f=0;f<2-(j===40);f++)
++     p[point(f,j*57+c)].addScaledVector(toward,S(15,56,c));
+    }
+    // Constrain height in world space. Shortening the drop in the rotating
+    // wrist frame previously pulled the lower seam up during descent.
+@@ -2403,11 +2423,22 @@
+    for(let c=6;c<=56;c++){
+     const k=2280+c;
+     const w=S(6,16,c);
+-    const offset=(.016+.022*S(18,56,c))*w*(.45*u+.55*advance(depthAt(k)));
++    const offset=(.016+.022*S(18,56,c))*w*(.75*u+.25*advance(depthAt(k)));
+     const dy=p[k].clone().applyMatrix4(world).y-cut[k].y+offset;
+     height[c]=p[k].dot(fall)+dy;
+     for(let f=0;f<2;f++)for(let j=11;j<=40-f;j++)
+      p[point(f,j*57+c)].addScaledVector(fall,dy*S(18,40,j));
++   }
++   // Share vertical tension between the moving support and the free hem.
++   const descent=1.323-pivot.clone().applyMatrix4(world).y;
++   for(let j=11;j<40;j++){
++    const h=(j-10)/30,k=j*57+56;
++    const a=point(0,k),b=point(1,k);
++    const y=mid.addVectors(p[a],p[b]).multiplyScalar(.5).applyMatrix4(world).y;
++    const drop=(1-h)*descent*.82+h*.038*(.75*u+.25*advance(1));
++    const dy=(y-(cut[a].y+cut[b].y)*.5+drop)*S(10,15,j)*(1-S(.72,1,u));
++    for(let c=16;c<=56;c++)for(let f=0;f<2;f++)
++     p[point(f,j*57+c)].addScaledVector(fall,dy*S(16,56,c));
+    }
+    const crowd=S(.53,.92,u);
+    function support(){
+@@ -2489,8 +2520,29 @@
+     m.boneTransform(i%N,v).applyMatrix4(m.matrixWorld).applyMatrix4(inverse);
+    });
+    const row=Array.from({length:57},()=>new V());
+-   for(let pass=0;pass<142;pass++){
++   // Near full extension the hem can be almost straight, with little
++   // gradient left in the horizontal plane. Allow tension to settle.
++   for(let pass=0;pass<360;pass++){
++    if(pass>=142 && Math.abs(hem(p,false)-H)<.000025)break;
+     if(pass<123)support();
++    // Project the two faces together. Preserve their separation and let
++    // the area and length constraints distribute tension into the panel.
++    if(study.idleY && pass<133)for(let j=11;j<=40;j++){
++     const {left,right,target,bend,y}=line[j];
++     mid.addVectors(p[left],p[right]).multiplyScalar(.5);
++     const dy=mid.clone().applyMatrix4(world).y-y;
++     mid.sub(pivot);
++     const lock=S(0,.055,u)*(1-S(.46,.69,u));
++     toward.copy(out).multiplyScalar((-target-mid.dot(out))*lock)
++      .addScaledVector(back,(-mid.dot(back)-.004*bend/.065)*lock)
++      .addScaledVector(fall,j===40?0:dy);
++     toward.multiplyScalar(.32*S(10,16,j)**2*S(0,.055,u));
++     for(let c=0;c<15;c++){
++      const w=S(0,15,15-c);
++      p[left-c].addScaledVector(toward,w);
++      if(left!==right)p[right-c].addScaledVector(toward,w);
++     }
++    }
+     for(let c=6;c<=56;c++){
+      const a=p[2280+c];
+      a.addScaledVector(fall,height[c]-a.dot(fall));
+@@ -2554,6 +2606,9 @@
+      }
+     }
+    }
++   // The first fitting sample is the settled, fully lowered endpoint.
++   if(!study.idleY && u===1)study.idleY=line.map(({left,right})=>
++    mid.addVectors(p[left],p[right]).multiplyScalar(.5).applyMatrix4(world).y);
+    fixed.forEach((v,i)=>p[i]=v);
+    for(let f=0;f<2;f++){
+     const src=silk[f].source.attributes.position;
+@@ -3330,5 +3385,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 52 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 53 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -215,7 +215,7 @@
+     const side=q.key==='Left'?1:-1;
+     const origin=new V(.405*side,1.323,0).applyMatrix4(v.fabric26.streams.get(q.key).frame);
+     const tip=p[2336].clone().sub(origin);
+-    return {band:[40,32,24,16].map(j=>side*(origin.x-p[j*57+56].x)),heights:p.slice(2286,2337).map(a=>a.y),wristY:origin.y,tipDrop:-tip.y,inward:-side*tip.x,rear:-tip.z,side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
++    return {bandY:[40,32,24,16].map(j=>p[j*57+56].y),bandZ:[40,32,24,16].map(j=>p[j*57+56].z-origin.z),band:[40,32,24,16].map(j=>side*(origin.x-p[j*57+56].x)),heights:p.slice(2286,2337).map(a=>a.y),wristY:origin.y,tipDrop:-tip.y,inward:-side*tip.x,rear:-tip.z,side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
+    });
+   }
+ 
+@@ -233,7 +233,7 @@
+     weight+=speed/120;
+    }
+    window.study46=Math.max(0,Math.min(1,weight));
+-   if(window.reuse52 && (window.study46<=.53 || window.study46>=.70))return {cached:true,fold:window.study46};
++   if(window.reuse53?.[frame])return {cached:true,fold:window.study46};
+    pose(a,(frame+1)/30);
+    const data=panels();
+    const blocks=visible().map(q=>{

@@ -1,0 +1,98 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2174,5 +2174,5 @@
+     const mouth=pair.map(p=>root(p,k+56-c));
+     const center=mouth[0].clone().lerp(mouth[1],.5);
+-    const proximal=1-S(3,39,c);
++    const proximal=1-S(3,28,c);
+     const span=mouth[0].clone().sub(mouth[1]).normalize();
+     const down=new V(0,-span.z,span.y).normalize();
+@@ -2192,19 +2192,23 @@
+     mid.y-=.020*ease;
+     mid.z+=.080*ease;
++    // Stack scaled sections above the facing in world gravity.
++    const vertical=S(16,30,c)*(1-S(49,52,c));
++    const stack=center.clone().addScaledVector(gravity,-.0044*(56-c));
++    mid.lerp(stack,vertical);
+     const roots=mouth.map((r,f)=>baseRoots[f].clone().lerp(
+-     mid.clone().add(r.clone().sub(center)),S(18,46,c)));
++     mid.clone().add(r.clone().sub(center)),Math.max(vertical,S(18,46,c))));
+     const hinge=roots[0].clone().lerp(roots[1],.5);
+     mid.lerp(hinge,1-S(13,27,c));
+     const tip=mid.clone().addScaledVector(down,.040*scale);
+-    const slack=.064*S(9,24,c)*(1-S(24,52,c));
++    const slack=(1-vertical)*.004*S(9,24,c)*(1-S(24,52,c));
+     tip.addScaledVector(gravity,slack);
+     // Retain the short upper sleeve under the woven arm band. Fade its
+     // seam into the loose panel only as the cut starts gaining length.
+-    const fitted=1-S(19,30,c);
++    const fitted=1-S(17,28,c);
+     if(fitted){
+      const armTip=root(pair[0],k+30*stride).lerp(root(pair[1],k+30*stride),.5);
+      armTip.addScaledVector(lateral,.030*S(13,29,c));
+      armTip.addScaledVector(behind,.020*S(18,30,c));
+-     armTip.addScaledVector(gravity,.034*S(14,23,c));
++     armTip.addScaledVector(gravity,.009*S(14,23,c));
+      const settle=S(13,23,c);
+      armTip.z+=.043*settle;
+@@ -2245,5 +2249,5 @@
+       project(chain,len);
+      }
+-     strips.push({chain,len,k,c,f,delta:roots[f].clone().sub(baseRoots[f])});
++     strips.push({chain,len,k,c,f,vertical,delta:roots[f].clone().sub(baseRoots[f])});
+     }
+    }
+@@ -2251,5 +2255,5 @@
+    // edges together while leaving the lower edge unsupported.
+    const acc=new V();
+-   for(let pass=0;pass<16;pass++){
++   for(let pass=0;pass<42;pass++){
+     for(let index=0;index<strips.length;index++){
+      const {chain,len,c}=strips[index];
+@@ -2259,6 +2263,6 @@
+       for(let j=1;j<=30;j++){
+        acc.addVectors(l[j],r[j]).multiplyScalar(.5);
+-       chain[j].lerp(acc,.21*S(15,29,c));
+-       chain[j].addScaledVector(gravity,.00036*S(24,32,c)*S(0,8,j)*S(0,10,52-c));
++       chain[j].lerp(acc,.49*S(12,20,c));
++       chain[j].addScaledVector(gravity,.00010*S(24,32,c)*S(0,8,j)*S(0,10,52-c));
+       }
+      }
+@@ -2269,20 +2273,24 @@
+     }
+    }
+-   for(const {chain,len,k,c,f,delta} of strips){
++   for(const {chain,len,k,c,f,vertical,delta} of strips){
+      for(let pass=0;pass<30;pass++)if(project(chain,len)<1e-9)break;
+      for(let j=-5;j<=30;j++){
+       const pt=j<0?root(pair[f],k+j*stride):chain[j];
+       if(j<0)pt.addScaledVector(delta,S(-6,0,j));
+-      const shoulder=1-S(18,28,c),blend=S(-6,0,j);
++      const shoulder=1-S(14,24,c),blend=S(-6,0,j);
+       if(shoulder){
+-       pt.y-=.034*S(14,27,c)*blend*shoulder;
++       pt.y-=.010*S(14,27,c)*blend*shoulder;
+        pt.z-=S(18,31,c)*blend*(side<0?.033:.008)*shoulder;
+        pt.addScaledVector(behind,.033*S(12,22,c)*blend*shoulder);
+       }
+-      pt.z+=(.008*S(26,41,c)*(1-S(41,52,c))-.017*(1-S(21,36,c)))*blend*(1-shoulder);
+-      pt.addScaledVector(gravity,.024*(1-S(26,52,c))*blend*(1-shoulder));
++      pt.z+=(1-vertical)*(.008*S(26,41,c)*(1-S(41,52,c))-.017*(1-S(21,36,c)))*blend*(1-shoulder);
++      pt.addScaledVector(gravity,.002*(1-vertical)*(1-S(26,52,c))*blend*(1-shoulder));
+       // Carry complete strips around the skirt, preserving their sewn lengths.
+-      const easeHip=S(16,24,c)*(1-S(31,48,c));
+-      pt.addScaledVector(lateral,(side<0?.024:.011)*blend*easeHip);
++      const easeHip=S(15,21,c)*(1-S(21,32,c));
++      pt.addScaledVector(lateral,(side<0?.018:.014)*blend*easeHip);
++      // Carry the elbow seam behind the forearm, tapering into both cuts.
++      const elbow=S(16,24,c)*(1-S(24,34,c))*blend;
++      pt.addScaledVector(behind,.013*elbow);
++      pt.addScaledVector(lateral,-(side<0?.016:.006)*elbow);
+       if(c<=5){
+        const m=silk[f].mesh,skin=m.skeleton,attr=silk[f].geo.attributes;
+@@ -3066,4 +3074,4 @@
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 44 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 45 · Idle' : text);
+ };

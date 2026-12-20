@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gravity Drape Review"
+  short_description: "Check free sleeve motion, fold timing and cloth quantity"
+  default_prompt: "Use $gravity-drape-review to check a sleeve through descent, lift and settling in the fitting room."

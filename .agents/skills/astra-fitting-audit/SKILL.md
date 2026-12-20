@@ -58,7 +58,7 @@ Compare front and back face orientation, local strain, folds and actual post-ski
 
 ## Verify changes
 
-Use the [matched idle check](../../../docs/pipeline/characters/tailor44.md#replay) or [gait control](../../../docs/pipeline/characters/tailor39.md) for the requested pose. Include triangles when any vertex enters the wrist region. Widen the forearm region separately. Record which meshes were tested before spatial filtering.
+Resolve the requested pose in [MEMORY.md](../../../MEMORY.md). Use [gravity review](../gravity-drape-review/SKILL.md) for free panels. Keep [44](../../../docs/pipeline/characters/tailor44.md#replay) as a rejected rear control. Include triangles when any vertex enters the wrist region. Widen the forearm region separately. Record which meshes were tested before spatial filtering.
 
 - Compare both styles and hidden skin on the same pose ledger. Record new and cleared crossings, worst stretch, moving trim and missing probes. Shortlists select trials. Repeat the full scan before claiming improvement. Keep the [historical scanner](../../../docs/pipeline/characters/static-fitting.md#dressed-clip-replay) on compatible copies.
 - Run [paired and continuous replay](../character-room-review/SKILL.md#fitting-regressions) and [contact checks](../blender-game-motion-extended/SKILL.md#release-and-contact). Check actual visuals and unresolved cases per role. Keep visual acceptance, release selection and production adoption separate.

@@ -1,0 +1,98 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2350,27 +2350,33 @@
+    const pivot=new V(side*.405,1.323,0).applyMatrix4(rel);
+    const inward=out.clone().negate();
+    inward.addScaledVector(axis,-axis.dot(inward)).normalize();
++   // The lowest material takes up slack first. Use rest depth so the
++   // wave stays on the cloth when the forearm rolls or the camera moves.
++   const depthAt=i=>Math.max(0,Math.min(1,(cut[626].y-cut[i].y)/(cut[626].y-cut[2336].y)));
++   const advance=d=>S(.44*(1-d),.54+.44*(1-d),u);
+    const p=cut.map((a,i)=>{
+     const c=i%57,b=fold[i],k=S(6,29,c);
+     const x=a.clone().lerp(a.clone().applyMatrix4(rel),k);
+     const y=b.clone().lerp(b.clone().applyMatrix4(study.inv).applyMatrix4(rel),k);
+     const j=Math.floor(i%N/57),free=S(7,38,j)*S(15,32,c);
+-    const sag=4*u*(1-u)*free;
++    const progress=advance(depthAt(i));
++    const phase=u+(progress-u)*free*.46;
++    const sag=4*phase*(1-phase)*free;
+     // The forearm sets the rim. Give unsupported silk a longer fall
+     // below the elbow and allow it to gather without an outward fan.
+     const load=S(.54,.98,u);
+     const weight=free*(1-S(40,56,c));
+     const lower=S(16,34,c)*S(3,14,j);
+-    const draped=x.lerp(y,u).addScaledVector(out,.035*sag).addScaledVector(fall,.059*sag+.019*load*weight+.034*load*free);
++    const draped=x.lerp(y,phase).addScaledVector(out,.035*sag).addScaledVector(fall,.059*sag+.019*load*weight+.034*load*free);
+     // Roll the hanging panel toward the torso about its forearm axis.
+     const offset=draped.sub(pivot),axial=offset.dot(axis);
+     const radial=offset.addScaledVector(axis,-axial);
+-    radial.applyAxisAngle(axis,-side*(side<0?1.08:1.23)*lower*(.33*S(.24,.7,u)+.67*S(.64,1,u)));
++    radial.applyAxisAngle(axis,-side*(side<0?1.08:1.23)*lower*(.33*S(.24,.7,phase)+.67*S(.64,1,phase)));
+     return radial.multiplyScalar(1-.01*load*lower).addScaledVector(axis,axial).add(pivot);
+    });
+    // A single hanging gusset. The wrist carries the upper edge while
+    // the lower corner follows world gravity, independent of forearm roll.
+-   const gather=S(.14,.94,u);
++
+    for(let c=14;c<=56;c++){
+     const t=(56-c)/42;
+     const tip=pivot.clone().addScaledVector(axis,-.26*t)
+@@ -2383,7 +2389,11 @@
+       const guide=root.clone().lerp(tip,h)
+        .addScaledVector(back,(f?1:-1)*.082*wave*(1-.48*t))
+        .addScaledVector(out,.012*Math.sin(2*Math.PI*h)*(1-.6*t));
+-      p[point(f,j*57+c)].lerp(guide,gather*S(14,38,c)*S(10,17,j));
++      const i=point(f,j*57+c),d=depthAt(i),progress=advance(d);
++      const gather=S(.14,.94,.76*u+.24*progress);
++      const curl=S(.42*(1-d),.42*(1-d)+.24,u)*(1-S(.25+.12*d,.66+.06*d,u));
++      p[i].lerp(guide,gather*S(14,38,c)*S(10,17,j))
++       .addScaledVector(out,-(.027+.028*d*d)*curl*S(19,48,c)*S(10,29,j));
+      }
+     }
+    }
+@@ -2393,7 +2403,7 @@
+    for(let c=6;c<=56;c++){
+     const k=2280+c;
+     const w=S(6,16,c);
+-    const offset=(.016+.022*S(18,56,c))*w*u;
++    const offset=(.016+.022*S(18,56,c))*w*(.45*u+.55*advance(depthAt(k)));
+     const dy=p[k].clone().applyMatrix4(world).y-cut[k].y+offset;
+     height[c]=p[k].dot(fall)+dy;
+     for(let f=0;f<2;f++)for(let j=11;j<=40-f;j++)
+@@ -2408,7 +2418,8 @@
+      if(c<16||j<7)return;
+      off.subVectors(v,pivot);
+      const reach=Math.max(0,off.dot(axis));off.addScaledVector(axis,-off.dot(axis));
+-     const limit=.053+reach*Math.max(0,out.dot(axis))-.016*S(0,.15,reach)*crowd+(1-crowd)*.105+.014*(1-S(23,50,c));
++     // Ease in clearance before the skirt can constrain the loose corner.
++     const limit=.053+.10*(1-S(.53,.70,u))+reach*Math.max(0,out.dot(axis))-.016*S(0,.15,reach)*crowd+(1-crowd)*.105+.014*(1-S(23,50,c));
+      const depth=off.dot(inward);
+      const clamp=Math.max(0,depth-limit);
+      v.addScaledVector(inward,-clamp);
+@@ -3319,5 +3330,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 51 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 52 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -215,7 +215,7 @@
+     const side=q.key==='Left'?1:-1;
+     const origin=new V(.405*side,1.323,0).applyMatrix4(v.fabric26.streams.get(q.key).frame);
+     const tip=p[2336].clone().sub(origin);
+-    return {heights:p.slice(2286,2337).map(a=>a.y),wristY:origin.y,tipDrop:-tip.y,inward:-side*tip.x,rear:-tip.z,side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
++    return {band:[40,32,24,16].map(j=>side*(origin.x-p[j*57+56].x)),heights:p.slice(2286,2337).map(a=>a.y),wristY:origin.y,tipDrop:-tip.y,inward:-side*tip.x,rear:-tip.z,side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
+    });
+   }
+ 
+@@ -233,6 +233,7 @@
+     weight+=speed/120;
+    }
+    window.study46=Math.max(0,Math.min(1,weight));
++   if(window.reuse52 && (window.study46<=.53 || window.study46>=.70))return {cached:true,fold:window.study46};
+    pose(a,(frame+1)/30);
+    const data=panels();
+    const blocks=visible().map(q=>{

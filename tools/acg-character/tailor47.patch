@@ -1,0 +1,201 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2351,11 +2351,11 @@
+     const x=a.clone().lerp(a.clone().applyMatrix4(rel),k);
+     const y=b.clone().lerp(b.clone().applyMatrix4(study.inv).applyMatrix4(rel),k);
+     const sag=4*u*(1-u)*S(7,40,Math.floor(i%N/57))*S(16,32,c);
+-    
+-    const h=S(6,22,c)*(1-S(22,45,c))*S(8,40,Math.floor(i%N/57));
+-    return x.lerp(y,u).addScaledVector(back,.018*h*u+.049*sag).addScaledVector(out,.061*sag).addScaledVector(fall,.038*sag);
++
++    const h=S(12,24,c)*(1-S(24,49,c))*S(8,40,Math.floor(i%N/57));
++    return x.lerp(y,u).addScaledVector(back,.002*h*u+.041*sag).addScaledVector(out,.053*sag).addScaledVector(fall,.060*sag+.015*u*S(9,34,Math.floor(i%N/57))*S(22,47,c));
+    });
+-   for(let pass=0;pass<28;pass++){
++   for(let pass=0;pass<22;pass++){
+         if(pass%2===0){
+      for(let f=0;f<2;f++)for(let i=57;i<2280;i++){
+       const c=i%57;if(c<6||c>=56)continue;
+@@ -2365,7 +2365,7 @@
+      for(let f=0;f<2;f++)for(let i=57;i<2280;i++){
+       const c=i%57;if(c<6||c>=56)continue;
+       const a=point(f,i);
+-      p[a].addScaledVector(delta[a],.68).addScaledVector(delta[a-1],-.06).addScaledVector(delta[a+1],-.06)
++      p[a].addScaledVector(delta[a],.73).addScaledVector(delta[a-1],-.06).addScaledVector(delta[a+1],-.06)
+        .addScaledVector(delta[point(f,i-57)],-.06).addScaledVector(delta[point(f,i+57)],-.06);
+      }
+      for(let i=2286;i<2336;i++)p[i].lerp(new V().addVectors(p[i-1],p[i+1]).multiplyScalar(.5),.18*S(0,.18,u));
+@@ -2373,7 +2373,7 @@
+     for(let e=0;e<edges.length;e++){
+      const [i,j,l,w]=edges[pass%2?edges.length-1-e:e],a=p[i],b=p[j];
+      const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,d=Math.sqrt(x*x+y*y+z*z);
+-     const g=.24*w*(1-l/Math.max(1e-9,d)),s=g*mass[i],t=g*mass[j];
++     const g=.12*w*(1-l/Math.max(1e-9,d)),s=g*mass[i],t=g*mass[j];
+      a.x+=x*s;a.y+=y*s;a.z+=z*s;b.x-=x*t;b.y-=y*t;b.z-=z*t;
+     }
+    }
+@@ -2414,16 +2414,44 @@
+     m.geometry.attributes.position.setXYZ(i%N,v.x,v.y,v.z);
+     m.boneTransform(i%N,v).applyMatrix4(m.matrixWorld).applyMatrix4(inverse);
+    });
+-   for(let pass=0;pass<30;pass++){
++   const row=Array.from({length:57},()=>new V());
++   for(let pass=0;pass<106;pass++){
++    if(pass<30 && pass%3===0){
++     for(let f=0;f<2;f++)for(let j=10;j<40;j++)for(let c=8;c<54;c++){
++      const i=j*57+c,k=point(f,i);
++      tmp.addVectors(p[k-1],p[k+1]).add(p[point(f,i-57)]).add(p[point(f,i+57)]).multiplyScalar(.25);
++      p[k].lerp(tmp,.33*S(0,.27,u));
++     }
++    }
++    // Constrain each material row after skinning. Spread length corrections
++    // across neighbouring stitches so a single crease cannot absorb the slack.
++    if(pass<98)for(let f=0;f<2;f++)for(let j=10;j<40;j++){
++     const base=point(f,j*57);
++     let length=0,goal=0;
++     delta[base].set(0,0,0);
++     for(let i=base;i<base+56;i++){
++      goal+=cut[i].distanceTo(cut[i+1]);
++      length+=tmp.subVectors(p[i+1],p[i]).length();
++      tmp.normalize();delta[i].sub(tmp);delta[i+1].copy(tmp);
++     }
++     let norm=0;
++     for(let i=base+6;i<base+55;i++){
++      const d=row[i-base].copy(delta[i]).multiplyScalar(.40);
++      for(let h=1;h<=2;h++)d.addScaledVector(tmp.addVectors(delta[i-h],delta[i+h]),h===1?.235:.065);
++      norm+=d.dot(delta[i]);
++     }
++     const shift=Math.max(-.004,Math.min(.0025,(goal-length)*.54/Math.max(.001,norm)));
++     for(let i=base+6;i<base+55;i++)p[i].addScaledVector(row[i-base],shift);
++    }
+     let err=A-area(p,true),den=0;
+     delta.forEach((d,i)=>{if(i%N>=2280)d.set(0,0,0);den+=d.lengthSq()*mass[i]});
+     delta.forEach((d,i)=>p[i].addScaledVector(d,Math.min(.35,pass*.04+.08)*err*mass[i]/den));
+     err=H-hem(p,true);den=0;
+     for(let i=2280;i<2337;i++)den+=mass[i]*delta[i].lengthSq();
+-    for(let i=2280;i<2337;i++)p[i].addScaledVector(delta[i],Math.min(.5,.0012*den/Math.max(1e-9,Math.abs(err)))*err*mass[i]/den);
++    for(let i=2280;i<2337;i++)p[i].addScaledVector(delta[i],Math.min(.5,.003*den/Math.max(1e-9,Math.abs(err)))*err*mass[i]/den);
+     for(let f=0;f<2;f++){
+      let arc=0,goal=0,norm=0;
+-     
++
+      for(let j=10;j<=40;j++)delta[point(f,j*57+56)].set(0,0,0);
+      for(let j=11;j<=40;j++){
+       const i=point(f,j*57+56),k=point(f,(j-1)*57+56);
+@@ -3220,5 +3248,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 46 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 47 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -30,7 +30,7 @@
+    if(!hand)tested++;
+    const a=point(ix[k]),b=point(ix[k+1]),c=point(ix[k+2]);
+    if(!hand&&!hands.some(h=>h.box.intersectsBox(bounds.setFromPoints([a,b,c]))))continue;
+-   faces.push({a:[a,b,c],box:new T.Box3().setFromPoints([a,b,c])});
++   faces.push({idx:ix[k],a:[a,b,c],box:new T.Box3().setFromPoints([a,b,c])});
+   }
+   if(faces.length)(hand?hands:cloth).push({box,faces,name:m.name});
+  }
+@@ -51,7 +51,7 @@
+    if(!h.box.intersectsBox(f.box))continue;
+    for(const g of near){if(g.box.min.y>f.box.max.y)break;if(f.box.intersectsBox(g.box)&&(edges(f.a,g.a)||edges(g.a,f.a))){
+     const key=h.name+'/'+c.name;results[key]=(results[key]||0)+1;
+-    if(!detail[key])detail[key]=['Left','Right'].map(side=>hit.clone().applyMatrix4(v.fabric26.streams.get(side).frame.clone().invert()).toArray().map(x=>Math.round(x*1000)));
++    if(scope==="body")(detail.indices??=[]).push(f.idx);if(!detail[key])detail[key]=['Left','Right'].map(side=>hit.clone().applyMatrix4(v.fabric26.streams.get(side).frame.clone().invert()).toArray().map(x=>Math.round(x*1000)));
+    }
+   }}
+  }
+@@ -212,37 +212,28 @@
+   }
+ 
+ 
+-  const camera=new THREE.OrthographicCamera(-.77,.77,.77,-.77,.01,12);
+-  function film(sign){
+-   camera.position.set(0,1.235,sign*3);
+-   camera.lookAt(0,1.235,0);
+-   const old=renderer.getViewport(new THREE.Vector4()),test=renderer.getScissorTest();
+-   const n=Math.min(760,...renderer.getSize(new THREE.Vector2()).toArray());
+-   renderer.setScissorTest(false);renderer.setViewport(0,0,n,n);
+-   const bg=v.scene.background;
+-   v.scene.background=new THREE.Color(0xb8cbd2);
+-   renderer.render(v.scene,camera);v.scene.background=bg;
+-   const canvas=document.createElement("canvas");canvas.width=760;canvas.height=600;
+-   const w=n*renderer.getPixelRatio(),dom=renderer.domElement;
+-   canvas.getContext("2d").drawImage(dom,0,dom.height-w,w,w,0,-80,760,760);
+-   renderer.setViewport(old);renderer.setScissorTest(test);
+-   return canvas.toDataURL("image/jpeg",.96);
+-  }
++
++  result.bones=boneList.map((b,i)=>[b.name,...[start,end].map(pose=>pose[i].flatMap(t=>t.toArray()))]);
++  const visible=()=>v.fabric26.parts.filter(q=>q.binding&&q.mesh.visible);
++  result.order=visible().map(q=>[q.key,q.mesh.name,q.mesh.userData.wardrobeSlot,q.source.attributes.position.getY(2336)]);
+   let weight=0,speed=0;
+   const ease=t=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)};
+-  window.sample46=frame=>{
++  window.bake47=frame=>{
+    const a=ease((frame-18)/60)-ease((frame-108)/60);
+-   // Integrate a damped fold response separately from the arm pose.
+    for(let i=0;i<4;i++){
+-    speed+=((a-weight)*900-53*speed)/120;
++    speed+=((a-weight)*540-39*speed)/120;
+     weight+=speed/120;
+    }
+    window.study46=Math.max(0,Math.min(1,weight));
+    pose(a,(frame+1)/30);
+    const data=panels();
++   const blocks=visible().map(q=>{
++    const bytes=new Uint8Array(q.geo.attributes.position.array.buffer,0,2337*12);
++    return btoa(String.fromCharCode(...bytes));
++   });
+    const contact=[18,33,48,63,93,123,138,153,185].includes(frame)?
+     ['body','hand','outfit'].map(scope=>intersections(v,body,scope).results):null;
+-   return {frame,a,fold:window.study46,data,contact,images:[film(1),film(-1)]};
++   return {frame,a,fold:window.study46,data,contact,blocks};
+   };
+   return {tex,clip:c.name,index,style,fps,role,...result};
+  };
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -41,27 +41,29 @@
+  fs.writeFileSync(process.env.OUT+'/'+r+'-ui.jpg',Buffer.from((await send('Page.captureScreenshot',{format:'jpeg'})).data,'base64'));
+  console.log(await ev("[character.selectedOptions[0].textContent,document.getElementById('sourceNote').textContent,version.selectedOptions[0].textContent,THREE.REVISION,$('paintPreview')?.outerHTML,$('paintPreview')?.getBoundingClientRect().width]"));
+  await ev(fs.readFileSync('audit.js','utf8'));
++ await ev("focus='reference'");
+  const cat=await ev("catalog");
+  if(cat.length!==158)throw Error('Incomplete catalog');
+  const out=process.env.OUT;
+  fs.writeFileSync(out+'/'+r+'.json',JSON.stringify(cat));
+  const order=cat.map((a,i)=>i).filter(i=>['chr_idle'].includes(cat[i][1]));
+  if(order.length!==1)throw Error('Missing clips');
+- for(const index of order)for(const style of ['original']){
++ for(const index of order)for(const style of ['original','alternate']){
+   const fps=30;
+   const key=r+'-'+style+'-'+index;
+   console.log('start',key);
+   const row=await ev('audit('+JSON.stringify(style)+','+index+','+fps+')');
+-  if(row.role!==r||row.style!==style)throw Error(key);
++  fs.writeFileSync(out+'/'+style+'.json',JSON.stringify(row));
++  console.log(row.order);
+   for(let frame=0;frame<186;frame++){
+-   const shot=await ev('sample46('+frame+')');
+-   if(shot.frame!==frame)throw Error('Frame mismatch');
+-   shot.images.forEach((url,i)=>fs.writeFileSync(out+'/'+(i?'rear':'front')+frame+'.jpg',Buffer.from(url.split(',')[1],'base64')));
+-   delete shot.images;
+-   fs.appendFileSync(out+'/frames.jsonl',JSON.stringify(shot)+'\n');
+-   if(frame%15===0)console.log('frame',frame);
++   const shot=await ev('bake47('+frame+')');
++   if(shot.frame!==frame||shot.blocks.length!==4)throw Error('Frame mismatch');
++   for(const block of shot.blocks)fs.appendFileSync(out+'/'+style+'.bin',Buffer.from(block,'base64'));
++   delete shot.blocks;
++   fs.appendFileSync(out+'/'+style+'.jsonl',JSON.stringify(shot)+'\n');
++   if(frame%15===0)console.log(style,frame);
+   }
+-  console.log('done',key,'see frames.jsonl');
++  console.log('done',key,'see style ledgers');
+  }
+  }
+  if(failure)throw failure;

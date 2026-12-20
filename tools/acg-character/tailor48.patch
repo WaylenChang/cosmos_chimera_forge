@@ -1,0 +1,53 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2350,12 +2350,16 @@
+     const c=i%57,b=fold[i],k=S(6,29,c);
+     const x=a.clone().lerp(a.clone().applyMatrix4(rel),k);
+     const y=b.clone().lerp(b.clone().applyMatrix4(study.inv).applyMatrix4(rel),k);
+-    const sag=4*u*(1-u)*S(7,40,Math.floor(i%N/57))*S(16,32,c);
+-
+-    const h=S(12,24,c)*(1-S(24,49,c))*S(8,40,Math.floor(i%N/57));
+-    return x.lerp(y,u).addScaledVector(back,.002*h*u+.041*sag).addScaledVector(out,.053*sag).addScaledVector(fall,.060*sag+.015*u*S(9,34,Math.floor(i%N/57))*S(22,47,c));
++    const j=Math.floor(i%N/57),free=S(7,38,j)*S(15,32,c);
++    const sag=4*u*(1-u)*free;
++    // The forearm sets the rim. Give unsupported silk a longer fall
++    // below the elbow and allow it to gather without an outward fan.
++    const load=S(.54,.98,u);
++    const weight=free*(1-S(40,56,c));
++    return x.lerp(y,u).addScaledVector(back,.041*sag).addScaledVector(out,.052*sag)
++      .addScaledVector(fall,.059*sag+.019*load*weight+.034*load*free);
+    });
+-   for(let pass=0;pass<22;pass++){
++   for(let pass=0;pass<26;pass++){
+         if(pass%2===0){
+      for(let f=0;f<2;f++)for(let i=57;i<2280;i++){
+       const c=i%57;if(c<6||c>=56)continue;
+@@ -2415,17 +2419,17 @@
+     m.boneTransform(i%N,v).applyMatrix4(m.matrixWorld).applyMatrix4(inverse);
+    });
+    const row=Array.from({length:57},()=>new V());
+-   for(let pass=0;pass<106;pass++){
+-    if(pass<30 && pass%3===0){
++   for(let pass=0;pass<142;pass++){
++    if(pass<39 && pass%3===0){
+      for(let f=0;f<2;f++)for(let j=10;j<40;j++)for(let c=8;c<54;c++){
+       const i=j*57+c,k=point(f,i);
+       tmp.addVectors(p[k-1],p[k+1]).add(p[point(f,i-57)]).add(p[point(f,i+57)]).multiplyScalar(.25);
+-      p[k].lerp(tmp,.33*S(0,.27,u));
++      p[k].lerp(tmp,.44*S(0,.27,u)*S(10,20,c));
+      }
+     }
+     // Constrain each material row after skinning. Spread length corrections
+     // across neighbouring stitches so a single crease cannot absorb the slack.
+-    if(pass<98)for(let f=0;f<2;f++)for(let j=10;j<40;j++){
++    if(pass<134)for(let f=0;f<2;f++)for(let j=10;j<40;j++){
+      const base=point(f,j*57);
+      let length=0,goal=0;
+      delta[base].set(0,0,0);
+@@ -3248,5 +3252,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 47 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 48 · Idle' : text);
+ };

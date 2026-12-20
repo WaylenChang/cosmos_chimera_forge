@@ -1,0 +1,78 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2346,6 +2346,10 @@
+    delta.forEach(d=>d.set(0,0,0));const inverse=upper().clone().invert();
+    const out=new V(side,0,0).transformDirection(inverse);
+    const fall=new V(0,-1,0).transformDirection(inverse),back=new V(0,0,-1).transformDirection(inverse);
++   const axis=new V(side,0,0).transformDirection(rel);
++   const pivot=new V(side*.405,1.323,0).applyMatrix4(rel);
++   const inward=out.clone().negate();
++   inward.addScaledVector(axis,-axis.dot(inward)).normalize();
+    const p=cut.map((a,i)=>{
+     const c=i%57,b=fold[i],k=S(6,29,c);
+     const x=a.clone().lerp(a.clone().applyMatrix4(rel),k);
+@@ -2356,9 +2360,33 @@
+     // below the elbow and allow it to gather without an outward fan.
+     const load=S(.54,.98,u);
+     const weight=free*(1-S(40,56,c));
+-    return x.lerp(y,u).addScaledVector(back,.041*sag).addScaledVector(out,.052*sag)
+-      .addScaledVector(fall,.059*sag+.019*load*weight+.034*load*free);
++    const lower=S(16,34,c)*S(3,14,j);
++    const draped=x.lerp(y,u).addScaledVector(out,.035*sag).addScaledVector(fall,.059*sag+.019*load*weight+.034*load*free);
++    // Roll the hanging panel toward the torso about its forearm axis.
++    const offset=draped.sub(pivot),axial=offset.dot(axis);
++    const radial=offset.addScaledVector(axis,-axial);
++    radial.applyAxisAngle(axis,-side*(side<0?1.08:1.23)*lower*(.33*S(.24,.7,u)+.67*S(.64,1,u)));
++    return radial.multiplyScalar(1-.01*load*lower).addScaledVector(axis,axial).add(pivot);
+    });
++   const crowd=S(.53,.92,u);
++   function support(){
++    if(!crowd)return;
++    const off=new V();
++    p.forEach((v,i)=>{
++     const c=i%57,j=Math.floor(i%N/57);
++     if(c<16||j<7)return;
++     off.subVectors(v,pivot);
++     off.addScaledVector(axis,-off.dot(axis));
++     const limit=.053+(1-crowd)*.105+.014*(1-S(23,50,c));
++     const depth=off.dot(inward);
++     const clamp=Math.max(0,depth-limit);
++     v.addScaledVector(inward,-clamp);
++     off.addScaledVector(inward,-clamp);
++     const r=off.length();
++     if(r>1e-8&&r<.052)v.addScaledVector(off,(.052/r-1)*crowd*S(16,27,c));
++    });
++   }
++   support();
+    for(let pass=0;pass<26;pass++){
+         if(pass%2===0){
+      for(let f=0;f<2;f++)for(let i=57;i<2280;i++){
+@@ -2420,6 +2448,7 @@
+    });
+    const row=Array.from({length:57},()=>new V());
+    for(let pass=0;pass<142;pass++){
++    if(pass<123)support();
+     if(pass<39 && pass%3===0){
+      for(let f=0;f<2;f++)for(let j=10;j<40;j++)for(let c=8;c<54;c++){
+       const i=j*57+c,k=point(f,i);
+@@ -3252,5 +3281,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 48 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 49 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -207,7 +207,10 @@
+      if(A&&B&&C){area+=THREE.Triangle.getArea?THREE.Triangle.getArea(A,B,C):new THREE.Triangle(A,B,C).getArea();count++}
+     }
+     const line=(i,n,s)=>{let l=0;for(let k=0;k<n;k++,i+=s)l+=p[i].distanceTo(p[i+s]);return l};
+-    return {side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
++    const side=q.key==='Left'?1:-1;
++    const origin=new V(.405*side,1.323,0).applyMatrix4(v.fabric26.streams.get(q.key).frame);
++    const tip=p[2336].clone().sub(origin);
++    return {inward:-side*tip.x,rear:-tip.z,side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
+    });
+   }
+ 

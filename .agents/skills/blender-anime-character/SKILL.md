@@ -36,7 +36,7 @@ Fit the uncovered proportions before moving a collar, headset or hood. Check sur
 - For seamless anatomy, reconstruct the join before triangulation. Reopen the export and check connectivity, winding, normals and morph extremes. Inspect the jaw, neck and shoulders in motion. A closed surface can still fold.
 - For a multi-angle clothing review use the [ordered fitting checks](../astra-fitting-audit/SKILL.md#clothing-review-order). Match each worn style before transferring anchors. Preserve accepted motion while correcting volume or attachment.
 - Assign one owner to each trim piece using source groups, material and bind position. Names alone can confuse skin with gloves or hair bows with shoe ties. Move fasteners and trim with their owner in both styles.
-- Fit rigid hardware, draped panels and stretch fabric separately. For [openings, continuous collars, thin hoods and pack interfaces](../astra-fitting-audit/SKILL.md#visible-surfaces), inspect cross-sections, sewing paths, lining and trim before editing weights. Check hidden skin, dressed visibility and changes in both skin and layer intersections. For [hanging panels](../blender-game-motion-extended/SKILL.md#soft-attachments), preserve material coordinates through each pose.
+- Fit rigid hardware, draped panels and stretch fabric separately. For [openings, continuous collars, thin hoods and pack interfaces](../astra-fitting-audit/SKILL.md#visible-surfaces), inspect cross-sections, sewing paths, lining and trim before editing weights. Check hidden skin, dressed visibility and changes in both skin and layer intersections. Preserve material coordinates through each pose. Use [gravity review](../gravity-drape-review/SKILL.md) for loose sleeve motion.
 
 ## Motion acceptance
 

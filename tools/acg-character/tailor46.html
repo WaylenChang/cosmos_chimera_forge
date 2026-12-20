@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>雨森澄葉 · 袖擺 46</title>
+<style>
+body{background:#14202a;color:#eaf0f3;font:16px system-ui;margin:2vh auto;max-width:1520px;padding:0 2vw}header,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:21px;margin:0}b{color:#ffc58d}output{margin-left:auto;font-variant-numeric:tabular-nums}nav{margin:16px 0 5px;color:#aec0ca}nav span{flex:1;text-align:center}video{width:100%;display:block;background:#b8cbd2}input{width:100%;margin:16px 0;accent-color:#ffbb80}button{font:inherit;padding:8px 14px;color:inherit;background:#2c404f;border:0;border-radius:6px;cursor:pointer}button:hover,button.active{background:#ffbf87;color:#182633}small{display:block;margin-top:18px;color:#b6c7d6}
+</style><header><b>46</b><h1>雨森澄葉　袖擺試穿</h1><output></output></header>
+<nav><span>正面</span><span>背面</span></nav>
+<video src="sleeves.mp4" muted autoplay loop playsinline></video>
+<input type="range" min="0" max="185" value="0" aria-label="影格">
+<footer><button id="toggle">暫停</button><button data-step="-1">上一格</button><button data-step="1">下一格</button>
+<button data-speed=".25">¼ 倍</button><button data-speed=".5">½ 倍</button><button data-speed="1" class="active">原速</button>
+<button data-at="0">平舉</button><button data-at="48">放下途中</button><button data-at="102">待機</button><button data-at="138">抬起途中</button></footer>
+<small>原服裝 · 卸下背包 · 30 fps　｜　空白鍵播放或暫停，左右鍵逐格檢查</small>
+<script>
+const v=document.querySelector('video'),r=document.querySelector('input'),toggle=document.querySelector('#toggle');
+function seek(i){v.pause();v.currentTime=(Math.max(0,Math.min(185,i))+.05)/30}
+toggle.onclick=()=>v.paused?v.play():v.pause();
+v.onclick=toggle.onclick;
+r.oninput=()=>seek(+r.value);
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>seek(+r.value+Number(b.dataset.step));
+for(const b of document.querySelectorAll('[data-at]'))b.onclick=()=>seek(+b.dataset.at);
+for(const b of document.querySelectorAll('[data-speed]'))b.onclick=()=>{v.playbackRate=+b.dataset.speed;document.querySelector('.active').classList.remove('active');b.classList.add('active')};
+onkeydown=e=>{if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(e.code==='Space')toggle.click();else seek(+r.value+(e.code==='ArrowLeft'?-1:1))}};
+function tick(){const i=Math.min(185,Math.floor(v.currentTime*30+.001));r.value=i;toggle.textContent=v.paused?'播放':'暫停';document.querySelector('output').textContent=(i<=18?'平舉':i<78?'放下':i<=108?'待機':i<168?'抬起':'平舉')+'　'+(i+1)+' / 186';requestAnimationFrame(tick)}tick()
+</script></html>

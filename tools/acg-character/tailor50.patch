@@ -1,0 +1,94 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2368,6 +2368,25 @@
+     radial.applyAxisAngle(axis,-side*(side<0?1.08:1.23)*lower*(.33*S(.24,.7,u)+.67*S(.64,1,u)));
+     return radial.multiplyScalar(1-.01*load*lower).addScaledVector(axis,axial).add(pivot);
+    });
++   // A single hanging gusset. The wrist carries the upper edge while
++   // the lower corner follows world gravity, independent of forearm roll.
++   const gather=S(.14,.94,u);
++   for(let c=14;c<=56;c++){
++    const t=(56-c)/42;
++    const tip=pivot.clone().addScaledVector(axis,-.26*t)
++     .addScaledVector(fall,(.190+.12*(1-u))*(1-.68*t))
++     .addScaledVector(out,-.021-.022*(1-u)).addScaledVector(back,-.003);
++    for(let f=0;f<2;f++){
++     const root=p[point(f,570+c)];
++     for(let j=11;j<=40-f;j++){
++      const h=(j-10)/30,wave=Math.sin(Math.PI*h);
++      const guide=root.clone().lerp(tip,h)
++       .addScaledVector(back,(f?1:-1)*.082*wave*(1-.48*t))
++       .addScaledVector(out,.012*Math.sin(2*Math.PI*h)*(1-.6*t));
++      p[point(f,j*57+c)].lerp(guide,gather*S(14,38,c)*S(10,17,j));
++     }
++    }
++   }
+    const crowd=S(.53,.92,u);
+    function support(){
+     if(!crowd)return;
+@@ -2376,8 +2395,8 @@
+      const c=i%57,j=Math.floor(i%N/57);
+      if(c<16||j<7)return;
+      off.subVectors(v,pivot);
+-     off.addScaledVector(axis,-off.dot(axis));
+-     const limit=.053+(1-crowd)*.105+.014*(1-S(23,50,c));
++     const reach=Math.max(0,off.dot(axis));off.addScaledVector(axis,-off.dot(axis));
++     const limit=.053+reach*Math.max(0,out.dot(axis))-.016*S(0,.15,reach)*crowd+(1-crowd)*.105+.014*(1-S(23,50,c));
+      const depth=off.dot(inward);
+      const clamp=Math.max(0,depth-limit);
+      v.addScaledVector(inward,-clamp);
+@@ -2449,11 +2468,11 @@
+    const row=Array.from({length:57},()=>new V());
+    for(let pass=0;pass<142;pass++){
+     if(pass<123)support();
+-    if(pass<39 && pass%3===0){
++    if(pass<87 && pass%3===0){
+      for(let f=0;f<2;f++)for(let j=10;j<40;j++)for(let c=8;c<54;c++){
+       const i=j*57+c,k=point(f,i);
+       tmp.addVectors(p[k-1],p[k+1]).add(p[point(f,i-57)]).add(p[point(f,i+57)]).multiplyScalar(.25);
+-      p[k].lerp(tmp,.44*S(0,.27,u)*S(10,20,c));
++      p[k].lerp(tmp,.44*S(0,.27,u)*S(6,14,c));
+      }
+     }
+     // Constrain each material row after skinning. Spread length corrections
+@@ -2477,7 +2496,7 @@
+      for(let i=base+6;i<base+55;i++)p[i].addScaledVector(row[i-base],shift);
+     }
+     let err=A-area(p,true),den=0;
+-    delta.forEach((d,i)=>{if(i%N>=2280)d.set(0,0,0);den+=d.lengthSq()*mass[i]});
++    delta.forEach((d,i)=>{if(i%N>=2280||i%57<12)d.set(0,0,0);den+=d.lengthSq()*mass[i]});
+     delta.forEach((d,i)=>p[i].addScaledVector(d,Math.min(.35,pass*.04+.08)*err*mass[i]/den));
+     err=H-hem(p,true);den=0;
+     for(let i=2280;i<2337;i++)den+=mass[i]*delta[i].lengthSq();
+@@ -3281,5 +3300,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 49 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 50 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -191,7 +191,12 @@
+   const boneList=body.skeleton.bones;
+   const snapshot=()=>boneList.map(b=>[b.position.clone(),b.quaternion.clone(),b.scale.clone()]);
+   const start=snapshot();
+-  v.mixer.clipAction(c).reset().play();v.mixer.setTime(22/30);const end=snapshot();
++  v.mixer.clipAction(c).reset().play();v.mixer.setTime(22/30);v.clone.updateMatrixWorld(true);
++  for(const b of boneList.filter(b=>/^(Left|Right)UpperArm$/.test(b.name))){
++   const inv=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
++   b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new V(0,0,1).applyQuaternion(inv),b.name.startsWith("Left")?.235:-.215));
++  }
++  const end=snapshot();
+   v.mixer.stopAllAction();
+   function pose(a,t){
+    boneList.forEach((b,i)=>{const [p,q,s]=start[i],[P,Q,S]=end[i];b.position.lerpVectors(p,P,a);b.quaternion.copy(q).slerp(Q,a);b.scale.lerpVectors(s,S,a)});
+@@ -210,7 +215,7 @@
+     const side=q.key==='Left'?1:-1;
+     const origin=new V(.405*side,1.323,0).applyMatrix4(v.fabric26.streams.get(q.key).frame);
+     const tip=p[2336].clone().sub(origin);
+-    return {inward:-side*tip.x,rear:-tip.z,side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
++    return {tipDrop:-tip.y,inward:-side*tip.x,rear:-tip.z,side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
+    });
+   }
+ 

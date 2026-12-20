@@ -1,0 +1,291 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2308,9 +2308,156 @@
+    }
+   }
+   const pair=silk.map(q=>q.geo.attributes.position);
++  let study;
++  function conserve(u){
++   const N=sheet,point=(f,i)=>i<57||i>=2280?i:f*N+i;
++   if(!study){
++    const cut=[],fold=[],edges=[],tri=[],mass=[],delta=[];
++    for(let f=0;f<2;f++){
++     const q=silk[f],ix=q.geo.index.array;
++     for(let i=0;i<N;i++){
++      const r=i%57,j=Math.floor(i/57),a=point(f,i);
++      const p=new V().fromBufferAttribute(q.source.attributes.position,i);
++      p.y+= .022*S(19,30,r)*(1-S(30,55,r))*S(8,40,j);
++      cut[a]=p;fold[a]=new V().fromBufferAttribute(pair[f],i);delta[a]=new V();
++      mass[a]=r<6?0:r===56?.015:1;
++     }
++     for(let i=0;i<ix.length;i+=3){
++      const face=[ix[i],ix[i+1],ix[i+2]];
++      if(face.every(k=>k>=570&&k<N))tri.push(face.map(k=>point(f,k)));
++     }
++     for(let i=0;i<N;i++){
++      const c=i%57,j=Math.floor(i/57);
++      function edge(k,w){
++       const a=point(f,i),b=point(f,k);
++       if(mass[a]+mass[b])edges.push([a,b,cut[a].distanceTo(cut[b]),w/(mass[a]+mass[b])]);
++      }
++      if(c<56)edge(i+1,1);
++      if(j<40)edge(i+57,1);
++      if(j<40&&c<56)edge(i+58,.85);
++      if(j<40&&c>0)edge(i+56,.44);
++      if(c<55)edge(i+2,.02);
++      if(j<39)edge(i+114,.02);
++     }
++    }
++    study={inv:rel.clone().invert(),cut,fold,edges,tri,mass,delta};
++   }
++   const {cut,fold,edges,tri,mass,delta}=study;
++   delta.forEach(d=>d.set(0,0,0));const inverse=upper().clone().invert();
++   const out=new V(side,0,0).transformDirection(inverse);
++   const fall=new V(0,-1,0).transformDirection(inverse),back=new V(0,0,-1).transformDirection(inverse);
++   const p=cut.map((a,i)=>{
++    const c=i%57,b=fold[i],k=S(6,29,c);
++    const x=a.clone().lerp(a.clone().applyMatrix4(rel),k);
++    const y=b.clone().lerp(b.clone().applyMatrix4(study.inv).applyMatrix4(rel),k);
++    const sag=4*u*(1-u)*S(7,40,Math.floor(i%N/57))*S(16,32,c);
++    
++    const h=S(6,22,c)*(1-S(22,45,c))*S(8,40,Math.floor(i%N/57));
++    return x.lerp(y,u).addScaledVector(back,.018*h*u+.049*sag).addScaledVector(out,.061*sag).addScaledVector(fall,.038*sag);
++   });
++   for(let pass=0;pass<28;pass++){
++        if(pass%2===0){
++     for(let f=0;f<2;f++)for(let i=57;i<2280;i++){
++      const c=i%57;if(c<6||c>=56)continue;
++      const a=point(f,i);
++      delta[a].addVectors(p[a-1],p[a+1]).add(p[point(f,i-57)]).add(p[point(f,i+57)]).multiplyScalar(.25).sub(p[a]).multiplyScalar(S(0,.18,u));
++     }
++     for(let f=0;f<2;f++)for(let i=57;i<2280;i++){
++      const c=i%57;if(c<6||c>=56)continue;
++      const a=point(f,i);
++      p[a].addScaledVector(delta[a],.68).addScaledVector(delta[a-1],-.06).addScaledVector(delta[a+1],-.06)
++       .addScaledVector(delta[point(f,i-57)],-.06).addScaledVector(delta[point(f,i+57)],-.06);
++     }
++     for(let i=2286;i<2336;i++)p[i].lerp(new V().addVectors(p[i-1],p[i+1]).multiplyScalar(.5),.18*S(0,.18,u));
++    }
++    for(let e=0;e<edges.length;e++){
++     const [i,j,l,w]=edges[pass%2?edges.length-1-e:e],a=p[i],b=p[j];
++     const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,d=Math.sqrt(x*x+y*y+z*z);
++     const g=.24*w*(1-l/Math.max(1e-9,d)),s=g*mass[i],t=g*mass[j];
++     a.x+=x*s;a.y+=y*s;a.z+=z*s;b.x-=x*t;b.y-=y*t;b.z-=z*t;
++    }
++   }
++   // Project the shell area and the shared hem arc independently.
++   const ab=new V(),ac=new V(),normal=new V(),tmp=new V(),g=new V();
++   function area(grid,apply){
++    let sum=0;
++    if(apply)delta.forEach(v=>v.set(0,0,0));
++    for(const [i,j,k] of tri){
++     const a=grid[i],b=grid[j],c=grid[k];
++     normal.crossVectors(ab.subVectors(b,a),ac.subVectors(c,a));
++     sum+=normal.length()*.5;
++     if(apply){
++      normal.normalize().multiplyScalar(.5);
++      delta[i].add(g.crossVectors(tmp.subVectors(b,c),normal));
++      delta[j].add(g.crossVectors(tmp.subVectors(c,a),normal));
++      delta[k].add(g.crossVectors(tmp.subVectors(a,b),normal));
++     }
++    }
++    return sum;
++   }
++   function hem(grid,apply){
++    let sum=0;
++    if(apply)for(let i=2280;i<2337;i++)delta[i].set(0,0,0);
++    for(let i=2280;i<2336;i++){
++     sum+=tmp.subVectors(grid[i+1],grid[i]).length();
++     if(apply){tmp.normalize();delta[i+1].add(tmp);delta[i].sub(tmp)}
++    }
++    return sum;
++   }
++   const A=area(cut,false),H=hem(cut,false);
++   // Account for mixed shoulder weights before measuring the displayed cloth.
++   const fixed=[];
++   p.forEach((v,i)=>{
++    if(i%57>=6)return;
++    fixed[i]=v.clone();
++    const m=silk[Math.floor(i/N)].mesh;
++    m.geometry.attributes.position.setXYZ(i%N,v.x,v.y,v.z);
++    m.boneTransform(i%N,v).applyMatrix4(m.matrixWorld).applyMatrix4(inverse);
++   });
++   for(let pass=0;pass<30;pass++){
++    let err=A-area(p,true),den=0;
++    delta.forEach((d,i)=>{if(i%N>=2280)d.set(0,0,0);den+=d.lengthSq()*mass[i]});
++    delta.forEach((d,i)=>p[i].addScaledVector(d,Math.min(.35,pass*.04+.08)*err*mass[i]/den));
++    err=H-hem(p,true);den=0;
++    for(let i=2280;i<2337;i++)den+=mass[i]*delta[i].lengthSq();
++    for(let i=2280;i<2337;i++)p[i].addScaledVector(delta[i],Math.min(.5,.0012*den/Math.max(1e-9,Math.abs(err)))*err*mass[i]/den);
++    for(let f=0;f<2;f++){
++     let arc=0,goal=0,norm=0;
++     
++     for(let j=10;j<=40;j++)delta[point(f,j*57+56)].set(0,0,0);
++     for(let j=11;j<=40;j++){
++      const i=point(f,j*57+56),k=point(f,(j-1)*57+56);
++      goal+=cut[i].distanceTo(cut[k]);arc+=tmp.subVectors(p[i],p[k]).length();
++      tmp.normalize();delta[i].add(tmp);delta[k].sub(tmp);
++     }
++     // Spread tension through adjacent stitches to keep the facing rounded.
++     const smooth=[];
++     for(let j=11;j<40;j++){
++      const i=point(f,j*57+56);
++      const d=smooth[j]=delta[i].clone().multiplyScalar(.5);
++      for(const k of [j-1,j+1])if(k>10&&k<40)d.addScaledVector(delta[point(f,k*57+56)],.24);
++      norm+=d.dot(delta[i]);
++     }
++     for(let j=11;j<40;j++){
++      const i=point(f,j*57+56);
++      for(let c=0;c<9;c++)p[i-c].addScaledVector(smooth[j],.45*(goal-arc)*S(0,9,9-c)/Math.max(norm,.01));
++     }
++    }
++   }
++   fixed.forEach((v,i)=>p[i]=v);
++   for(let f=0;f<2;f++){
++    const src=silk[f].source.attributes.position;
++    for(let i=0;i<N;i++){
++     const a=p[point(f,i)];
++     pair[f].setXYZ(i,a.x,a.y,a.z);
++     const b=new V().fromBufferAttribute(src,i+N).sub(new V().fromBufferAttribute(src,i)).multiplyScalar(.05).add(a);
++     pair[f].setXYZ(i+N,b.x,b.y,b.z);
++    }
++   }
++  }
+   sleeveFinishes.push(()=>{
+    if(!silk[0].mesh.visible)return;
+-   restDrape();
++   if(window.study46==null || !study)restDrape(); if(window.study46!=null)conserve(window.study46);
+    // Extrude the facing from the same edge on both sides of the fabric.
+    const axis=new V(side,0,0).transformDirection(rel);
+    for(const p of pair)for(let i=56;i<p.count;i+=stride){
+@@ -3073,5 +3220,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 45 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 46 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -141,7 +141,7 @@
+   const [bone,point,angle]={
+     three:['Chest',[.17,.97,-.075],[.97,-.12,-.93]],
+     back:['Hips',[0,.88,0],[.43,.16,-3.54]],
+-    full:['Chest',[0,.87,0],[.32,.08,3.35]],
++    full:['Chest',[0,.87,0],[0,0,2.9]],
+     sleeves:['Chest',[0,1.042,0],[0,-.22,1.56]],
+     drape:['Chest',[.24,.94,-.06],[1.12,.01,-.31]],
+     low:['Chest',[0,1.05,0],[.08,.1,-1.45]],
+@@ -185,24 +185,65 @@
+   const [id,c]=clips[index],D=c.duration;
+   if(role!=='amemori_sumiha'||c.name!=='chr_idle'||fps!==30||!(D>0))throw Error('Expected Amemori idle at 30 Hz');
+   v.mixer.stopAllAction();v.clip=c;v.id=id;
+-  const action=v.mixer.clipAction(c).setLoop(THREE.LoopOnce,1);
+-  action.clampWhenFinished=true;action.reset().play();
+-  function pose(t){
+-   action.enabled=true;action.paused=false;v.mixer.setTime(clipTime(v,t));
+-   v.clone.updateMatrixWorld(true);
+-   window.fitFrame(v,t);v.clone.updateMatrixWorld(true);
+-  }
+-  const pack=[...asset.outfit].find(([k])=>k==='pack');
+-  if(!pack)throw Error('Missing pack slot');
+-  for(const mode of ['body','off','on']){
+-   selectLayer(mode==='body'?'body':'dressed');
+-   asset.outfit.set('pack',mode==='on'?style:'off');
+-   applyVisibility();pose(0);
++  const tex=[],result={};
++  asset.outfit.set('pack','off');applyVisibility();v.mixer.stopAllAction();
++  body.skeleton.pose();v.clone.updateMatrixWorld(true);
++  const boneList=body.skeleton.bones;
++  const snapshot=()=>boneList.map(b=>[b.position.clone(),b.quaternion.clone(),b.scale.clone()]);
++  const start=snapshot();
++  v.mixer.clipAction(c).reset().play();v.mixer.setTime(22/30);const end=snapshot();
++  v.mixer.stopAllAction();
++  function pose(a,t){
++   boneList.forEach((b,i)=>{const [p,q,s]=start[i],[P,Q,S]=end[i];b.position.lerpVectors(p,P,a);b.quaternion.copy(q).slerp(Q,a);b.scale.lerpVectors(s,S,a)});
++   v.clone.updateMatrixWorld(true);window.fitFrame(v,t);v.clone.updateMatrixWorld(true);
++  }
++  window.study46=1;pose(1,0);  function panels(){
++   return v.fabric26.parts.filter(q=>q.binding&&q.mesh.visible).map(q=>{
++    const p=[],a=q.geo.attributes.position,ix=q.geo.index.array;
++    for(let i=570;i<2337;i++)p[i]=q.mesh.boneTransform(i,new V().fromBufferAttribute(a,i)).applyMatrix4(q.mesh.matrixWorld);
++    let area=0,count=0;
++    for(let i=0;i<ix.length;i+=3){
++     const A=p[ix[i]],B=p[ix[i+1]],C=p[ix[i+2]];
++     if(A&&B&&C){area+=THREE.Triangle.getArea?THREE.Triangle.getArea(A,B,C):new THREE.Triangle(A,B,C).getArea();count++}
++    }
++    const line=(i,n,s)=>{let l=0;for(let k=0;k<n;k++,i+=s)l+=p[i].distanceTo(p[i+s]);return l};
++    return {side:q.key,area,count,hem:line(2280,56,1),width:line(1710,56,1),rim:line(626,30,57),drop:p[626].y-Math.min(...p.slice(570).map(x=>x.y))};
++   });
+   }
+ 
+-  for(let i=0;i<=22;i++)pose(i/30);
+-  const loaded=intersections(v,body,'body').results;const still=['axis','edge','full','low','sleeves','drape'].map(shot);
+-  asset.outfit.set('pack','off');applyVisibility();pose(22/30);
+-  return {outfit:intersections(v,body,'outfit'),loaded,contact:intersections(v,body,'body'),hand:intersections(v,body,'hand'),rims:measureSleeves(v).measures,tex:still.concat(['low','sleeves','drape','three','mouth'].map(shot)),clip:c.name,index,style,fps,role};
++
++  const camera=new THREE.OrthographicCamera(-.77,.77,.77,-.77,.01,12);
++  function film(sign){
++   camera.position.set(0,1.235,sign*3);
++   camera.lookAt(0,1.235,0);
++   const old=renderer.getViewport(new THREE.Vector4()),test=renderer.getScissorTest();
++   const n=Math.min(760,...renderer.getSize(new THREE.Vector2()).toArray());
++   renderer.setScissorTest(false);renderer.setViewport(0,0,n,n);
++   const bg=v.scene.background;
++   v.scene.background=new THREE.Color(0xb8cbd2);
++   renderer.render(v.scene,camera);v.scene.background=bg;
++   const canvas=document.createElement("canvas");canvas.width=760;canvas.height=600;
++   const w=n*renderer.getPixelRatio(),dom=renderer.domElement;
++   canvas.getContext("2d").drawImage(dom,0,dom.height-w,w,w,0,-80,760,760);
++   renderer.setViewport(old);renderer.setScissorTest(test);
++   return canvas.toDataURL("image/jpeg",.96);
++  }
++  let weight=0,speed=0;
++  const ease=t=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)};
++  window.sample46=frame=>{
++   const a=ease((frame-18)/60)-ease((frame-108)/60);
++   // Integrate a damped fold response separately from the arm pose.
++   for(let i=0;i<4;i++){
++    speed+=((a-weight)*900-53*speed)/120;
++    weight+=speed/120;
++   }
++   window.study46=Math.max(0,Math.min(1,weight));
++   pose(a,(frame+1)/30);
++   const data=panels();
++   const contact=[18,33,48,63,93,123,138,153,185].includes(frame)?
++    ['body','hand','outfit'].map(scope=>intersections(v,body,scope).results):null;
++   return {frame,a,fold:window.study46,data,contact,images:[film(1),film(-1)]};
++  };
++  return {tex,clip:c.name,index,style,fps,role,...result};
+  };
+ })();
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -47,16 +47,21 @@
+  fs.writeFileSync(out+'/'+r+'.json',JSON.stringify(cat));
+  const order=cat.map((a,i)=>i).filter(i=>['chr_idle'].includes(cat[i][1]));
+  if(order.length!==1)throw Error('Missing clips');
+- for(const index of order)for(const style of ['original','alternate']){
++ for(const index of order)for(const style of ['original']){
+   const fps=30;
+   const key=r+'-'+style+'-'+index;
+   console.log('start',key);
+   const row=await ev('audit('+JSON.stringify(style)+','+index+','+fps+')');
+-  if(row.clip!==cat[index][1]||row.index!==index||row.role!==r||row.style!==style)throw Error(key);
+-  for(const [i,url] of row.tex.entries())fs.writeFileSync(out+'/'+key+'-'+i+'.jpg',Buffer.from(url.split(',')[1],'base64'));
+-  delete row.tex;row.key=key;
+-  fs.appendFileSync(out+'/rows.jsonl',JSON.stringify(row)+'\n');
+-  console.log('done',key,'see rows.jsonl');
++  if(row.role!==r||row.style!==style)throw Error(key);
++  for(let frame=0;frame<186;frame++){
++   const shot=await ev('sample46('+frame+')');
++   if(shot.frame!==frame)throw Error('Frame mismatch');
++   shot.images.forEach((url,i)=>fs.writeFileSync(out+'/'+(i?'rear':'front')+frame+'.jpg',Buffer.from(url.split(',')[1],'base64')));
++   delete shot.images;
++   fs.appendFileSync(out+'/frames.jsonl',JSON.stringify(shot)+'\n');
++   if(frame%15===0)console.log('frame',frame);
++  }
++  console.log('done',key,'see frames.jsonl');
+  }
+  }
+  if(failure)throw failure;

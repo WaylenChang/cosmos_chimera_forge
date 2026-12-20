@@ -18,6 +18,7 @@ PINS = {
     42: "815d8ee41cf0a9de5279ebf589566d7108a93758e5483d662c9d75e5d193e031",
     43: "2fc51e3513c443aef87b49868d771221ec7c6c526c2dde167ec6408d563dd54e",
     44: "946c379fe63f4140429e5320bfbc7ec70a1d0421b70b637c8d2a7e39d36771de",
+    45: "4f8c90cb12d54f9eadf6d66fbdb8d9ad8dbb6d5fe349a84760576ebc7eb4c195",
 }
 
 
@@ -105,10 +106,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=Path)
     parser.add_argument("--port", type=int)
-    parser.add_argument("--version", type=int, choices=[43, 44], default=44)
+    parser.add_argument("--version", type=int, choices=[43, 44, 45], default=44)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--control", type=Path, help="Fresh 43 ledger paired with --capture")
-    parser.add_argument("--capture", type=Path, help="Fresh 44 ledger including the outfit probe")
+    parser.add_argument("--capture", type=Path, help="Fresh idle ledger including the outfit probe")
     parser.add_argument("--require-clear", action="store_true")
     args = parser.parse_args()
     if args.control and not args.capture:
@@ -122,9 +123,9 @@ def main():
             parser.error("Stage separately on a fresh port")
         stage(rebuild(args.version), args.stage, args.port)
         return
-    if args.version != 44:
-        parser.error("--version 43 is for staging a comparison only")
-    files = rebuild()
+    if args.version == 43 or (args.version == 45 and not args.capture):
+        parser.error("Use --stage or supply --capture for version 45")
+    files = rebuild(args.version)
     for name in ("studio.js", *(role + ".glb" for role in ROLES)):
         digest = hashlib.sha256(files[name]).hexdigest()
         if not args.capture:
@@ -134,12 +135,21 @@ def main():
             require(live_digest(route, 18386) == digest, "Wrong live build: " + route)
     model = hashlib.sha256(files[ROLE + ".glb"]).hexdigest()
     prior = ledger(args.control or ROOM / "prior", 43, model)
-    current = ledger(args.capture or ROOM / "h", 44, model)
+    current = ledger(args.capture or ROOM / "h", args.version, model)
     if args.capture:
         for row in current.values():
             for scope in ("hand", "contact", "outfit"):
                 require(row[scope]["tested"] > 0, f"Empty {scope} input")
     garment = current if args.capture else ledger(ROOM / "outfit", 44, model)
+    if args.version == 45:
+        for row in current.values():
+            for arm in row["rims"]:
+                # Rounded millimetres, from the elbow transition to the facing.
+                for face in arm["full"]:
+                    for j in range(17, 41):
+                        heights = [col[j][1] for col in face[30:52]]
+                        require(all(a >= b for a, b in zip(heights, heights[1:])),
+                                "Idle panel folds back upward")
     hits = check(prior, current, garment)
     print("Matched idle evidence. Visual approval remains open.")
     if hits:
