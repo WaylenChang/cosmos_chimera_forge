@@ -1,0 +1,274 @@
+--- a/studio.js
++++ b/studio.js
+@@ -1997,7 +1997,79 @@
+      faces.push(...tri.map(i=>i%stride===55?ring(i):i));
+     }else faces.push(...tri);
+    }
+-   axial.setIndex(faces);
++   // Refine the actual tape along the opening. Preserve the shared
++   // panel boundary at column 52 with straight subdivisions there.
++   const piecesPerEdge=5,extra=base+2*rows;
++   const rail=i=>i>=base?5:i%stride-52;
++   const row=i=>i>=base?i-base:Math.floor(i/stride);
++   const railIndex=(r,k)=>k===5?base+r:r*stride+52+k;
++   const sample=(r,k,h)=>h===0?railIndex(r,k):h===piecesPerEdge?railIndex(r+1,k):
++    extra+(6*r+k)*(piecesPerEdge-1)+h-1;
++   for(const key of ['position','skinIndex','skinWeight']){
++    const a=axial.attributes[key],n=a.itemSize;
++    const data=new a.array.constructor((extra+12*rows*(piecesPerEdge-1))*n);
++    data.set(a.array);
++    for(let r=0;r<2*rows;r++)for(let k=0;k<6;k++)for(let h=1;h<piecesPerEdge;h++){
++     const start=railIndex(r,k)*n;
++     data.set(a.array.subarray(start,start+n),sample(r,k,h)*n);
++    }
++    axial.setAttribute(key,new T.BufferAttribute(data,n,a.normalized));
++   }
++   const refined=[];
++   for(let t=0;t<faces.length;t+=3){
++    const tri=faces.slice(t,t+3),r=Math.min(...tri.map(i=>row(i)%rows)),end=Math.max(...tri.map(i=>row(i)%rows));
++    if(end===r){refined.push(...tri);continue}
++    if(end-r!==1)throw Error('Unexpected binding topology');
++    for(let h=0;h<piecesPerEdge;h++)for(const i of tri){
++     const j=row(i)%rows-r%rows;
++     refined.push(sample(row(i)-j,rail(i),h+j));
++    }
++   }
++   axial.setIndex(refined);
++   q.tapeIndex=sample;
++   const pts=Array.from({length:rows},()=>new V()),smooth=pts.map(()=>new V());
++   const result=Array.from({length:40*piecesPerEdge+1},()=>new V());
++   function roundRail(p,layer,k){
++    const peer=silk.find(panel=>panel!==q).geo.attributes.position;
++    for(let j=0;j<rows;j++)pts[j].fromBufferAttribute(p,railIndex(layer+j,k));
++    const prev=new V().fromBufferAttribute(peer,railIndex(layer+1,k));
++    const next=new V().fromBufferAttribute(peer,railIndex(layer+39,k));
++    const joint=new V().subVectors(next,pts[39]).setLength(.012);
++    let sewn=0;
++    for(let j=10;j<40;j++)sewn+=pts[j].distanceTo(pts[j+1]);
++    // Fit a smooth cubic to the same total arc, including the return
++    // through the other panel at both ends of the loop.
++    const m=new V(),n=new V();
++    function curve(blend){
++     for(let j=0;j<=40;j++){
++      smooth[j].copy(pts[j]);
++      if(j>0&&j<40&&j!==10)smooth[j].lerp(m.addVectors(pts[j-1],pts[j+1]).multiplyScalar(.5),blend);
++     }
++     let length=0;
++     for(let j=0;j<40;j++){
++      const a=smooth[j],b=smooth[j+1];
++      m.subVectors(b,j?smooth[j-1]:prev).multiplyScalar(.5);
++      n.subVectors(j<39?smooth[j+2]:next,a).multiplyScalar(.5);
++      if(j===39)n.copy(joint);
++      for(let h=0;h<piecesPerEdge;h++){
++       const t=h/piecesPerEdge,i=j*piecesPerEdge+h;
++       const pt=result[i].copy(a).lerp(b,t*t*(3-2*t))
++        .addScaledVector(m,t*(1-t)**2).addScaledVector(n,-t*t*(1-t));
++       if(i>10*piecesPerEdge)length+=pt.distanceTo(result[i-1]);
++      }
++     }
++     return length+smooth[40].distanceTo(result[result.length-2]);
++    }
++    let lo=0,hi=.42;
++    for(let pass=0;k&&pass<18;pass++){
++     const w=(lo+hi)*.5;
++     if(curve(w)>sewn)lo=w;else hi=w;
++    }
++    for(let j=0;j<40;j++)for(let h=0;h<piecesPerEdge;h++){
++     const v=k?result[j*piecesPerEdge+h]:m.copy(pts[j]).lerp(pts[j+1],h/piecesPerEdge);
++     p.setXYZ(sample(layer+j,k,h),v.x,v.y,v.z);
++    }
++   }
+    cleanup.push(()=>{strip.geometry=binding;axial.dispose()});
+    q.idleLip=axisForLip=>{
+     const idle=view.clip?.name==='chr_idle';
+@@ -2010,6 +2082,13 @@
+      p.setXYZ(base+j,v.x,v.y,v.z);
+     }
+     p.needsUpdate=true;
++    for(const layer of [0,rows]){
++     for(let k=0;k<=4;k++)roundRail(p,layer,k);
++     for(let j=0;j<40;j++)for(let h=0;h<piecesPerEdge;h++){
++      v.fromBufferAttribute(p,sample(layer+j,4,h)).addScaledVector(axisForLip,-.0015);
++      p.setXYZ(sample(layer+j,5,h),v.x,v.y,v.z);
++     }
++    }
+     axial.computeVertexNormals();
+    };
+    q.lip=strip;
+@@ -2102,8 +2181,10 @@
+     const lateral=new V(side,0,0).applyMatrix3(rotation);
+     const down=new V(0,-span.z,span.y).normalize();
+     if(down.z>0)down.negate();
++    // Bias the fall away from the hip on the inward-turned arm.
++    if(side<0)down.lerp(new V(0,-.29,-.957),S(33,48,c)).normalize();
+     const load=gravity.clone().addScaledVector(behind,.32+.9*(1-S(11,30,c))).addScaledVector(lateral,.30*S(8,29,c));
+-    down.lerp(load.normalize(),free).normalize();
++    down.lerp(load.normalize(),free*(1-S(25,45,c))).normalize();
+     span.addScaledVector(down,-span.dot(down)).normalize();
+     const lengths=silk.map(q=>{
+      const a=q.source.attributes.position;
+@@ -2120,6 +2201,18 @@
+     tip.addScaledVector(behind,.020*S(18,30,c)*(1-S(30,39,c))-.044*sweep);
+     tip.addScaledVector(lateral,.023*sweep);
+     tip.addScaledVector(gravity,.034*S(14,23,c)*(1-S(23,32,c))+.022*sweep);
++    // The joined bottom seam is the shallow saddle between the two
++    // middle scallops. Fade the silhouette into the hanging silk.
++    const rim=S(22,39,c);
++    const scale=L/.366;
++    tip.lerp(mid.clone().addScaledVector(down,.040*scale),rim);
++    tip.x+=side*.071*S(17,32,c)*(1-S(32,51,c));
++    // Bring the inboard seam back under the opening without shortening
++    // the stitched paths. Ease the correction out before the tape.
++    const settle=S(13,23,c)*(1-S(23,36,c));
++    tip.z+=.043*settle;
++    tip.y+=.008*settle;
++    tip.x-=side*.021*settle;
+     const limit=Math.max(...roots.map(r=>r.distanceTo(tip)));
+     if(limit>L*.94)tip.lerp(mid,Math.min(1,(limit-L*.94)/(limit-width)));
+     for(let f=0;f<2;f++){
+@@ -2134,12 +2227,27 @@
+      path.arcLengthDivisions=70;
+      const chain=path.getSpacedPoints(30);
+      for(let j=1;j<30;j++)chain[j].lerp(root(pair[f],k+j*stride),1-weight);
++     if(rim>0){
++      // Small cut variations stay fixed in material space.
++      const outer=.106+sign*.004+side*.002;
++      const inner=.115-sign*.003-side*.002;
++      const valley=.041+sign*.004;
++      const arc=(w,h)=>point(h*scale,w*scale);
++      const profile=new T.CatmullRomCurve3([roots[f],
++       arc(.058,.026),arc(.094,.065),arc(.090,outer-.009),
++       arc(.076,outer),arc(.060,outer-.014),arc(.061,valley+.016),arc(.048,valley),
++       arc(.032,valley+.016),arc(.040,inner-.016),arc(.025,inner),
++       arc(.008,inner-.011),arc(.015,.060),arc(.011,.044),arc(0,.040)]);
++      profile.arcLengthDivisions=96;
++      const guide=profile.getSpacedPoints(30);
++      for(let j=1;j<30;j++)chain[j].lerp(guide[j],rim);
++     }
+      const len=lengths[f];
+      chain[0].copy(roots[f]);chain[30].copy(tip);
+      // Let unsupported intervals settle, resisting sharp changes in tangent.
+      const force=gravity.clone().multiplyScalar(.00024);
+      if(c>=52)force.x=0;
+-     for(let pass=0;pass<16;pass++){
++     for(let pass=0;pass<(c>=52?3:16);pass++){
+       for(let j=1;j<30;j++)bend[j].addVectors(chain[j-1],chain[j+1]).addScaledVector(chain[j],-2);
+       for(let j=1;j<30;j++)chain[j].addScaledVector(bend[j],.21)
+        .addScaledVector(bend[j-1],-.048).addScaledVector(bend[j+1],-.048).add(force);
+@@ -2154,7 +2262,7 @@
+    for(let pass=0;pass<16;pass++){
+     for(let index=0;index<strips.length;index++){
+      const {chain,len,c}=strips[index];
+-     if(c>=52)continue;
++     if(c>=49)continue;
+      if(c>0){
+       const l=strips[index-2].chain,r=strips[index+2].chain;
+       for(let j=1;j<=30;j++){
+@@ -2174,6 +2282,7 @@
+      for(let j=-5;j<=30;j++){
+       const pt=j<0?root(pair[f],k+j*stride):chain[j];
+       pt.y-=lift*S(-6,0,j);
++      pt.z-=S(18,31,c)*(1-S(36,50,c))*S(-6,0,j)*(side<0?.033:.008);
+       pt.addScaledVector(behind,.033*S(12,22,c)*(1-S(32,46,c))*S(-6,0,j));
+       if(c<=5){
+        const m=silk[f].mesh,skin=m.skeleton,attr=silk[f].geo.attributes;
+@@ -2956,5 +3065,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 42 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 43 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -71,7 +71,7 @@
+     const lip=q.lip.geometry.attributes.position;
+     const end=new V().fromBufferAttribute(lip,4674+j);
+     q.lip.boneTransform(4674+j,end).applyMatrix4(q.lip.matrixWorld).applyMatrix4(inv);
+-    const tangent=at(q,i).sub(end).normalize();
++    const tangent=q.lip.boneTransform(i,new V()).applyMatrix4(q.lip.matrixWorld).applyMatrix4(inv).sub(end).normalize();
+     if(q===pieces[0]&&[0,10,18,40].includes(j))diag.push([j,at(q,i).toArray(),end.toArray(),tangent.toArray(),new V().fromBufferAttribute(lip,4674+j).distanceTo(new V().fromBufferAttribute(lip,i))]);
+     lipAngle=Math.max(lipAngle,Math.acos(Math.min(1,tangent.x*(side==='Left'?1:-1)))*180/Math.PI);
+     const delta=at(q,i).sub(at(q,i-3)).normalize();
+@@ -97,6 +97,17 @@
+    }
+    lengths.push([1000*sewn,1000*live,worst]);
+   }
++  const tape=[];
++  for(const q of pieces)for(const layer of [0,41])for(let k=0;k<=4;k++){
++   const pos=i=>q.lip.boneTransform(i,new V()).applyMatrix4(q.lip.matrixWorld).applyMatrix4(inv);
++   let total=0,prev=pos(q.tapeIndex(layer+10,k,0));
++   for(let j=10;j<40;j++)for(let h=1;h<=5;h++){
++    const v=pos(q.tapeIndex(layer+j,k,h));
++    total+=v.distanceTo(prev);prev=v;
++   }
++   const ref=lengths[(pieces.indexOf(q)*2+layer/41)*57+52+k][0];
++   tape.push(1000*total-ref);
++  }
+   const crosses=[];
+   for(const layer of [0,2337]){
+    const loop=[];
+@@ -109,7 +120,7 @@
+    }
+   }
+   measures.push({grid:pieces.map(q=>[0,24,40,56].map(col=>Array.from({length:41},(_,j)=>{
+-   const i=57*j+col;return [...new V().fromBufferAttribute(q.source.attributes.position,i).toArray(),...at(q,i).toArray()].map(n=>Math.round(n*10000)/10)}))),gravity:new V(0,-1,0).transformDirection(inv).toArray(),diag,lipAngle,crosses,lengths,hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
++   const i=57*j+col;return [...new V().fromBufferAttribute(q.source.attributes.position,i).toArray(),...at(q,i).toArray()].map(n=>Math.round(n*10000)/10)}))),gravity:new V(0,-1,0).transformDirection(inv).toArray(),tape,diag,lipAngle,crosses,lengths,hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
+  }
+  return {measures};
+ }
+@@ -258,21 +269,30 @@
+     sleeves:['Chest',[0,1.042,0],[0,-.22,1.56]],
+     drape:['Chest',[.24,.94,-.06],[1.12,.01,-.31]],
+     low:['Chest',[0,1.05,0],[.08,.1,-1.45]],
+-    axis:['LeftLowerArm',[.404,1.33,-.135],[.94,.01,.045]],edge:['LeftLowerArm',[.404,1.33,-.135],[.48,.66,.06]],right:['RightLowerArm',[-.47,1.32,0],[-.28,-.2,-.28]],wrist:['LeftLowerArm',[.399,1.308,0],[.24,.16,-.18]]
++    mouth:['LeftLowerArm',[.405,1.294,-.057],[.56,0,0]],axis:['LeftLowerArm',[.405,1.294,-.057],[.56,0,0]],edge:['LeftLowerArm',[.404,1.33,-.135],[.48,.66,.06]],right:['RightLowerArm',[-.47,1.32,0],[-.28,-.2,-.28]],wrist:['LeftLowerArm',[.399,1.308,0],[.24,.16,-.18]]
+   }[kind];
+   const skin=body.skeleton,id=skin.bones.findIndex(b=>b.name===bone);
+   const frame=new M().multiplyMatrices(skin.bones[id].matrixWorld,skin.boneInverses[id]);
+   const cam=v.camera.clone(),center=new V(...point).applyMatrix4(frame);
+   cam.position.copy(center).add(new V(...angle).applyMatrix3(new THREE.Matrix3().setFromMatrix4(frame)));
+-  cam.up.set(0,1,0).transformDirection(frame);
+-  cam.lookAt(center);cam.aspect=1;cam.fov=33;cam.near=kind==="axis"?.915:kind==="arm"?.18:.03;cam.zoom=1;cam.updateProjectionMatrix();
++  cam.up.set(0,['axis','mouth'].includes(kind)?.46:1,['axis','mouth'].includes(kind)?.89:0).transformDirection(frame);
++  cam.lookAt(center);cam.aspect=1;cam.fov=33;cam.near=['axis','mouth'].includes(kind)?.558:kind==="arm"?.18:.03;cam.zoom=1;cam.updateProjectionMatrix();
+   const old=renderer.getViewport(new THREE.Vector4()),test=renderer.getScissorTest();
+   const n=Math.min(760,...renderer.getSize(new THREE.Vector2()).toArray());
+   renderer.setScissorTest(false);renderer.setViewport(0,0,n,n);const hidden=[];
+-  if(['axis','edge'].includes(kind)){
++  if(['axis','edge','mouth'].includes(kind)){
+    for(const {mesh:m} of v.meshes)if(m.visible&&m.userData.drapeSide!=='L'){hidden.push(m);m.visible=false}
+   }
++  const saved=[];
++  if(kind==='axis'){
++   v.clone.traverseVisible(m=>{
++    if(m.isMesh&&m.name!=='Sleeve binding'){
++     saved.push([m,m.material]);m.material=[];
++    }
++   });
++  }
+   renderer.render(v.scene,cam);
++  for(const [m,mat] of saved)m.material=mat;
+   for(const m of hidden)m.visible=true;
+   const canvas=document.createElement("canvas");canvas.width=canvas.height=760;
+   const w=n*renderer.getPixelRatio(),dom=renderer.domElement;
+@@ -309,7 +329,7 @@
+   for(let i=0;i<=22;i++)pose(i/30);
+   const loaded=body41(v,body).results;const still=['axis','edge','full','low','sleeves','drape'].map(shot);
+   if(pack)asset.outfit.set('pack','off');applyVisibility();pose(22/30);
+-  return {loaded,contact:body41(v,body),hand:hands36(v,body),rims:rim38(v).measures,tex:still.concat(['low','sleeves','drape','three'].map(shot)),clip:c.name,index,style,fps,role};
++  return {loaded,contact:body41(v,body),hand:hands36(v,body),rims:rim38(v).measures,tex:still.concat(['low','sleeves','drape','three','mouth'].map(shot)),clip:c.name,index,style,fps,role};
+   const checks=[],tex=shots,names=[],silk=role==='amemori_sumiha',tape=role==='roen';
+   const watch=(m,n,ids)=>{
+    const p=m.geometry.attributes.position;
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -5,7 +5,7 @@
+ if(!Number.isInteger(port)||port<1||port>65535)throw Error('Set ROOM_CDP_PORT');
+ process.chdir(__dirname);
+ if(process.argv[2]!=='detail')throw Error('Expected detail');
+-const base='http://127.0.0.1:18384/';
++const base='http://127.0.0.1:18385/';
+ const roles=process.argv.slice(3);
+ if(!roles.length||roles.some(r=>!['roen','yeh_chengxi','amemori_sumiha'].includes(r)))throw Error('Expected fitting role(s)');
+ const api="http://127.0.0.1:"+port+"/json/";

@@ -1,0 +1,99 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2013,9 +2013,89 @@
+     p.needsUpdate=true;q.geo.computeVertexNormals();
+    });
+   }
++
++  // Relaxed pose only. Resolve the free silk in the plane of gravity and
++  // the two roots. Keep the outer binding normal to the forearm.
++  function restDrape(){
++   if(view.clip?.name!=='chr_idle')return;
++   const root=(p,i)=>new V().fromBufferAttribute(p,i).applyMatrix4(toFore);
++   for(const layer of [0,sheet])for(let c=0;c<=56;c++){
++    if(c>51&&c<56)continue;
++    const k=layer+10*stride+c;
++    // Keep the free fabric clear of the forearm, easing into the sleeve.
++    const lift=.034*S(14,27,c)*(1-S(32,44,c));
++    const roots=pair.map(p=>root(p,k));
++    const mid=roots[0].clone().lerp(roots[1],.5);
++    const span=roots[0].clone().sub(roots[1]);
++    const width=span.length()*.5;
++    span.normalize();
++    const free=S(0,18,52-c),weight=S(20,38,c);
++    const lateral=new V(side,0,0).applyMatrix3(rotation);
++    const behind=new V(0,0,-1).applyMatrix3(rotation);
++    const down=new V(0,-span.z,span.y).normalize();
++    if(down.z>0)down.negate();
++    const load=gravity.clone().addScaledVector(behind,.32+.9*(1-S(11,30,c))).addScaledVector(lateral,.30*S(8,29,c));
++    down.lerp(load.normalize(),free).normalize();
++    span.addScaledVector(down,-span.dot(down)).normalize();
++    const lengths=silk.map(q=>{
++     const a=q.source.attributes.position;
++     const ref=i=>new V().fromBufferAttribute(a,k+i*stride);
++     return Array.from({length:30},(_,j)=>ref(j).distanceTo(ref(j+1)));
++    });
++    const L=lengths[0].reduce((a,b)=>a+b);
++    const reach=L*(.215+.60*free);
++    const tip=root(pair[0],k+30*stride).lerp(root(pair[1],k+30*stride),.5);
++    tip.lerp(mid.clone().addScaledVector(down,reach),weight);
++    tip.addScaledVector(lateral,.038*S(13,29,c)*(1-S(40,52,c)));
++    const limit=Math.max(...roots.map(r=>r.distanceTo(tip)));
++    if(limit>L*.94)tip.lerp(mid,Math.min(1,(limit-L*.94)/(limit-width)));
++    for(let f=0;f<2;f++){
++     const sign=f?-1:1;
++     const depth=(L-reach)*.25-.006;
++     const b=reach*(f?.65:.30)+depth*.46;
++     const point=(x,y)=>mid.clone().addScaledVector(down,x).addScaledVector(span,sign*y);
++     const path=new T.CatmullRomCurve3([roots[f],
++      point(b+depth-.018,width*1.12),point(b+depth,width*.83),
++      point(b+depth-.018,width*.59),point(b-depth+.016,width*.42),
++      point(b-depth,width*.25),point(b-depth+.018,width*.11),tip]);
++     path.arcLengthDivisions=70;
++     const chain=path.getSpacedPoints(30);
++     for(let j=1;j<30;j++)chain[j].lerp(root(pair[f],k+j*stride),1-weight);
++     const len=lengths[f],dir=new V();
++     function place(a,b,l){
++      dir.subVectors(a,b).setLength(l);
++      a.copy(b).add(dir);
++     }
++     for(let pass=0;pass<145;pass++){
++      chain[30].copy(tip);
++      for(let j=29;j>=0;j--)place(chain[j],chain[j+1],len[j]);
++      chain[0].copy(roots[f]);
++      for(let j=1;j<=30;j++)place(chain[j],chain[j-1],len[j-1]);
++      if(chain[30].distanceToSquared(tip)<1e-14)break;
++     }
++     for(let j=-5;j<=30;j++){
++      const pt=j<0?root(pair[f],k+j*stride):chain[j];
++      pt.y-=lift*S(-6,0,j);
++      pt.addScaledVector(behind,.033*S(12,22,c)*(1-S(32,46,c))*S(-6,0,j));
++      if(c<5){
++       const m=silk[f].mesh,skin=m.skeleton,attr=silk[f].geo.attributes;
++       const blend=new T.Matrix4(),tmp=new T.Matrix4();blend.elements.fill(0);
++       for(let n=4*(k+j*stride);n<4*(k+j*stride+1);n++){
++        const w=attr.skinWeight.array[n],id=attr.skinIndex.array[n];if(!w)continue;
++        tmp.multiplyMatrices(skin.bones[id].matrixWorld,skin.boneInverses[id]).multiply(m.bindMatrix);
++        for(let a=0;a<16;a++)blend.elements[a]+=tmp.elements[a]*w;
++       }
++       pt.applyMatrix4(s.frame).applyMatrix4(blend.invert());
++      }else pt.applyMatrix4(rel);
++      pair[f].setXYZ(k+j*stride,pt.x,pt.y,pt.z);
++     }
++    }
++   }
++  }
+   const pair=silk.map(q=>q.geo.attributes.position);
+   sleeveFinishes.push(()=>{
+    if(!silk[0].mesh.visible)return;
++   restDrape();
+    // Extrude the facing from the same edge on both sides of the fabric.
+    const axis=u.set(side,0,0).transformDirection(rel);
+    for(const p of pair)for(let i=56;i<p.count;i+=stride){
+@@ -2777,5 +2857,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 39' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 41 · Idle' : text);
+ };

@@ -1,0 +1,248 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2014,8 +2014,158 @@
+    });
+   }
+   const pair=silk.map(q=>q.geo.attributes.position);
++  // Each strip is an open chain of sewn intervals. Fold by turning its
++  // tangents, never scaling the intervals to the end-to-end distance.
++  const count=30;
++  const curves=silk.map(q=>{
++   const rest=q.source.attributes.position;
++   const sign=Math.sign(rest.getZ(10*stride+56));
++   const strips=[];
++   for(let col=17;col<=56;col++){
++    const base=10*stride+col;
++    const length=new Float64Array(count);
++    let total=0;
++    for(let j=0;j<count;j++){
++     const i=base+j*stride;
++     length[j]=new V().fromBufferAttribute(rest,i).distanceTo(new V().fromBufferAttribute(rest,i+stride));
++     total+=length[j];
++    }
++    strips.push({base,col,length,total});
++   }
++   return {p:q.geo.attributes.position,sign,strips};
++  });
++  const from=new V(),to=new V(),dir=new V(),across=new V(),pos=new V(),old=new V();
++  // Reference bend angles in radians at the 30 sewn stations.
++  // The amplitude is solved per strip from its moving end constraints.
++  const cx=new Float64Array(count),cy=new Float64Array(count);
++  // The longer cut needs a wider return to clear the opposing lining.
++  const wave=curves[0].strips[39].total>.385
++   ? [1.8795, 1.7769, 1.5322, 1.0652, 0.4414, -0.2191, -0.8686, -1.3702, -1.6387, -1.6684, -1.4615, -1.0181, -0.3987, 0.2808, 0.9843, 1.5721, 1.9381, 2.0592, 1.944, 1.5888, 1.0172, 0.3321, -0.329, -0.8867, -1.2517, -1.4023, -1.4284, -1.4298, -1.4712, -1.5685]
++   : [1.9242, 1.6995, 1.2877, 0.6985, 0.0389, -0.6411, -1.2109, -1.5661, -1.687, -1.5828, -1.2467, -0.6944, -0.0256, 0.6276, 1.2712, 1.7789, 2.0609, 2.1086, 1.9264, 1.5152, 0.9294, 0.2886, -0.3215, -0.8541, -1.2161, -1.3755, -1.4144, -1.4203, -1.4345, -1.4635];
++  const roots=[new V(),new V()],offset=new V();
++  function foldStrips(){
++   for(let col=18;col<=56;col++){
++    if(col>51&&col<56)continue;
++    const base=10*stride+col,end=base+count*stride;
++    to.fromBufferAttribute(pair[0],end).lerp(old.fromBufferAttribute(pair[1],end),.5).applyMatrix4(toFore);
++    // Both faces must reach the same seam before either panel is written.
++    for(let n=0;n<2;n++)roots[n].fromBufferAttribute(pair[n],base).applyMatrix4(toFore);
++    for(let pass=0;pass<4;pass++)for(let n=0;n<2;n++){
++     const root=roots[n],limit=curves[n].strips[col-17].total;
++     offset.subVectors(to,root);
++     const span=offset.length();
++     if(span>limit*.994||span<limit*.265){
++      offset.setLength(Math.max(limit*.265,Math.min(limit*.994,span)));
++      to.copy(root).add(offset);
++     }
++    }
++    for(let n=0;n<2;n++){
++     const {p,sign,strips}=curves[n],{length}=strips[col-17];
++     from.copy(roots[n]);
++     dir.subVectors(to,from);
++     const distance=dir.length();
++     dir.normalize();
++     across.set(0,-sin*sign,cos*sign);
++     across.addScaledVector(dir,-dir.dot(across)).normalize();
++     const mix=S(17,24,col);
++     let lo=0,hi=1.09,dx=0,dy=0;
++     for(let it=0;it<16;it++){
++      const angle=(lo+hi)/2;
++      dx=dy=0;
++      for(let j=0;j<count;j++){
++       dx+=cx[j]=length[j]*Math.cos(angle*wave[j]);
++       dy+=cy[j]=length[j]*Math.sin(angle*wave[j]);
++      }
++      if(Math.hypot(dx,dy)>distance)lo=angle;else hi=angle;
++     }
++     const theta=Math.atan2(dy,dx),c=Math.cos(theta),sine=Math.sin(theta);
++     pos.copy(from);
++     for(let j=0;j<count;j++){
++      const i=base+(j+1)*stride;
++      pos.addScaledVector(dir,c*cx[j]+sine*cy[j]).addScaledVector(across,c*cy[j]-sine*cx[j]);
++      old.fromBufferAttribute(p,i);
++      v.copy(pos).applyMatrix4(rel).sub(old).multiplyScalar(mix);
++      for(const k of [i,i+sheet]){
++       old.fromBufferAttribute(p,k).add(v);
++       p.setXYZ(k,old.x,old.y,old.z);
++      }
++     }
++    }
++   }
++  }
++  // Offset the return into the opening along the folded contour normal.
++  // A fixed rest-space offset would flip sides on the back of a pleat.
++  const ring=Array.from({length:80},()=>new V());
++  function lining(){
++   for(let col=24;col<=56;col++){
++    if(col>51&&col<56)continue;
++    for(let j=0;j<80;j++){
++     const k=j<40?0:1;
++     ring[j].fromBufferAttribute(pair[k],(k?80-j:j)*stride+col).applyMatrix4(toFore);
++    }
++    let area=0;
++    for(let j=0;j<80;j++){
++     const a=ring[j],b=ring[(j+1)%80];
++     area+=a.y*b.z-b.y*a.z;
++    }
++    const sign=Math.sign(area);
++    for(let j=10;j<=70;j++){
++     const a=ring[j-1],b=ring[j],c=ring[j+1];
++     dir.subVectors(c,a);dir.x=0;
++     dir.normalize();
++     const depth=.0014*sign;
++     pos.set(b.x,b.y-depth*dir.z,b.z+depth*dir.y).applyMatrix4(rel);
++     for(const k of (j===40?[0,1]:[j<40?0:1])){
++      const i=sheet+(k?80-j:j)*stride+col;
++      old.fromBufferAttribute(pair[k],i).lerp(pos,S(24,38,col)*S(10,13,Math.min(j,80-j)));
++      pair[k].setXYZ(i,old.x,old.y,old.z);
++     }
++    }
++   }
++  }
++  // A fold can reach back across the forearm in a deep bend. Move the
++  // whole strip together so the contact response preserves its arc length.
++  const clearance=Array.from({length:52},()=>new V());
++  const directions=Array.from({length:24},(_,i)=>new V(0,Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)));
++  const margin=new Float32Array(24);
++  function supportArm(){
++   for(let col=0;col<52;col++){
++    margin.fill(1);
++    let nearest=1;
++    for(const p of pair)for(let j=10;j<=40;j++){
++     pos.fromBufferAttribute(p,j*stride+col).applyMatrix4(toFore);
++     const x=pos.x*side,dx=Math.max(.281-x,0,x-.484);
++     if(dx>.054)continue;
++     pos.y-=1.323;
++     const radius=.051-.011*S(.29,.48,x);
++     if(dx>=radius)continue;
++     const h=Math.sqrt(radius*radius-dx*dx);
++     nearest=Math.min(nearest,Math.hypot(pos.y,pos.z)-h);
++     for(let k=0;k<24;k++)margin[k]=Math.min(margin[k],directions[k].dot(pos)-h);
++    }
++    const target=clearance[col].set(0,0,0);
++    if(nearest>0)continue;
++    const best=Math.max(...margin);
++    for(let k=0;k<24;k++)target.addScaledVector(directions[k],Math.exp((margin[k]-best)*110));
++    target.setLength(Math.min(.078,.004-best));
++   }
++   for(let col=0;col<52;col++){
++    offset.copy(clearance[col]).multiplyScalar(.64);
++    for(const j of [-1,1])offset.addScaledVector(clearance[Math.max(0,Math.min(51,col+j))],.18);
++    offset.multiplyScalar(1-S(44,52,col));
++    if(!offset.lengthSq())continue;
++    dir.copy(offset).transformDirection(rel).multiplyScalar(offset.length());
++    for(const p of pair)for(let j=4;j<=40;j++)for(let i=j*stride+col;i<p.count;i+=sheet){
++     pos.fromBufferAttribute(p,i).addScaledVector(dir,S(4,10,j));
++     p.setXYZ(i,pos.x,pos.y,pos.z);
++    }
++   }
++  }
+   sleeveFinishes.push(()=>{
+    if(!silk[0].mesh.visible)return;
++   foldStrips();
++   lining();
++   supportArm();
+    // Extrude the facing from the same edge on both sides of the fabric.
+    const axis=u.set(side,0,0).transformDirection(rel);
+    for(const p of pair)for(let i=56;i<p.count;i+=stride){
+@@ -2067,9 +2217,10 @@
+      gather+=h*foldRate;
+     }
+    }
+-   const align=roll+.55*load*(target-roll);
++   const free=roll+.55*load*(target-roll);
++   const align=free+S(.22,.83,side*gravity.x)*Math.max(0,1.45-free);
+    cos=Math.cos(align);sin=Math.sin(align);
+-   fall=.91-.79*gather;
++   fall=.94-.785*gather;
+    swing.addScaledVector(gravity,-.36).clampLength(0,.12);
+   }
+   function turnEdge(x,y,z,d,out,column){
+@@ -2777,5 +2928,6 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 39' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 40' : text);
+ };
++
+--- a/audit.js
++++ b/audit.js
+@@ -26,7 +26,30 @@
+   const relative=i=>at(pieces[0],i).add(at(pieces[1],i)).multiplyScalar(.5).applyMatrix4(frame).sub(base).multiplyScalar(1000).toArray();
+   const hem=[24,32,40,48,56].map(i=>relative(2280+i));
+   const axis=new V(side==='Left'?1:-1,0,0).transformDirection(frame).toArray();
+-  measures.push({hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
++  const lengths=[];
++  for(const q of pieces)for(const col of [24,32,40,48,56]){
++   const rest=q.source.attributes.position;
++   const ref=i=>new V().fromBufferAttribute(rest,i);
++   let sewn=0,live=0,worst=0;
++   for(let j=11;j<=40;j++){
++    const i=57*j+col;
++    const l=ref(i).distanceTo(ref(i-57)),m=at(q,i).distanceTo(at(q,i-57));
++    sewn+=l;live+=m;worst=Math.max(worst,Math.abs(m/l-1));
++   }
++   lengths.push([1000*sewn,1000*live,worst]);
++  }
++  const crosses=[];
++  for(const layer of [0,2337]){
++   const loop=[];
++   for(let i=0;i<40;i++)loop.push(at(pieces[0],layer+57*i+56));
++   for(let i=40;i>0;i--)loop.push(at(pieces[1],layer+57*i+56));
++   const orient=(a,b,c)=>(b.y-a.y)*(c.z-a.z)-(b.z-a.z)*(c.y-a.y);
++   for(let i=0;i<80;i++)for(let j=i+2;j<80;j++){
++    const a=loop[i],b=loop[(i+1)%80],c=loop[j],d=loop[(j+1)%80];
++    if(orient(a,b,c)*orient(a,b,d)<0&&orient(c,d,a)*orient(c,d,b)<0)crosses.push([layer,i,j]);
++   }
++  }
++  measures.push({crosses,lengths,hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
+  }
+  return {measures};
+ }
+@@ -262,7 +285,7 @@
+     const strips=v.meshes.filter(({mesh:m})=>m.userData.wardrobeSlot==='bottoms'&&/^(Inlay(\.00[12])?|Braid\.00[2-5])$/.test(m.userData.name||m.name));
+     if(strips.length!==7||strips.some(({mesh:m})=>m.geometry.drawRange.count!==0))throw Error('Detached stripe enabled');
+    }
+-   fit.push(f);for(const k of (silk?['axis','edge','full','back','sleeves']:['shoulder','side','top']))tex.push(shot(k))};
++   fit.push(f);for(const k of (silk?['axis','edge','full','back','sleeves','profile']:['shoulder','side','top']))tex.push(shot(k))};
+   const count30=Math.max(3,Math.ceil(D*30)),step=count30*fps/30,stop=Math.round(count30*.63)*fps/30;
+   const joins=[];
+   const named=n=>v.meshes.map(e=>e.mesh).find(m=>(m.userData.name||m.name)===n&&m.visible);
+@@ -348,7 +371,7 @@
+    if(i===Math.round(fps*.2)||i===fps*2)capture();
+   }
+   const peak=Math.max(...history.map(a=>a[0])),tail=Math.max(...history.slice(-Math.ceil(fps*.25)).map(a=>a[1]));
+-  if(!Number.isFinite(peak+tail)||tex.length!==((silk?30:18)+(c.name==='chr_walk'?3:0))||renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Invalid sample '+[peak,tail,tex.length]);
++  if(!Number.isFinite(peak+tail)||tex.length!==((silk?36:18)+(c.name==='chr_walk'?3:0))||renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Invalid sample '+[peak,tail,tex.length]);
+   return {hold,rims,count,hashes:await Promise.all(hashes),tex,fit,contacts,joins,peak,tail,names,history,step,stop,t,D,clip:c.name,index,style,fps,role};
+  };
+ })();
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -45,9 +45,9 @@
+  if(cat.length!==158)throw Error('Incomplete catalog');
+  const out=process.env.OUT;
+  fs.writeFileSync(out+'/'+r+'.json',JSON.stringify(cat));
+- const order=cat.map((a,i)=>i).filter(i=>['chr_walk','chr_run'].includes(cat[i][1]));
++ const order=cat.map((a,i)=>i).filter(i=>['chr_walk','chr_run','chr_idle'].includes(cat[i][1]));
+  console.log(cat.filter(c=>c[1].includes('walk')));
+- if(order.length!==2)throw Error('Missing clips');
++ if(order.length!==3)throw Error('Missing clips');
+  for(const index of order.slice(0,Number(process.env.LIMIT||158)))for(const style of ['original','alternate']){
+   const fps=Number(process.env.FPS||30);if(![30,60].includes(fps))throw Error('FPS');
+   const key=r+'-'+style+'-'+index;

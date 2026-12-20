@@ -26,6 +26,12 @@ For recorded [Motion 39 evidence](../../../docs/pipeline/characters/motion39.md)
 
 ## Fitting regressions
 
+- Resolve the pose in [MEMORY.md](../../../MEMORY.md). Check served script and model hashes, then verify the actual role, style and pack. A selector label can survive a build change.
+- For [sleeve studies](../../../docs/pipeline/characters/tailor44.md#replay), match the exact pose, simulation history and camera. Pair the isolated binding with the complete axial sleeve. Add unclipped dressed views. A clean body probe says nothing about the skirt or waist hardware. Verify each probe's inputs before interpreting counts.
+- Give each rate, close-up and body probe a fresh output folder with one creator. Keep the served receipt inside each run. Compare expected roles, styles, clip IDs and sample counts. Read worker stderr and separate body results even when the stage checker passes. A watchdog may report a verifier exception as an interruption.
+- Smoke-test a complete group before a batch. Check every camera, view size, shader variant, remount, stop and rendered sample count. Replaying to the stop must not emit duplicate early captures. A stage generator must fail if a source insertion point is missing or ambiguous.
+- Validate the ordered catalog, role, style and clip identity, fine-rate stop time, attachment coverage, finite histories and final file count. Read only the published prefix while a writer is active. Preserve partial evidence after errors. Report sampling completion separately from visual review.
+
 - Test first load before touching restore. Wait for the new clip and outfit mount, then compare the actual slot map by key, visible mesh list, clock and camera. Exercise missing keys, explicit off, original, alternate, joined and mixed parts. Check full index order as well as count. Capture matched rear views with the pack off.
 - Freeze the inputs. Compare same-clock skin landmarks after the viewer correction and actual skinning, including both knees. Pair sampled checks with full-speed plays. Report ordered and interrupted coverage separately from untested pairs. For a stale status page follow [playback recovery](../../../docs/pipeline/characters/astra25.md#playback-recovery).
 

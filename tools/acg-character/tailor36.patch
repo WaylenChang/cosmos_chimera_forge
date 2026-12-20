@@ -1,0 +1,373 @@
+--- a/studio.js
++++ b/studio.js
+@@ -1425,7 +1425,7 @@
+ 
+ function fit32(meshes,role,cleanup,find,hide,attach,plain,grid,updates){
+  const T=THREE,V=T.Vector3,S=smooth26;
+- const carrier=meshes.find(m=>m.userData.wardrobeSlot==='pack');
++
+  const shapes=role==='roen'?hood33(meshes):new Map();
+  function reshape(m,edit){
+   const original=m.geometry,g=original.clone(),p=g.attributes.position;
+@@ -1480,15 +1480,6 @@
+       point.z-=shift*(1-S(-.09,-.016,z))*.6;
+       point.y-=shift*.54;
+       point.applyMatrix4(back);
+-      if(carrier?.visible){
+-       // The loaded harness folds down the side of the hood while the
+-       // center and the exposed edge retain their unloaded shape.
+-       const side=Math.abs(point.x),load=S(.047,.095,side)*(1-S(.146,.196,side));
+-       const backWeight=1-S(-.19,-.098,point.z);
+-       point.y-=load*(.019+.017*backWeight)*S(1.335,1.465,point.y);
+-       point.z+=load*backWeight*.023;
+-       point.z-=load*.011*S(.041,.115,point.z);
+-      }
+       p.setXYZ(i,point.x,point.y,point.z);
+      }
+      p.needsUpdate=true;g.computeVertexNormals();
+@@ -1581,7 +1572,7 @@
+ 
+ // Evaluate the supporting garment in upper-chest coordinates. Each
+ // section is a ray fan through the actual skinned triangles.
+-function harness35(view,role,meshes,parts,cleanup,updates){
++function harness36(view,role,meshes,parts,cleanup,updates){
+  if(role==='amemori_sumiha')return;
+  const T=THREE,V=T.Vector3,S=smooth26,navy=role==='yeh_chengxi';
+  const name=m=>m.userData.name||m.name;
+@@ -1601,7 +1592,8 @@
+    if(f.every(i=>p.getY(i)<1.155)||f.every(i=>Math.abs(p.getX(i))>.19))continue;
+    tri.push(f);for(const i of f)used.add(i);
+   }
+-  return {m,p,tri,used,pts:Array.from({length:p.count},()=>new V())};
++  const cover=/^Hood/.test(m.name)||name(m.parent)==='Sailor lapel';
++  return {m,p,tri,used,cover,rest:cover&&navy?p.clone():null,pts:Array.from({length:p.count},()=>new V())};
+  });
+  const objects=[];
+  for(const m of meshes){
+@@ -1623,7 +1615,7 @@
+     let cy=0,cz=0;
+     for(let j=start;j<start+width;j++){cy+=rest.getY(j)/width;cz+=rest.getZ(j)/width}
+     a=navy?[-1.45,-1.18,-.88,-.58,-.29,-.04,.18,.4,.62,.84,1.05,1.24,1.44,1.65,1.83,2.04][row]??a:Math.atan2(cz,cy-1.25);
+-    thick=navy?(z-cz)*.42:((y-cy)*Math.cos(a)+(z-cz)*Math.sin(a))*.54;
++    thick=navy?(z-cz)*.42:((y-cy)*Math.cos(a)+(z-cz)*Math.sin(a))*.30;
+    }else if(navy){
+     const row=Math.floor(i/20);
+     a=[-.29,-.04,.18,.4,.62,.84,1.05,1.12,1.18,1.23][row];
+@@ -1657,25 +1649,14 @@
+  const result={};view.fit35=result;
+  cleanup.push(()=>{if(view.fit35===result)delete view.fit35});
+  updates.push(()=>{
+-  if(!objects.some(o=>o.m.visible))return;
++  const loaded=objects.some(o=>o.m.visible);
+   inverse.multiplyMatrices(upper.bones[uid].matrixWorld,upper.boneInverses[uid]).invert();
+   for(const {lines} of layers)for(const l of lines)l.h.fill(0);
+-  const rail=[new Float32Array(N),new Float32Array(N)];
+-  for(const {m,p,tri,used,pts} of refs){
+-   if(!m.visible||!m.parent.visible)continue;
++  for(const {m,p,tri,used,pts,cover} of refs){
++   if(cover||!m.visible||!m.parent.visible)continue;
+    for(const i of used){
+     const point=pts[i].fromBufferAttribute(p,i);
+     m.boneTransform(i,point).applyMatrix4(m.matrixWorld).applyMatrix4(inverse);
+-   }
+-   if(/^Hood/.test(m.name)||name(m.parent)==='Sailor lapel'){
+-    for(const i of used){
+-     const {x,y,z}=pts[i],u=Math.abs(x);
+-     if(u<(navy?.063:z<-.06?.074:.084)||u>(navy?.134:z<-.06?.17:.148))continue;
+-     const dst=rail[x>0?1:0],theta=Math.atan2(z,y-origin),radius=Math.hypot(z,y-origin);
+-     const k=Math.round((theta+1.6)*25);
+-     for(let j=Math.max(0,k-16);j<=Math.min(N-1,k+16);j++)
+-      dst[j]=Math.max(dst[j],radius*(1-(navy||angle(j)>-.57?1.95:1.15)*(angle(j)-theta)**2));
+-    }
+    }
+    for(const f of tri){
+     const a=pts[f[0]],b=pts[f[1]],c=pts[f[2]];
+@@ -1700,20 +1681,43 @@
+     l.smooth[i]=h;
+    }
+   }
+-  let high=0;
+-  for(const {m,g,p,points,strap} of objects){
+-   for(const {i,x,y,z,a,side,thick,blend} of points){
++  function support(x,a){
++    const side=Math.sign(x);
+     const lines=layers[side>0?1:0].lines;
+     const k=Math.max(0,Math.min(4.999,(Math.abs(x)-.065)/.02)),ix=Math.floor(k);
+     const t=Math.max(0,Math.min(N-1.001,(a+1.6)*25)),j=Math.floor(t);
+     const at=l=>l.smooth[j]+(l.smooth[j+1]-l.smooth[j])*(t-j);
+     const h=at(lines[ix])*(1-k+ix)+at(lines[ix+1])*(k-ix);
+-    const cap=rail[side>0?1:0],roof=cap[j]+(cap[j+1]-cap[j])*(t-j);
+-    // Keep the bearing face against the shoulder. Relieve only the
+-    // convex bridge above the folded lip, never the supporting garment.
+-    const rest=navy?.0025*S(-.36,-.06,a)*(1-S(.16,.96,a))+.008*S(-1.44,-.89,a)*(1-S(-.86,-.39,a)):
+-      (.014-.008*S(-.28,.04,a))*S(-.56,-.32,a)*(1-S(.28,.73,a));
+-    const radius=Math.max(h+.0075,roof+(navy?.0105:.0085+.004*(1-S(-.59,-.26,a)))-rest)+thick;
++    return h;
++  }
++  // The hood and collar are already in UpperChest space. Start from
++  // the unloaded shape each frame, including after a wardrobe change.
++  for(const {m,p,cover,rest} of refs){
++   if(!cover)continue;
++   for(let i=0;i<p.count;i++){
++    const src=rest||p,x=src.getX(i),y=src.getY(i)-origin,z=src.getZ(i);
++    const a=Math.atan2(z,y),r=Math.hypot(y,z),u=Math.abs(x);
++    const w=S(.018,.057,u)*(1-S(.155,.195,u))*S(-1.85,-1.43,a)*(1-S(1.43,1.78,a));
++    if(!w)continue;
++    const h=Math.max(support(x,a),support(x*.89,a)-.003,support(x*1.11,a)-.003);
++    const loft=loaded?(navy?.020:.018)+.012*S(.42,.83,a):.003;
++    const base=h+loft;
++    const e=r-base;
++    const shell=!navy&&m.name.endsWith('_1');
++    // Shell and lining share both boundary loops.
++    const station=i<15?i:i>=366?i-366:(i-15)%9;
++    const interior=station>=(i<15||i>=366?8:2);
++    const offset=(shell&&interior) ? .0026 : 0;
++    const d=r+w*(base+.32*(e+Math.hypot(e,.008))-offset-r);
++    p.setXYZ(i,x,origin+d*Math.cos(a),d*Math.sin(a));
++   }
++   p.needsUpdate=true;m.geometry.computeVertexNormals();
++  }
++  if(!loaded)return;
++  let high=0;
++  for(const {m,g,p,points,strap} of objects){
++   for(const {i,x,y,z,a,side,thick,blend} of points){
++    const radius=support(x,a)+.005+thick;
+     high=Math.max(high,radius);
+     p.setXYZ(i,x,y+blend*(origin+radius*Math.cos(a)-y),z+blend*(radius*Math.sin(a)-z));
+    }
+@@ -1730,7 +1734,7 @@
+  const find=n=>meshes.find(m=>name(m)===n);
+  fit32(meshes,role,cleanup,find,hide,attach,plain,grid,updates);
+  openings31(meshes,role,cleanup);
+- harness35(view,role,meshes,parts,cleanup,updates);
++ harness36(view,role,meshes,parts,cleanup,updates);
+  const sleeveFinishes=[];
+  if(role==='yeh_chengxi'){
+   for(const m of meshes){
+@@ -1940,10 +1944,10 @@
+   const pieces=parts.filter(q=>q.key===key&&q.upper);
+   const upper=pieces[0].upper;
+   const liner=pieces.find(q=>name(q.mesh).startsWith('Cuff lining'));
+-  const g=grid(48,10),pos=g.attributes.position;
+-  // Replace the filled end cap with a hollow return. The two end loops
+-  // deliberately have no disk spanning the arm.
+-  replace(liner);attach(liner.mesh,g,plain(liner.mesh));
++  const toFore=new T.Matrix4();
++  // One open rolled cuff replaces both split facings and the filled lining.
++  replace(liner);
++  for(const q of pieces)if(/^Cuff(?:[.]|$)/.test(name(q.mesh)))replace(q);
+   const cloth=sleeve33(side,liner.mesh.skeleton);
+   // Join the two hanging faces below the wrist. The mouth stays open.
+   const silk=pieces.filter(q=>name(q.mesh).startsWith('Draped silk'));
+@@ -1989,8 +1993,8 @@
+    }
+    const fore=liner.mesh.matrixWorld.clone().invert().multiply(s.frame);
+    for(let j=0;j<=5;j++)for(let i=0;i<=48;i++){
+-    const a=i*Math.PI/24,t=j/5,r=.055+.002*Math.sin(4*a+1)+.008*t;
+-    pt.set(side*(.398+.005*Math.sin(t*Math.PI)),1.323+r*Math.cos(a),r*Math.sin(a)).applyMatrix4(fore);
++    const a=i*Math.PI/24,t=j/5,r=.064-.013*t+.006*Math.sin(Math.PI*t);
++    pt.set(side*(.37+.044*t),1.323+r*Math.cos(a),r*Math.sin(a)).applyMatrix4(fore);
+     L.setXYZ(j*49+i,pt.x,pt.y,pt.z);
+    }
+    for(const g of [sidewall,lip]){g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
+@@ -2006,16 +2010,7 @@
+   updates.push(dt=>{
+    const arm=upper();armFrame.copy(arm);
+    inv.copy(arm).invert();rel.multiplyMatrices(inv,s.frame);
+-   const local=liner.mesh.matrixWorld.clone().invert().multiply(s.frame);
+-   for(let i=0;i<=10;i++){
+-    const t=i/10,x=side*(.316+.082*t);
+-    for(let j=0;j<=48;j++){
+-     const a=j*Math.PI/24,r=.043+.012*t+.002*Math.sin(4*a+t);
+-     v.set(x,1.323+r*Math.cos(a),r*Math.sin(a)).applyMatrix4(local);
+-     pos.setXYZ(i*49+j,v.x,v.y,v.z);
+-    }
+-   }
+-   pos.needsUpdate=true;g.computeVertexNormals();
++   toFore.copy(rel).invert();
+    cloth.step(dt,arm,s.frame,at);
+   });
+   for(const q of pieces){
+@@ -2029,6 +2024,17 @@
+      at(x,y,z,v);
+      if(d>0){
+        cloth.sample(x,y,z,d,at,v);
++       // Keep the hanging faces and their embroidery on the palm-free
++       // side of the forearm. The seam and the free swing share one map.
++       v.applyMatrix4(toFore);
++       const reach=side*v.x;
++       const gate=smooth26(.295,.375,reach)*(1-smooth26(.66,.78,reach));
++       const limit=1.323-.055-.022*smooth26(.415,.515,reach);
++       const gap=limit-v.y;
++       const turn=smooth26(0,.065,d)*smooth26(-.045,0,-gap);
++       v.y-=gate*turn*(Math.max(0,-gap)+.23*d+.004);
++       v.x-=side*gate*turn*.08*d;
++       v.applyMatrix4(rel);
+       }
+      p.setXYZ(i,v.x,v.y,v.z);
+     }
+@@ -2664,5 +2670,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 35' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 36' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -1,3 +1,52 @@
++function hands36(v,body){
++ const T=THREE,V=T.Vector3,ray=new T.Ray(),hit=new V(),hands=[],cloth=[];
++ function edges(a,b){
++  for(let i=0;i<3;i++){
++   const x=a[i],y=a[(i+1)%3];
++   ray.origin.copy(x);ray.direction.subVectors(y,x).normalize();
++   if(ray.intersectTriangle(...b,false,hit)&&x.distanceToSquared(hit)<x.distanceToSquared(y))return true;
++  }
++ }
++ function collect(m,hand,side=0){
++  const g=m.geometry,p=g.attributes.position,ix=g.index.array;
++  const points=[],box=new T.Box3(),faces=[],bounds=new T.Box3();
++  function point(i){
++   if(points[i])return points[i];
++   const q=new V().fromBufferAttribute(p,i);
++   if(m.isSkinnedMesh)m.boneTransform(i,q);
++   q.applyMatrix4(m.matrixWorld);box.expandByPoint(q);
++   return points[i]=q;
++  }
++  const end=Math.min(ix.length,g.drawRange.count);
++  for(let k=0;k<end;k+=3){
++   if(m===body&&side*p.getX(ix[k])<.475)continue;
++   const a=point(ix[k]),b=point(ix[k+1]),c=point(ix[k+2]);
++   if(!hand&&!hands.some(h=>h.box.intersectsBox(bounds.setFromPoints([a,b,c]))))continue;
++   faces.push({a:[a,b,c],box:new T.Box3().setFromPoints([a,b,c])});
++  }
++  if(faces.length)(hand?hands:cloth).push({box,faces,name:m.name});
++ }
++ for(const side of [-1,1])collect(body,true,side);
++ v.clone.traverseVisible(m=>{
++  if(m.isSkinnedMesh&&m.userData.wardrobeSlot==='hands')collect(m,true);
++ });
++ v.clone.traverseVisible(m=>{
++  if(m.geometry&&(m.userData.drapeSide||/^Sleeve (gusset|return)$/.test(m.name)))collect(m,false);
++ });
++ const results={};const detail={};
++ for(const h of hands)for(const c of cloth){
++  if(!h.box.intersectsBox(c.box))continue;
++  const near=h.faces.filter(f=>f.box.intersectsBox(c.box));
++  for(const f of c.faces){
++   if(!h.box.intersectsBox(f.box))continue;
++   for(const g of near)if(f.box.intersectsBox(g.box)&&(edges(f.a,g.a)||edges(g.a,f.a))){
++    const key=h.name+'/'+c.name;results[key]=(results[key]||0)+1;
++    if(!detail[key])detail[key]=['Left','Right'].map(side=>hit.clone().applyMatrix4(v.fabric26.streams.get(side).frame.clone().invert()).toArray().map(x=>Math.round(x*1000)));
++   }
++  }
++ }
++ return {results,detail,hands:hands.map(m=>m.name),cloth:cloth.map(m=>m.name)};
++}
+ function scan35(){
+  const role=asset.model.userData.rainProfile,v=views[0],T=THREE,V=T.Vector3,hit=new V(),ray=new T.Ray();
+  const chest=v.fabric26.streams.get('hair').frame.clone().invert();
+@@ -59,7 +108,7 @@
+   if(count)results[s.n+'/'+g.n]=[count,[...ids]];
+  }
+  const tr=new T.Triangle(),cloth=[];
+- const surfaces=garments.concat(wear);
++ const surfaces=wear.concat(garments);
+  for(const s of straps.filter(s=>!s.n.includes('pad'))){
+   const roen=role==='roen',w=roen?12:20;
+   const spans=[],fitted=[];
+@@ -67,9 +116,9 @@
+    let near=Infinity,nearest=Infinity;
+    for(const a of s.ps.slice(j*w,(j+1)*w)){
+     for(const g of surfaces)for(const f of g.faces){
+-     if(f.box.distanceToPoint(a)>=near)continue;
++     if(f.box.distanceToPoint(a)>=(wear.includes(g)?nearest:near))continue;
+      tr.set(...f.pts);tr.closestPointToPoint(a,hit);
+-     if(!wear.includes(g))near=Math.min(near,hit.distanceTo(a));nearest=Math.min(nearest,hit.distanceTo(a));
++     if(!wear.includes(g))near=Math.min(near,hit.distanceTo(a));else nearest=Math.min(nearest,hit.distanceTo(a));
+     }
+    }
+    fitted.push(Math.round(nearest*10000)/10);spans.push(Math.round(near*10000)/10);
+@@ -138,8 +187,16 @@
+    if(held)v.fabric26.time=t-1/fps;
+    window.fitFrame(v,t);v.clone.updateMatrixWorld(true);
+   }
+-  pose(0);
+-  const checks=[],tex=[],names=[],silk=role==='amemori_sumiha',tape=role==='roen';
++  const pack=[...asset.outfit].find(([k])=>k==='pack');
++  const shots=[];
++  for(const mode of ['body','off','on']){
++   selectLayer(mode==='body'?'body':'dressed');
++   if(pack)asset.outfit.set('pack',mode==='on'?style:'off');
++   applyVisibility();pose(0);
++   if(c.name==='chr_walk')shots.push(shot(role==='amemori_sumiha'?'wrist':'shoulder'));
++  }
++
++  const checks=[],tex=shots,names=[],silk=role==='amemori_sumiha',tape=role==='roen';
+   const watch=(m,n,ids)=>{
+    const p=m.geometry.attributes.position;
+    if(!m.visible||!p||!ids.length)throw Error('Missing '+n);
+@@ -171,14 +228,14 @@
+   if(checks.length<6)throw Error(JSON.stringify(names));
+   const read=()=>checks.flatMap(f=>f());
+   const difference=(a,b)=>Math.max(...a.map((p,i)=>p.distanceTo(b[i])))*1000;
+-  const fit=[];
++  const fit=[],contacts=[];
+   const capture=()=>{
+-   const f=scan35();
++   const f=scan35();if(silk)Object.assign(f,hands36(v,body));
+    if(role==='yeh_chengxi'){
+     const strips=v.meshes.filter(({mesh:m})=>m.userData.wardrobeSlot==='bottoms'&&/^(Inlay(\.00[12])?|Braid\.00[2-5])$/.test(m.userData.name||m.name));
+     if(strips.length!==7||strips.some(({mesh:m})=>m.geometry.drawRange.count!==0))throw Error('Detached stripe enabled');
+    }
+-   fit.push(f);for(const k of ['face','profile','back'])tex.push(shot(k))};
++   fit.push(f);for(const k of (silk?['wrist','arm','drape']:['shoulder','side','top']))tex.push(shot(k))};
+   const count30=Math.max(3,Math.ceil(D*30)),step=count30*fps/30,stop=Math.round(count30*.63)*fps/30;
+   const joins=[];
+   const named=n=>v.meshes.map(e=>e.mesh).find(m=>(m.userData.name||m.name)===n&&m.visible);
+@@ -230,6 +287,10 @@
+   function advance(last){
+    for(let i=0;i<=last;i++){
+     pose(D*i/step);scan();
++    if(last===step&&silk){
++     const {results,detail}=hands36(v,body);
++     if(Object.keys(results).length)contacts.push({i,results,detail});
++    }
+     if((last===step||i===stop)&&[Math.floor(step*.22),stop,step].includes(i))capture();
+    }
+   }
+@@ -243,7 +304,7 @@
+    if(i===Math.round(fps*.2)||i===fps*2)capture();
+   }
+   const peak=Math.max(...history.map(a=>a[0])),tail=Math.max(...history.slice(-Math.ceil(fps*.25)).map(a=>a[1]));
+-  if(!Number.isFinite(peak+tail)||tex.length!==18||renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Invalid sample '+[peak,tail,tex.length]);
+-  return {tex,fit,joins,peak,tail,names,history,step,stop,t,D,clip:c.name,index,style,fps,role};
++  if(!Number.isFinite(peak+tail)||tex.length!==(18+(c.name==='chr_walk'?3:0))||renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Invalid sample '+[peak,tail,tex.length]);
++  return {tex,fit,contacts,joins,peak,tail,names,history,step,stop,t,D,clip:c.name,index,style,fps,role};
+  };
+ })();
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -46,7 +46,9 @@
+  if(cat.length!==158)throw Error('Incomplete catalog');
+  const out=process.env.OUT;
+  fs.writeFileSync(out+'/'+r+'.json',JSON.stringify(cat));
+- const order=cat.map((a,i)=>i).sort((i,j)=>Number(cat[j][1]==='chr_run')-Number(cat[i][1]==='chr_run'));
++ const order=cat.map((a,i)=>i).filter(i=>['chr_walk','chr_run'].includes(cat[i][1]));
++ console.log(cat.filter(c=>c[1].includes('walk')));
++ if(order.length!==2)throw Error('Missing clips');
+  for(const index of order.slice(0,Number(process.env.LIMIT||158)))for(const style of ['original','alternate']){
+   const key=r+'-'+style+'-'+index;
+   console.log('start',key);
+@@ -54,10 +56,6 @@
+   if(row.clip!==cat[index][1]||row.index!==index||row.role!==r||row.style!==style)throw Error(key);
+   for(const [i,url] of row.tex.entries())fs.writeFileSync(out+'/'+key+'-'+i+'.jpg',Buffer.from(url.split(',')[1],'base64'));
+   delete row.tex;row.key=key;
+-  if(index===order[0]){
+-   const second=await ev('audit('+JSON.stringify(style)+','+index+',60)');
+-   delete second.tex;row.fine=second;
+-  }
+   fs.appendFileSync(out+'/rows.jsonl',JSON.stringify(row)+'\n');
+   console.log('done',key,row.peak,row.tail,row.names);
+  }

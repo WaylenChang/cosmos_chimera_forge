@@ -36,6 +36,8 @@ The user selected Roen, Yeh and Amemori in [Review33](astra33.md) with the [pain
 - [Open the local Release](http://127.0.0.1:18375/). Verify with `python -B tools/acg-character/paint_release.py`. When offline, add `--serve` to materialize a missing release and launch it. The [pin](paint-release.json) covers three GLBs, the approved preview script and its relabeled Release. Keep `release-paint-20261220` and `replay33-ink` read-only under the fitting root. Stage changes separately.
 - All 24 comparison images matched the approved preview byte for byte across both outfits, three roles, portrait, full body, rear and pack-off rear. Local evidence is in `paint-release-check`. This selection covers local rendering and fitting. Drive adoption, exported shaders and Unity validation remain separate.
 
+For local clothing studies resolve the pose in [MEMORY.md](../../../MEMORY.md). Use the [idle replay](tailor44.md#replay) for sleeve studies and the [historical inspector](tailor35.md) for full runs 34 and 35.
+
 ## Open replays
 
 The measurements and reproduction commands below describe the December 18 Release. Use [Review33](astra33.md) for the pre-paint control history, [Review28](astra28.md) for historical repairs, [Review25](astra25.md) for garment inputs and [review22](astra22.md) for the single-surface migration. Keep the Release tree read-only. Stage legacy writers in a separate checkout with copied inputs.

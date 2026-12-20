@@ -1,0 +1,272 @@
+--- a/studio.js
++++ b/studio.js
+@@ -1975,6 +1975,44 @@
+    const strip=attach(q.mesh,binding,plain(facing.mesh),true);
+    strip.name='Sleeve binding';
+    q.binding=binding;
++   // Subdivide the final tape interval. Its last 1.5 mm runs axially,
++   // while the inner stitches are free to follow their shorter cut.
++   const axial=new T.BufferGeometry(),base=2*sheet;
++   for(const key of ['position','skinIndex','skinWeight']){
++    const a=g.attributes[key],n=a.itemSize;
++    const data=new a.array.constructor((base+2*rows)*n);
++    data.set(a.array);
++    for(let j=0;j<2*rows;j++){
++     const start=(j*stride+56)*n;
++     data.set(a.array.subarray(start,start+n),(base+j)*n);
++    }
++    axial.setAttribute(key,new T.BufferAttribute(data,n,a.normalized));
++   }
++   const faces=[];
++   for(let t=0;t<trim.length;t+=3){
++    const tri=trim.slice(t,t+3);
++    if(tri.some(i=>i%stride===55)&&tri.some(i=>i%stride===56)){
++     const ring=i=>base+Math.floor(i/stride);
++     faces.push(...tri.map(i=>i%stride===56?ring(i):i));
++     faces.push(...tri.map(i=>i%stride===55?ring(i):i));
++    }else faces.push(...tri);
++   }
++   axial.setIndex(faces);
++   cleanup.push(()=>{strip.geometry=binding;axial.dispose()});
++   q.idleLip=axisForLip=>{
++    const idle=view.clip?.name==='chr_idle';
++    strip.geometry=idle?axial:binding;
++    if(!idle)return;
++    const p=axial.attributes.position;
++    p.array.set(g.attributes.position.array);
++    for(let j=0;j<2*rows;j++){
++     v.fromBufferAttribute(p,j*stride+56).addScaledVector(axisForLip,-.0015);
++     p.setXYZ(base+j,v.x,v.y,v.z);
++    }
++    p.needsUpdate=true;
++    axial.computeVertexNormals();
++   };
++   q.lip=strip;
+   }
+   // Bind each printed motif once in rest space. Use only the exterior grid
+   // of its own panel, so a tight fold cannot switch the motif to the lining.
+@@ -2018,20 +2056,50 @@
+   // the two roots. Keep the outer binding normal to the forearm.
+   function restDrape(){
+    if(view.clip?.name!=='chr_idle')return;
++   // Linearize the sewn edge constraints together. The two pinned ends
++   // make the multiplier system tridiagonal, with one row per interval.
++   const tangent=Array.from({length:30},()=>new V());
++   const diag=new Float64Array(30),rhs=new Float64Array(30),off=new Float64Array(30);
++   function project(p,len){
++    let worst=0;
++    for(let i=0;i<30;i++){
++     const t=tangent[i].subVectors(p[i+1],p[i]),d=t.length();
++     t.multiplyScalar(1/Math.max(1e-10,d));
++     const err=len[i]-d;
++     worst=Math.max(worst,Math.abs(err));
++     off[i]=i?-t.dot(tangent[i-1]):0;
++     const k=i?off[i]/diag[i-1]:0;
++     diag[i]=(i===0||i===29?1:2)+1e-8-k*off[i];
++     rhs[i]=err-(i?k*rhs[i-1]:0);
++    }
++    for(let i=29;i>=0;i--){
++     rhs[i]=(rhs[i]-(i<29?off[i+1]*rhs[i+1]:0))/diag[i];
++     if(i>0)p[i].addScaledVector(tangent[i],-rhs[i]);
++     if(i<29)p[i+1].addScaledVector(tangent[i],rhs[i]);
++    }
++    return worst;
++   }
++   const bend=Array.from({length:31},()=>new V());
+    const root=(p,i)=>new V().fromBufferAttribute(p,i).applyMatrix4(toFore);
+-   for(const layer of [0,sheet])for(let c=0;c<=56;c++){
+-    if(c>51&&c<56)continue;
++   const behind=new V(0,0,-1).applyMatrix3(rotation);
++   for(const layer of [0,sheet]){
++    const strips=[];
++    for(let c=0;c<=56;c++){
++
+     const k=layer+10*stride+c;
+     // Keep the free fabric clear of the forearm, easing into the sleeve.
+     const lift=.034*S(14,27,c)*(1-S(32,44,c));
+-    const roots=pair.map(p=>root(p,k));
++    const roots=pair.map(p=>{
++     const a=root(p,c>=52?k+56-c:k);
++     if(c>=52)a.x=side*(.405-.0045*(56-c));
++     return a;
++    });
+     const mid=roots[0].clone().lerp(roots[1],.5);
+     const span=roots[0].clone().sub(roots[1]);
+     const width=span.length()*.5;
+     span.normalize();
+-    const free=S(0,18,52-c),weight=S(20,38,c);
++    const free=S(0,21,52-c),weight=S(20,38,c);
+     const lateral=new V(side,0,0).applyMatrix3(rotation);
+-    const behind=new V(0,0,-1).applyMatrix3(rotation);
+     const down=new V(0,-span.z,span.y).normalize();
+     if(down.z>0)down.negate();
+     const load=gravity.clone().addScaledVector(behind,.32+.9*(1-S(11,30,c))).addScaledVector(lateral,.30*S(8,29,c));
+@@ -2043,16 +2111,21 @@
+      return Array.from({length:30},(_,j)=>ref(j).distanceTo(ref(j+1)));
+     });
+     const L=lengths[0].reduce((a,b)=>a+b);
+-    const reach=L*(.215+.60*free);
++    const reach=L*(.228+.564*free);
+     const tip=root(pair[0],k+30*stride).lerp(root(pair[1],k+30*stride),.5);
+     tip.lerp(mid.clone().addScaledVector(down,reach),weight);
+-    tip.addScaledVector(lateral,.038*S(13,29,c)*(1-S(40,52,c)));
++    tip.addScaledVector(lateral,.030*S(13,29,c)*(1-S(37,52,c)));
++    // Let the hanging seam round the hip before returning to the wrist.
++    const sweep=S(30,44,c)*(1-S(44,52,c));
++    tip.addScaledVector(behind,.020*S(18,30,c)*(1-S(30,39,c))-.044*sweep);
++    tip.addScaledVector(lateral,.023*sweep);
++    tip.addScaledVector(gravity,.034*S(14,23,c)*(1-S(23,32,c))+.022*sweep);
+     const limit=Math.max(...roots.map(r=>r.distanceTo(tip)));
+     if(limit>L*.94)tip.lerp(mid,Math.min(1,(limit-L*.94)/(limit-width)));
+     for(let f=0;f<2;f++){
+      const sign=f?-1:1;
+      const depth=(L-reach)*.25-.006;
+-     const b=reach*(f?.65:.30)+depth*.46;
++     const b=reach*(f?.65-.17*free:.30+.08*free)+depth*.46;
+      const point=(x,y)=>mid.clone().addScaledVector(down,x).addScaledVector(span,sign*y);
+      const path=new T.CatmullRomCurve3([roots[f],
+       point(b+depth-.018,width*1.12),point(b+depth,width*.83),
+@@ -2061,23 +2134,48 @@
+      path.arcLengthDivisions=70;
+      const chain=path.getSpacedPoints(30);
+      for(let j=1;j<30;j++)chain[j].lerp(root(pair[f],k+j*stride),1-weight);
+-     const len=lengths[f],dir=new V();
+-     function place(a,b,l){
+-      dir.subVectors(a,b).setLength(l);
+-      a.copy(b).add(dir);
++     const len=lengths[f];
++     chain[0].copy(roots[f]);chain[30].copy(tip);
++     // Let unsupported intervals settle, resisting sharp changes in tangent.
++     const force=gravity.clone().multiplyScalar(.00024);
++     if(c>=52)force.x=0;
++     for(let pass=0;pass<16;pass++){
++      for(let j=1;j<30;j++)bend[j].addVectors(chain[j-1],chain[j+1]).addScaledVector(chain[j],-2);
++      for(let j=1;j<30;j++)chain[j].addScaledVector(bend[j],.21)
++       .addScaledVector(bend[j-1],-.048).addScaledVector(bend[j+1],-.048).add(force);
++      project(chain,len);
+      }
+-     for(let pass=0;pass<145;pass++){
+-      chain[30].copy(tip);
+-      for(let j=29;j>=0;j--)place(chain[j],chain[j+1],len[j]);
+-      chain[0].copy(roots[f]);
+-      for(let j=1;j<=30;j++)place(chain[j],chain[j-1],len[j-1]);
+-      if(chain[30].distanceToSquared(tip)<1e-14)break;
++     strips.push({chain,len,k,c,f,lift});
++    }
++   }
++   // Settle across the panel as well as along the grain. Keep both sewn
++   // edges together while leaving the lower edge unsupported.
++   const acc=new V();
++   for(let pass=0;pass<16;pass++){
++    for(let index=0;index<strips.length;index++){
++     const {chain,len,c}=strips[index];
++     if(c>=52)continue;
++     if(c>0){
++      const l=strips[index-2].chain,r=strips[index+2].chain;
++      for(let j=1;j<=30;j++){
++       acc.addVectors(l[j],r[j]).multiplyScalar(.5);
++       chain[j].lerp(acc,.21*S(15,29,c));
++       chain[j].addScaledVector(gravity,.00036*S(24,32,c)*S(0,8,j)*S(0,10,52-c));
++      }
+      }
++     for(let j=1;j<30;j++)bend[j].addVectors(chain[j-1],chain[j+1]).addScaledVector(chain[j],-2);
++     for(let j=1;j<30;j++)chain[j].addScaledVector(bend[j],.16)
++      .addScaledVector(bend[j-1],-.052).addScaledVector(bend[j+1],-.052);
++     project(chain,len);
++    }
++   }
++   for(const {chain,len,k,c,f,lift} of strips){
++     for(let pass=0;pass<30;pass++)if(project(chain,len)<1e-9)break;
+      for(let j=-5;j<=30;j++){
+       const pt=j<0?root(pair[f],k+j*stride):chain[j];
+       pt.y-=lift*S(-6,0,j);
+       pt.addScaledVector(behind,.033*S(12,22,c)*(1-S(32,46,c))*S(-6,0,j));
+-      if(c<5){
++      if(c<=5){
+        const m=silk[f].mesh,skin=m.skeleton,attr=silk[f].geo.attributes;
+        const blend=new T.Matrix4(),tmp=new T.Matrix4();blend.elements.fill(0);
+        for(let n=4*(k+j*stride);n<4*(k+j*stride+1);n++){
+@@ -2097,8 +2195,9 @@
+    if(!silk[0].mesh.visible)return;
+    restDrape();
+    // Extrude the facing from the same edge on both sides of the fabric.
+-   const axis=u.set(side,0,0).transformDirection(rel);
++   const axis=new V(side,0,0).transformDirection(rel);
+    for(const p of pair)for(let i=56;i<p.count;i+=stride){
++    if(view.clip?.name==='chr_idle'&&Math.floor(i%sheet/stride)>=10)continue;
+     v.fromBufferAttribute(p,i);
+     for(let k=1;k<=4;k++){
+      v.addScaledVector(axis,-.0045);
+@@ -2113,7 +2212,7 @@
+     }
+    }
+    for(const q of silk){
+-    q.geo.computeVertexNormals();q.binding.computeVertexNormals();
++    q.geo.computeVertexNormals();q.binding.computeVertexNormals();q.idleLip(axis);
+     q.geo.attributes.position.needsUpdate=true;
+    }
+    for(const print of prints)print();
+@@ -2857,5 +2956,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 41 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 42 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -62,12 +62,18 @@
+    const p=new V().fromBufferAttribute(q.geo.attributes.position,i);
+    return q.mesh.boneTransform(i,p).applyMatrix4(q.mesh.matrixWorld).applyMatrix4(inv);
+   };
+-  let seam=0,error=0,angle=0,min=Infinity;
++  let diag=[],lipAngle=0,seam=0,error=0,angle=0,min=Infinity;
+   for(const start of [0,2280,2337,4617])for(let k=start;k<start+57;k++)seam=Math.max(seam,at(pieces[0],k).distanceTo(at(pieces[1],k)));
+   for(let j=0;j<=40;j++){
+    const i=j*57+56;
+    const [a,b]=pieces.map(q=>at(q,i));
+    for(const q of pieces){
++    const lip=q.lip.geometry.attributes.position;
++    const end=new V().fromBufferAttribute(lip,4674+j);
++    q.lip.boneTransform(4674+j,end).applyMatrix4(q.lip.matrixWorld).applyMatrix4(inv);
++    const tangent=at(q,i).sub(end).normalize();
++    if(q===pieces[0]&&[0,10,18,40].includes(j))diag.push([j,at(q,i).toArray(),end.toArray(),tangent.toArray(),new V().fromBufferAttribute(lip,4674+j).distanceTo(new V().fromBufferAttribute(lip,i))]);
++    lipAngle=Math.max(lipAngle,Math.acos(Math.min(1,tangent.x*(side==='Left'?1:-1)))*180/Math.PI);
+     const delta=at(q,i).sub(at(q,i-3)).normalize();
+     angle=Math.max(angle,Math.acos(Math.min(1,delta.x*(side==='Left'?1:-1)))*180/Math.PI);
+     error=Math.max(error,Math.abs(Math.abs(at(q,i).x)-.405));
+@@ -80,12 +86,12 @@
+   const hem=[24,32,40,48,56].map(i=>relative(2280+i));
+   const axis=new V(side==='Left'?1:-1,0,0).transformDirection(frame).toArray();
+   const lengths=[];
+-  for(const q of pieces)for(const col of Array.from({length:57},(_,i)=>i)){
++  for(const q of pieces)for(const layer of [0,2337])for(const col of Array.from({length:57},(_,i)=>i)){
+    const rest=q.source.attributes.position;
+    const ref=i=>new V().fromBufferAttribute(rest,i);
+    let sewn=0,live=0,worst=0;
+    for(let j=11;j<=40;j++){
+-    const i=57*j+col;
++    const i=layer+57*j+col;
+     const l=ref(i).distanceTo(ref(i-57)),m=at(q,i).distanceTo(at(q,i-57));
+     sewn+=l;live+=m;worst=Math.max(worst,Math.abs(m/l-1));
+    }
+@@ -103,7 +109,7 @@
+    }
+   }
+   measures.push({grid:pieces.map(q=>[0,24,40,56].map(col=>Array.from({length:41},(_,j)=>{
+-   const i=57*j+col;return [...new V().fromBufferAttribute(q.source.attributes.position,i).toArray(),...at(q,i).toArray()].map(n=>Math.round(n*10000)/10)}))),gravity:new V(0,-1,0).transformDirection(inv).toArray(),crosses,lengths,hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
++   const i=57*j+col;return [...new V().fromBufferAttribute(q.source.attributes.position,i).toArray(),...at(q,i).toArray()].map(n=>Math.round(n*10000)/10)}))),gravity:new V(0,-1,0).transformDirection(inv).toArray(),diag,lipAngle,crosses,lengths,hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
+  }
+  return {measures};
+ }
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -5,7 +5,7 @@
+ if(!Number.isInteger(port)||port<1||port>65535)throw Error('Set ROOM_CDP_PORT');
+ process.chdir(__dirname);
+ if(process.argv[2]!=='detail')throw Error('Expected detail');
+-const base='http://127.0.0.1:18383/';
++const base='http://127.0.0.1:18384/';
+ const roles=process.argv.slice(3);
+ if(!roles.length||roles.some(r=>!['roen','yeh_chengxi','amemori_sumiha'].includes(r)))throw Error('Expected fitting role(s)');
+ const api="http://127.0.0.1:"+port+"/json/";

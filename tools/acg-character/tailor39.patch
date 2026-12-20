@@ -1,0 +1,145 @@
+--- a/studio.js
++++ b/studio.js
+@@ -1344,7 +1344,9 @@
+   const crease=Math.sin(68*d+u*.72+2*bend.x);
+   out.addScaledVector(outward,gather*down*(.013*pleat+.006*crease*(1-pinch)));
+  }
+- return {step,sample};
++ return {step,sample,drop(out){
++  return out.subVectors(grid[rows][cols],grid[0][cols]);
++ }};
+ }
+ 
+ 
+@@ -2039,25 +2041,61 @@
+   // The entire opening faces along the forearm. Redirect the gravity
+   // component parallel to the arm into folds behind the hand.
+   const S=smooth26;
+-  let fall=1,cos=0,sin=1;
+-  const gravity=new V(),swing=new V();
++  const gravity=new V(),swing=new V(),rotation=new T.Matrix3();
++  let fall=1,cos=0,sin=1,gather=0;
++  let roll=0,rate=0,foldRate=0,ready=false;
++  function drape(dt){
++   rotation.setFromMatrix4(s.frame).invert();
++   gravity.set(0,-1,0).applyMatrix3(rotation).normalize();
++   cloth.drop(swing).applyMatrix3(rotation);
++   // Resolve the simulated pull into the cuff plane. The sewn fold
++   // resists twisting through the wrist when the arm approaches vertical.
++   const load=S(.34,.96,side*gravity.x);
++   const y=.78*gravity.y+.22*swing.y/.36;
++   const z=.78*gravity.z+.22*swing.z/.36;
++   const target=Math.atan2(Math.max(.075,.30-.19*load-z),-y);
++   // Damped bending modes follow the moving cloth, never a clip clock.
++   // Use the same maximum integration step as the panel solver.
++   if(!ready||dt<0){
++    roll=target;gather=load;rate=foldRate=0;ready=true;
++   }else if(dt>0){
++    const steps=Math.ceil(dt*120),h=dt/steps;
++    for(let j=0;j<steps;j++){
++     rate+=h*(400*(target-roll)-34*rate);
++     foldRate+=h*(625*(load-gather)-46*foldRate);
++     roll+=h*rate;
++     gather+=h*foldRate;
++    }
++   }
++   const align=roll+.55*load*(target-roll);
++   cos=Math.cos(align);sin=Math.sin(align);
++   fall=.91-.79*gather;
++   swing.addScaledVector(gravity,-.36).clampLength(0,.12);
++  }
+   function turnEdge(x,y,z,d,out,column){
+-   const edge=.405-.019*(d/.36)**1.4;
+-   const inset=column===undefined?edge-Math.abs(x):.0045*(56-column);
++   const inset=column===undefined ? .405-Math.abs(x) : .0045*(56-column);
+    const weight=1-S(.018,.15,inset);
+    if(!weight)return;
+    out.applyMatrix4(toFore);
+-   const bend=S(0,.08,d);
++   const bend=S(0,.105,d);
+    const hang=y+d-1.323-d*fall;
+-   const bow=.12*bend*Math.sin(Math.PI*Math.min(1,d/.36));
+-   const bias=bend*(.35+.65*S(.06,.36,d));
+-   const dy=hang*cos-z*sin+bias*swing.y+bow*(out.y-1.323-hang*cos+z*sin);
+-   const dz=hang*sin+z*cos+bias*swing.z+bow*(out.z-hang*sin-z*cos);
+-   out.x+=(side*(.405-inset)-out.x)*weight;
++   const bias=bend*(.35-.24*gather);
++   // Keep the stiff facing smooth. The softer silk behind it takes
++   // deeper folds as its projected length shortens.
++   const t=Math.min(1,d/.36);
++   const fullness=S(.018,.09,inset);
++   const wave=Math.sin(10*t+inset*23+.4*sin)+.24*Math.sin(19*t);
++   const pleat=(.008+.018*fullness)*Math.sqrt(1-fall*fall)*wave*Math.sin(Math.PI*t);
++   const dy=hang*cos-(z+pleat)*sin+bias*swing.y;
++   const dz=hang*sin+(z+pleat)*cos+bias*swing.z;
++   // Excess length hangs between the fixed binding and the upper seam.
++   const slack=gather*bend*S(.018,.087,inset)*(1-S(.087,.15,inset));
++   out.x+=(side*(.405-inset)-out.x)*weight+side*slack*d*.44;
+    out.y+=(1.323+dy-out.y)*weight;
+    out.z+=(dz-out.z)*weight;
+    out.applyMatrix4(rel);
+   }
++
+   const v=new V(),u=new V(),delta=new V(),inv=new T.Matrix4(),rel=new T.Matrix4();
+   function at(x,y,z,out){
+    out.set(x,y,z);
+@@ -2065,17 +2103,13 @@
+   }
+   updates.push(dt=>{
+    const arm=upper();
+-   gravity.set(0,-1,0).transformDirection(s.frame.clone().invert());
+-   swing.copy(s.local);
+-   fall=.94-.54*S(.25,.97,Math.abs(gravity.x));
+-   const roll=1.69+.52*gravity.y;
+-   cos=Math.cos(roll);sin=Math.sin(roll);
+    inv.copy(arm).invert();rel.multiplyMatrices(inv,s.frame);
+    toFore.copy(rel).invert();
+    // Contact is in the upper arm frame. The cloth and its woven stripes
+    // compress together as the wrist approaches during deep elbow bends.
+    wrist.set(side*.48,1.323,0).applyMatrix4(rel);
+    cloth.step(dt,arm,s.frame,at);
++   drape(dt);
+   });
+   for(const q of pieces){
+    if(q===liner||panels.has(q.mesh))continue;
+@@ -2743,5 +2777,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 38' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 39' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -21,7 +21,12 @@
+    }
+    if(j>0&&j<40)min=Math.min(min,a.distanceTo(b));
+   }
+-  measures.push({tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
++  const frame=inv.clone().invert();
++  const base=new V(side==='Left'?.405:-.405,1.323,0).applyMatrix4(frame);
++  const relative=i=>at(pieces[0],i).add(at(pieces[1],i)).multiplyScalar(.5).applyMatrix4(frame).sub(base).multiplyScalar(1000).toArray();
++  const hem=[24,32,40,48,56].map(i=>relative(2280+i));
++  const axis=new V(side==='Left'?1:-1,0,0).transformDirection(frame).toArray();
++  measures.push({hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
+  }
+  return {measures};
+ }
+@@ -336,14 +341,14 @@
+   advance(step);
+   advance(stop);
+   const initial=read(),history=[],t=D*stop/step;
+-  let prev=initial;
++  const hold=[];let prev=initial;
+   for(let i=1;i<=2*fps;i++){
+-   pose(t,true);scan();
++   pose(t,true);scan();if(silk)hold.push(rim38(v).measures);
+    const a=read();history.push([difference(a,initial),difference(a,prev)]);prev=a;
+    if(i===Math.round(fps*.2)||i===fps*2)capture();
+   }
+   const peak=Math.max(...history.map(a=>a[0])),tail=Math.max(...history.slice(-Math.ceil(fps*.25)).map(a=>a[1]));
+   if(!Number.isFinite(peak+tail)||tex.length!==((silk?30:18)+(c.name==='chr_walk'?3:0))||renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Invalid sample '+[peak,tail,tex.length]);
+-  return {rims,count,hashes:await Promise.all(hashes),tex,fit,contacts,joins,peak,tail,names,history,step,stop,t,D,clip:c.name,index,style,fps,role};
++  return {hold,rims,count,hashes:await Promise.all(hashes),tex,fit,contacts,joins,peak,tail,names,history,step,stop,t,D,clip:c.name,index,style,fps,role};
+  };
+ })();

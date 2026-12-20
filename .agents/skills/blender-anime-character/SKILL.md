@@ -10,7 +10,7 @@ description: Coordinate isolated character art, integrate sealed studies or buil
 Choose one path before inspecting assets.
 
 - **Independent study** — Follow [isolation and sealing](../../../docs/pipeline/characters/static-fitting.md#independent-art). Stop here for static art. Give the artist only the task and approved design sheets.
-- **Fitting prototype** — Use the [Astra audit](../astra-fitting-audit/SKILL.md) for sealed derivatives. Test each uncovered body before transferring techniques. Preserve its design, rig scale and facial controls. Label estimated dimensions.
+- **Fitting prototype** — Use the [Astra audit](../astra-fitting-audit/SKILL.md) on sealed derivatives. Test each uncovered body before transferring techniques. Preserve design, scale and facial controls. Resolve the pose-specific control in [MEMORY.md](../../../MEMORY.md). Track the approved feature independently of the remaining silhouette and contacts.
 - **Existing production asset** — [Resolve matching Drive inputs](../../../docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Keep review inputs read-only. Use approved designs and specifications. Exclude key art and its derivatives.
 
 <a id="&#25353;&#20219;&#21209;&#36984;&#35712;"></a>
@@ -34,6 +34,7 @@ For [Astra outfit changes](../astra-fitting-audit/SKILL.md#distinguish-skeleton-
 Fit the uncovered proportions before moving a collar, headset or hood. Check surface landmarks separately from joint lengths and edge strain. Trace the visible mesh after clothing changes. See [fitting failures](../../../docs/pipeline/characters/astra40b-lessons.md#separate-geometry-from-animation).
 
 - For seamless anatomy, reconstruct the join before triangulation. Reopen the export and check connectivity, winding, normals and morph extremes. Inspect the jaw, neck and shoulders in motion. A closed surface can still fold.
+- For a multi-angle clothing review use the [ordered fitting checks](../astra-fitting-audit/SKILL.md#clothing-review-order). Match each worn style before transferring anchors. Preserve accepted motion while correcting volume or attachment.
 - Assign one owner to each trim piece using source groups, material and bind position. Names alone can confuse skin with gloves or hair bows with shoe ties. Move fasteners and trim with their owner in both styles.
 - Fit rigid hardware, draped panels and stretch fabric separately. For [openings, continuous collars, thin hoods and pack interfaces](../astra-fitting-audit/SKILL.md#visible-surfaces), inspect cross-sections, sewing paths, lining and trim before editing weights. Check hidden skin, dressed visibility and changes in both skin and layer intersections. For [hanging panels](../blender-game-motion-extended/SKILL.md#soft-attachments), preserve material coordinates through each pose.
 

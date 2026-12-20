@@ -1,0 +1,196 @@
+--- a/studio.js
++++ b/studio.js
+@@ -2160,74 +2160,65 @@
+    }
+    const bend=Array.from({length:31},()=>new V());
+    const root=(p,i)=>new V().fromBufferAttribute(p,i).applyMatrix4(toFore);
++
++   const lateral=new V(side,0,0).applyMatrix3(rotation);
+    const behind=new V(0,0,-1).applyMatrix3(rotation);
+    for(const layer of [0,sheet]){
+     const strips=[];
+     for(let c=0;c<=56;c++){
+ 
++    // Transport the mouth's four arcs along the cut, allowing gravity
++    // to bend the middle while the last five columns retain the facing.
+     const k=layer+10*stride+c;
+-    // Keep the free fabric clear of the forearm, easing into the sleeve.
+-    const lift=.034*S(14,27,c)*(1-S(32,44,c));
+-    const roots=pair.map(p=>{
+-     const a=root(p,c>=52?k+56-c:k);
+-     if(c>=52)a.x=side*(.405-.0045*(56-c));
+-     return a;
+-    });
+-    const mid=roots[0].clone().lerp(roots[1],.5);
+-    const span=roots[0].clone().sub(roots[1]);
+-    const width=span.length()*.5;
+-    span.normalize();
+-    const free=S(0,21,52-c),weight=S(20,38,c);
+-    const lateral=new V(side,0,0).applyMatrix3(rotation);
++    const baseRoots=pair.map(p=>root(p,k));
++    const mouth=pair.map(p=>root(p,k+56-c));
++    const center=mouth[0].clone().lerp(mouth[1],.5);
++    const proximal=1-S(3,39,c);
++    const span=mouth[0].clone().sub(mouth[1]).normalize();
+     const down=new V(0,-span.z,span.y).normalize();
+-    if(down.z>0)down.negate();
+-    // Bias the fall away from the hip on the inward-turned arm.
+-    if(side<0)down.lerp(new V(0,-.29,-.957),S(33,48,c)).normalize();
+-    const load=gravity.clone().addScaledVector(behind,.32+.9*(1-S(11,30,c))).addScaledVector(lateral,.30*S(8,29,c));
+-    down.lerp(load.normalize(),free*(1-S(25,45,c))).normalize();
+-    span.addScaledVector(down,-span.dot(down)).normalize();
++    if(side<0)down.set(0,-.29,-.957).normalize();
++    down.lerp(new V(0,-1,0),proximal).normalize();
++    span.set(0,down.z,-down.y);
+     const lengths=silk.map(q=>{
+      const a=q.source.attributes.position;
+      const ref=i=>new V().fromBufferAttribute(a,k+i*stride);
+      return Array.from({length:30},(_,j)=>ref(j).distanceTo(ref(j+1)));
+     });
+     const L=lengths[0].reduce((a,b)=>a+b);
+-    const reach=L*(.228+.564*free);
+-    const tip=root(pair[0],k+30*stride).lerp(root(pair[1],k+30*stride),.5);
+-    tip.lerp(mid.clone().addScaledVector(down,reach),weight);
+-    tip.addScaledVector(lateral,.030*S(13,29,c)*(1-S(37,52,c)));
+-    // Let the hanging seam round the hip before returning to the wrist.
+-    const sweep=S(30,44,c)*(1-S(44,52,c));
+-    tip.addScaledVector(behind,.020*S(18,30,c)*(1-S(30,39,c))-.044*sweep);
+-    tip.addScaledVector(lateral,.023*sweep);
+-    tip.addScaledVector(gravity,.034*S(14,23,c)*(1-S(23,32,c))+.022*sweep);
+-    // The joined bottom seam is the shallow saddle between the two
+-    // middle scallops. Fade the silhouette into the hanging silk.
+-    const rim=S(22,39,c);
+     const scale=L/.366;
+-    tip.lerp(mid.clone().addScaledVector(down,.040*scale),rim);
+-    tip.x+=side*.071*S(17,32,c)*(1-S(32,51,c));
+-    // Bring the inboard seam back under the opening without shortening
+-    // the stitched paths. Ease the correction out before the tape.
+-    const settle=S(13,23,c)*(1-S(23,36,c));
+-    tip.z+=.043*settle;
+-    tip.y+=.008*settle;
+-    tip.x-=side*.021*settle;
++    const mid=center.clone();
++    const ease=1-S(0,52,c);
++    mid.x=side*(.405-.0045*(56-c)+.015*ease);
++    mid.y-=.020*ease;
++    mid.z+=.080*ease;
++    const roots=mouth.map((r,f)=>baseRoots[f].clone().lerp(
++     mid.clone().add(r.clone().sub(center)),S(18,46,c)));
++    const hinge=roots[0].clone().lerp(roots[1],.5);
++    mid.lerp(hinge,1-S(13,27,c));
++    const tip=mid.clone().addScaledVector(down,.040*scale);
++    const slack=.064*S(9,24,c)*(1-S(24,52,c));
++    tip.addScaledVector(gravity,slack);
++    // Retain the short upper sleeve under the woven arm band. Fade its
++    // seam into the loose panel only as the cut starts gaining length.
++    const fitted=1-S(19,30,c);
++    if(fitted){
++     const armTip=root(pair[0],k+30*stride).lerp(root(pair[1],k+30*stride),.5);
++     armTip.addScaledVector(lateral,.030*S(13,29,c));
++     armTip.addScaledVector(behind,.020*S(18,30,c));
++     armTip.addScaledVector(gravity,.034*S(14,23,c));
++     const settle=S(13,23,c);
++     armTip.z+=.043*settle;
++     armTip.y+=.008*settle;
++     armTip.x+=side*(.071*S(17,32,c)-.021*settle);
++     tip.lerp(armTip,fitted);
++    }
++    // Keep a reserve for bending through the elbow transition.
++    const radius=roots[0].distanceTo(hinge);
+     const limit=Math.max(...roots.map(r=>r.distanceTo(tip)));
+-    if(limit>L*.94)tip.lerp(mid,Math.min(1,(limit-L*.94)/(limit-width)));
++    if(limit>.94*L)tip.lerp(hinge,(limit-.94*L)/(limit-radius));
+     for(let f=0;f<2;f++){
+      const sign=f?-1:1;
+-     const depth=(L-reach)*.25-.006;
+-     const b=reach*(f?.65-.17*free:.30+.08*free)+depth*.46;
+      const point=(x,y)=>mid.clone().addScaledVector(down,x).addScaledVector(span,sign*y);
+-     const path=new T.CatmullRomCurve3([roots[f],
+-      point(b+depth-.018,width*1.12),point(b+depth,width*.83),
+-      point(b+depth-.018,width*.59),point(b-depth+.016,width*.42),
+-      point(b-depth,width*.25),point(b-depth+.018,width*.11),tip]);
+-     path.arcLengthDivisions=70;
+-     const chain=path.getSpacedPoints(30);
+-     for(let j=1;j<30;j++)chain[j].lerp(root(pair[f],k+j*stride),1-weight);
+-     if(rim>0){
+       // Small cut variations stay fixed in material space.
+       const outer=.106+sign*.004+side*.002;
+       const inner=.115-sign*.003-side*.002;
+@@ -2239,9 +2230,9 @@
+        arc(.032,valley+.016),arc(.040,inner-.016),arc(.025,inner),
+        arc(.008,inner-.011),arc(.015,.060),arc(.011,.044),arc(0,.040)]);
+       profile.arcLengthDivisions=96;
+-      const guide=profile.getSpacedPoints(30);
+-      for(let j=1;j<30;j++)chain[j].lerp(guide[j],rim);
+-     }
++     const chain=profile.getSpacedPoints(30);
++     for(let j=1;j<30;j++)chain[j].addScaledVector(gravity,slack*S(0,30,j));
++     for(let j=1;j<30;j++)chain[j].lerp(root(pair[f],k+j*stride),fitted);
+      const len=lengths[f];
+      chain[0].copy(roots[f]);chain[30].copy(tip);
+      // Let unsupported intervals settle, resisting sharp changes in tangent.
+@@ -2253,7 +2244,7 @@
+        .addScaledVector(bend[j-1],-.048).addScaledVector(bend[j+1],-.048).add(force);
+       project(chain,len);
+      }
+-     strips.push({chain,len,k,c,f,lift});
++     strips.push({chain,len,k,c,f,delta:roots[f].clone().sub(baseRoots[f])});
+     }
+    }
+    // Settle across the panel as well as along the grain. Keep both sewn
+@@ -2277,13 +2268,22 @@
+      project(chain,len);
+     }
+    }
+-   for(const {chain,len,k,c,f,lift} of strips){
++   for(const {chain,len,k,c,f,delta} of strips){
+      for(let pass=0;pass<30;pass++)if(project(chain,len)<1e-9)break;
+      for(let j=-5;j<=30;j++){
+       const pt=j<0?root(pair[f],k+j*stride):chain[j];
+-      pt.y-=lift*S(-6,0,j);
+-      pt.z-=S(18,31,c)*(1-S(36,50,c))*S(-6,0,j)*(side<0?.033:.008);
+-      pt.addScaledVector(behind,.033*S(12,22,c)*(1-S(32,46,c))*S(-6,0,j));
++      if(j<0)pt.addScaledVector(delta,S(-6,0,j));
++      const shoulder=1-S(18,28,c),blend=S(-6,0,j);
++      if(shoulder){
++       pt.y-=.034*S(14,27,c)*blend*shoulder;
++       pt.z-=S(18,31,c)*blend*(side<0?.033:.008)*shoulder;
++       pt.addScaledVector(behind,.033*S(12,22,c)*blend*shoulder);
++      }
++      pt.z+=(.008*S(26,41,c)*(1-S(41,52,c))-.017*(1-S(21,36,c)))*blend*(1-shoulder);
++      pt.addScaledVector(gravity,.024*(1-S(26,52,c))*blend*(1-shoulder));
++      // Carry complete strips around the skirt, preserving their sewn lengths.
++      const easeHip=S(16,24,c)*(1-S(31,48,c));
++      pt.addScaledVector(lateral,(side<0?.024:.011)*blend*easeHip);
+       if(c<=5){
+        const m=silk[f].mesh,skin=m.skeleton,attr=silk[f].geo.attributes;
+        const blend=new T.Matrix4(),tmp=new T.Matrix4();blend.elements.fill(0);
+@@ -3065,5 +3065,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 43 · Idle' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 44 · Idle' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -119,7 +119,7 @@
+     if(orient(a,b,c)*orient(a,b,d)<0&&orient(c,d,a)*orient(c,d,b)<0)crosses.push([layer,i,j]);
+    }
+   }
+-  measures.push({grid:pieces.map(q=>[0,24,40,56].map(col=>Array.from({length:41},(_,j)=>{
++  measures.push({full:pieces.map(q=>Array.from({length:57},(_,c)=>Array.from({length:41},(_,j)=>at(q,57*j+c).applyMatrix4(frame).sub(base).multiplyScalar(1000).toArray().map(Math.round)))),grid:pieces.map(q=>[0,24,40,56].map(col=>Array.from({length:41},(_,j)=>{
+    const i=57*j+col;return [...new V().fromBufferAttribute(q.source.attributes.position,i).toArray(),...at(q,i).toArray()].map(n=>Math.round(n*10000)/10)}))),gravity:new V(0,-1,0).transformDirection(inv).toArray(),tape,diag,lipAngle,crosses,lengths,hem,axis,tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
+  }
+  return {measures};
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -5,7 +5,7 @@
+ if(!Number.isInteger(port)||port<1||port>65535)throw Error('Set ROOM_CDP_PORT');
+ process.chdir(__dirname);
+ if(process.argv[2]!=='detail')throw Error('Expected detail');
+-const base='http://127.0.0.1:18385/';
++const base='http://127.0.0.1:18386/';
+ const roles=process.argv.slice(3);
+ if(!roles.length||roles.some(r=>!['roen','yeh_chengxi','amemori_sumiha'].includes(r)))throw Error('Expected fitting role(s)');
+ const api="http://127.0.0.1:"+port+"/json/";

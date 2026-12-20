@@ -1,0 +1,342 @@
+--- a/studio.js
++++ b/studio.js
+@@ -1945,70 +1945,131 @@
+   const upper=pieces[0].upper;
+   const liner=pieces.find(q=>name(q.mesh).startsWith('Cuff lining'));
+   const toFore=new T.Matrix4(),wrist=new V();
+-  // One open rolled cuff replaces both split facings and the filled lining.
+-  replace(liner);
+-  for(const q of pieces)if(/^Cuff(?:[.]|$)/.test(name(q.mesh)))replace(q);
+   const cloth=sleeve33(side,liner.mesh.skeleton);
+-  // Join the two hanging faces below the wrist. The mouth stays open.
+   const silk=pieces.filter(q=>name(q.mesh).startsWith('Draped silk'));
+-  if(silk.length!==2)throw Error('Missing sleeve panel');
+-  const rows=32,cols=12,sidewall=grid(cols,rows),lip=grid(48,5);
+-  const gusset=attach(liner.mesh,sidewall,plain(silk[0].mesh));
+-  gusset.material.color.multiplyScalar(.86);
+-  const mouth=attach(liner.mesh,lip,plain(pieces.find(q=>name(q.mesh).startsWith('Cuff.')).mesh));
+-  gusset.name='Sleeve gusset';mouth.name='Sleeve return';
+-  const fold=pieces.find(q=>name(q.mesh).startsWith('Sleeve fold'));
+-  if(fold)replace(fold);
+-  const panelEdge=silk.map(q=>{
+-   const p=q.source.attributes.position,d=q.source.morphAttributes.position[0];
+-   const sideZ=Math.sign(new T.Box3().setFromBufferAttribute(p).getCenter(new V()).z);
+-   const samples=[];
+-   for(let j=0;j<=rows;j++){
+-    const drop=.003+.35*j/rows;
+-    let best=-Infinity,index=-1;
++  const facing=pieces.find(q=>/^Cuff(?:[.]|$)/.test(name(q.mesh)));
++  if(silk.length!==2||!facing)throw Error('Missing sleeve facing');
++  // The two original closed silk panels already have a turned outer edge.
++  // Split off its faces for the binding, keeping the actual skin attributes.
++  for(const q of pieces)if(/^(Cuff|Selvedge|Sleeve fold)/.test(name(q.mesh)))replace(q);
++  const stride=57,rows=41,sheet=stride*rows;
++  for(const q of silk){
++   const g=q.geo,idx=g.index.array,trim=[],main=[];
++   if(g.attributes.position.count!==2*sheet||idx.length!==9344*3)throw Error('Sleeve topology drift');
++   for(let k=0;k<idx.length;k+=3){
++    const a=idx[k],b=idx[k+1],c=idx[k+2];
++    // Omit the internal caps at the two joined longitudinal seams.
++    if(Math.floor(a/sheet)!==Math.floor(b/sheet)||Math.floor(a/sheet)!==Math.floor(c/sheet)){
++     const row=i=>Math.floor((i%sheet)/stride);
++     if(row(a)===row(b)&&row(b)===row(c))continue;
++    }
++    const edge=Math.min(a%stride,b%stride,c%stride);
++    (edge>=52?trim:main).push(a,b,c);
++   }
++   g.setIndex(main);
++   const binding=new T.BufferGeometry();
++   for(const attr of ['position','skinIndex','skinWeight'])binding.setAttribute(attr,g.attributes[attr]);
++   binding.setIndex(trim);
++   const strip=attach(q.mesh,binding,plain(facing.mesh),true);
++   strip.name='Sleeve binding';
++   q.binding=binding;
++  }
++  // Bind each printed motif once in rest space. Use only the exterior grid
++  // of its own panel, so a tight fold cannot switch the motif to the lining.
++  const prints=[];
++  for(const q of pieces.filter(q=>/^(Paw print|Tail|Crest arch)/.test(name(q.mesh)))){
++   const rest=q.source.attributes.position;
++   const panel=silk.find(m=>m.source.attributes.position.getZ(5*stride)*rest.getZ(0)>0);
++   if(!panel)throw Error('Unassigned sleeve motif');
++   const src=panel.source.attributes.position,idx=panel.source.index.array;
++   const face=new T.Triangle(),point=new V(),hit=new V(),anchors=[];
++   for(let i=0;i<rest.count;i++){
++    point.fromBufferAttribute(rest,i);
++    let best=Infinity;
++    for(let k=0;k<40*56*6;k+=3){
++     const a=idx[k],b=idx[k+1],c=idx[k+2];
++     if(Math.abs(src.getX(a)-point.x)>.024||Math.abs(src.getY(a)-point.y)>.034)continue;
++     face.a.fromBufferAttribute(src,a);face.b.fromBufferAttribute(src,b);face.c.fromBufferAttribute(src,c);
++     face.closestPointToPoint(point,hit);
++     const d=point.distanceToSquared(hit);
++     if(d>=best)continue;
++     best=d;
++     anchors[i]={a,b,c,w:face.getBarycoord(hit,new V()),sign:Math.sign(face.getNormal(new V()).z*point.z)};
++    }
++    if(!anchors[i])throw Error('Missing print anchor');
++   }
++   const srcLive=panel.geo.attributes.position,p=q.geo.attributes.position;
++   panels.set(q.mesh,()=>q.mesh.morphTargetInfluences.fill(0));
++   prints.push(()=>{
+     for(let i=0;i<p.count;i++){
+-     const score=side*p.getX(i)-2*Math.abs(d.getX(i)-drop)+.18*sideZ*p.getZ(i);
+-     if(score>best){best=score;index=i}
+-    }
+-    samples.push(index);
+-   }
+-   return {q,samples};
++     const {a,b,c,w,sign}=anchors[i];
++     face.a.fromBufferAttribute(srcLive,a);face.b.fromBufferAttribute(srcLive,b);face.c.fromBufferAttribute(srcLive,c);
++     point.copy(face.a).multiplyScalar(w.x).addScaledVector(face.b,w.y).addScaledVector(face.c,w.z);
++     point.addScaledVector(face.getNormal(hit),sign*.0012);
++     p.setXYZ(i,point.x,point.y,point.z);
++    }
++    p.needsUpdate=true;q.geo.computeVertexNormals();
++   });
++  }
++  const pair=silk.map(q=>q.geo.attributes.position);
++  sleeveFinishes.push(()=>{
++   if(!silk[0].mesh.visible)return;
++   // Extrude the facing from the same edge on both sides of the fabric.
++   const axis=u.set(side,0,0).transformDirection(rel);
++   for(const p of pair)for(let i=56;i<p.count;i+=stride){
++    v.fromBufferAttribute(p,i);
++    for(let k=1;k<=4;k++){
++     v.addScaledVector(axis,-.0045);
++     p.setXYZ(i-k,v.x,v.y,v.z);
++    }
++   }
++   // Meet at the crown and the hanging tip, on both shell and lining.
++   for(const start of [0,sheet-stride,sheet,2*sheet-stride]){
++    for(let i=start;i<start+stride;i++){
++     v.fromBufferAttribute(pair[0],i).lerp(u.fromBufferAttribute(pair[1],i),.5);
++     for(const p of pair)p.setXYZ(i,v.x,v.y,v.z);
++    }
++   }
++   for(const q of silk){
++    q.geo.computeVertexNormals();q.binding.computeVertexNormals();
++    q.geo.attributes.position.needsUpdate=true;
++   }
++   for(const print of prints)print();
+   });
+-  const edges=[new V(),new V()],pt=new V();
+-  const finishSleeve=()=>{
+-   const P=sidewall.attributes.position,L=lip.attributes.position;
+-   const matrix=liner.mesh.matrixWorld.clone().invert().multiply(armFrame);
+-   const outer=new V(side,0,0).transformDirection(rel).transformDirection(matrix);
+-   for(let j=0;j<=rows;j++){
+-    for(let k=0;k<2;k++){
+-     const {q,samples}=panelEdge[k];
+-     edges[k].fromBufferAttribute(q.geo.attributes.position,samples[j]).applyMatrix4(matrix);
+-    }
+-    const w=edges[0].distanceTo(edges[1]);
+-    for(let i=0;i<=cols;i++){
+-     const u=i/cols;
+-     pt.lerpVectors(edges[0],edges[1],u).addScaledVector(outer,-w*(.15*Math.sin(Math.PI*u)));
+-     P.setXYZ(j*(cols+1)+i,pt.x,pt.y,pt.z);
+-    }
+-   }
+-   const fore=liner.mesh.matrixWorld.clone().invert().multiply(s.frame);
+-   for(let j=0;j<=5;j++)for(let i=0;i<=48;i++){
+-    const a=i*Math.PI/24,t=j/5,r=.064-.013*t+.006*Math.sin(Math.PI*t);
+-    pt.set(side*(.37+.044*t),1.323+r*Math.cos(a),r*Math.sin(a)).applyMatrix4(fore);
+-    L.setXYZ(j*49+i,pt.x,pt.y,pt.z);
+-   }
+-   for(const g of [sidewall,lip]){g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
+-  };
+-  const armFrame=new T.Matrix4();
+-  sleeveFinishes.push(finishSleeve);
+-
++  // The entire opening faces along the forearm. Redirect the gravity
++  // component parallel to the arm into folds behind the hand.
++  const S=smooth26;
++  let fall=1,cos=0,sin=1;
++  const gravity=new V(),swing=new V();
++  function turnEdge(x,y,z,d,out,column){
++   const edge=.405-.019*(d/.36)**1.4;
++   const inset=column===undefined?edge-Math.abs(x):.0045*(56-column);
++   const weight=1-S(.018,.15,inset);
++   if(!weight)return;
++   out.applyMatrix4(toFore);
++   const bend=S(0,.08,d);
++   const hang=y+d-1.323-d*fall;
++   const bow=.12*bend*Math.sin(Math.PI*Math.min(1,d/.36));
++   const bias=bend*(.35+.65*S(.06,.36,d));
++   const dy=hang*cos-z*sin+bias*swing.y+bow*(out.y-1.323-hang*cos+z*sin);
++   const dz=hang*sin+z*cos+bias*swing.z+bow*(out.z-hang*sin-z*cos);
++   out.x+=(side*(.405-inset)-out.x)*weight;
++   out.y+=(1.323+dy-out.y)*weight;
++   out.z+=(dz-out.z)*weight;
++   out.applyMatrix4(rel);
++  }
+   const v=new V(),u=new V(),delta=new V(),inv=new T.Matrix4(),rel=new T.Matrix4();
+   function at(x,y,z,out){
+    out.set(x,y,z);
+    return out.lerp(u.copy(out).applyMatrix4(rel),smooth26(.277,.376,Math.abs(x)));
+   }
+   updates.push(dt=>{
+-   const arm=upper();armFrame.copy(arm);
++   const arm=upper();
++   gravity.set(0,-1,0).transformDirection(s.frame.clone().invert());
++   swing.copy(s.local);
++   fall=.94-.54*S(.25,.97,Math.abs(gravity.x));
++   const roll=1.69+.52*gravity.y;
++   cos=Math.cos(roll);sin=Math.sin(roll);
+    inv.copy(arm).invert();rel.multiplyMatrices(inv,s.frame);
+    toFore.copy(rel).invert();
+    // Contact is in the upper arm frame. The cloth and its woven stripes
+@@ -2017,7 +2078,7 @@
+    cloth.step(dt,arm,s.frame,at);
+   });
+   for(const q of pieces){
+-   if(q===liner)continue;
++   if(q===liner||panels.has(q.mesh))continue;
+    const p=q.geo.attributes.position,rest=q.source.attributes.position;
+    const drop=q.source.morphAttributes.position[0];
+    panels.set(q.mesh,()=>{
+@@ -2039,6 +2100,7 @@
+        v.x-=side*gate*turn*.08*d;
+        v.applyMatrix4(rel);
+       }
++     turnEdge(x,y,z,d,v,q.binding?i%stride:undefined);
+      if(d===0&&Math.abs(x)<.26){
+       const pressure=1-smooth26(.021,.052,v.distanceTo(wrist));
+       const indent=.008*pressure*(1-smooth26(.225,.26,Math.abs(x)));
+@@ -2681,5 +2743,5 @@
+ 
+ const originalSourceNote = sourceNote;
+ sourceNote = function(text) {
+-  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 37' : text);
++  originalSourceNote(text === '本機候選' && currentKey?.endsWith(':astra_fit') ? '服裝候選 38' : text);
+ };
+--- a/audit.js
++++ b/audit.js
+@@ -1,3 +1,30 @@
++function rim38(v){
++ const V=THREE.Vector3;
++ const measures=[];
++ for(const side of ['Left','Right']){
++  const pieces=v.fabric26.parts.filter(q=>q.key===side&&q.binding&&q.mesh.visible);
++  if(pieces.length!==2)throw Error('Sleeve missing');
++  const inv=v.fabric26.streams.get(side).frame.clone().invert();
++  const at=(q,i)=>{
++   const p=new V().fromBufferAttribute(q.geo.attributes.position,i);
++   return q.mesh.boneTransform(i,p).applyMatrix4(q.mesh.matrixWorld).applyMatrix4(inv);
++  };
++  let seam=0,error=0,angle=0,min=Infinity;
++  for(const start of [0,2280,2337,4617])for(let k=start;k<start+57;k++)seam=Math.max(seam,at(pieces[0],k).distanceTo(at(pieces[1],k)));
++  for(let j=0;j<=40;j++){
++   const i=j*57+56;
++   const [a,b]=pieces.map(q=>at(q,i));
++   for(const q of pieces){
++    const delta=at(q,i).sub(at(q,i-3)).normalize();
++    angle=Math.max(angle,Math.acos(Math.min(1,delta.x*(side==='Left'?1:-1)))*180/Math.PI);
++    error=Math.max(error,Math.abs(Math.abs(at(q,i).x)-.405));
++   }
++   if(j>0&&j<40)min=Math.min(min,a.distanceTo(b));
++  }
++  measures.push({tip:at(pieces[0],2336).toArray(),seam:seam*1000,error:error*1000,angle,min:min*1000});
++ }
++ return {measures};
++}
+ function hands36(v,body){
+  const T=THREE,V=T.Vector3,ray=new T.Ray(),hit=new V(),hands=[],cloth=[];
+  function edges(a,b){
+@@ -31,7 +58,7 @@
+   if(m.isSkinnedMesh&&m.userData.wardrobeSlot==='hands')collect(m,true);
+  });
+  v.clone.traverseVisible(m=>{
+-  if(m.geometry&&(m.userData.drapeSide||/^Sleeve (gusset|return)$/.test(m.name)))collect(m,false);
++  if(m.geometry&&(m.userData.drapeSide||/^Sleeve binding$/.test(m.name)))collect(m,false);
+  });
+  const results={};const detail={};
+  for(const h of hands)for(const c of cloth){
+@@ -52,17 +79,7 @@
+  const chest=v.fabric26.streams.get('hair').frame.clone().invert();
+  const wear=[],garments=[],straps=[],results={},contact=[];
+  if(role==='amemori_sumiha'){
+-  const widths=[],open=[];
+-  v.clone.traverseVisible(m=>{
+-   const p=m.geometry?.attributes?.position;
+-   if(m.name==='Sleeve gusset'){
+-    const a=new V().fromBufferAttribute(p,13*12),b=new V().fromBufferAttribute(p,13*12+12);
+-    widths.push(a.distanceTo(b)*1000);
+-   }
+-   if(m.name==='Sleeve return')open.push(new V().fromBufferAttribute(p,0).distanceTo(new V().fromBufferAttribute(p,24))*1000);
+-  });
+-  if(widths.length!==2||open.length!==2||![...widths,...open].every(Number.isFinite))throw Error('Missing sleeve surfaces');
+-  return {widths,open};
++  return rim38(v);
+  }
+  function read(m){
+   const g=m.geometry,idx=g.index.array,p=g.attributes.position,ps=[];
+@@ -153,17 +170,22 @@
+     sleeves:['Chest',[0,1.042,0],[0,-.22,1.56]],
+     drape:['Chest',[.19,.98,0],[.83,.04,-.37]],
+     low:['Chest',[0,1.05,0],[.08,.1,-1.45]],
+-    right:['RightLowerArm',[-.47,1.32,0],[-.28,-.2,-.28]],wrist:['LeftLowerArm',[.399,1.308,0],[.24,.16,-.18]]
++    axis:['LeftLowerArm',[.404,1.33,-.135],[.94,.01,.045]],edge:['LeftLowerArm',[.404,1.33,-.135],[.48,.66,.06]],right:['RightLowerArm',[-.47,1.32,0],[-.28,-.2,-.28]],wrist:['LeftLowerArm',[.399,1.308,0],[.24,.16,-.18]]
+   }[kind];
+   const skin=body.skeleton,id=skin.bones.findIndex(b=>b.name===bone);
+   const frame=new M().multiplyMatrices(skin.bones[id].matrixWorld,skin.boneInverses[id]);
+   const cam=v.camera.clone(),center=new V(...point).applyMatrix4(frame);
+   cam.position.copy(center).add(new V(...angle).applyMatrix3(new THREE.Matrix3().setFromMatrix4(frame)));
+   cam.up.set(0,1,0).transformDirection(frame);
+-  cam.lookAt(center);cam.aspect=1;cam.fov=33;cam.near=kind==="arm"?.18:.03;cam.zoom=1;cam.updateProjectionMatrix();
++  cam.lookAt(center);cam.aspect=1;cam.fov=33;cam.near=kind==="axis"?.915:kind==="arm"?.18:.03;cam.zoom=1;cam.updateProjectionMatrix();
+   const old=renderer.getViewport(new THREE.Vector4()),test=renderer.getScissorTest();
+   const n=Math.min(320,...renderer.getSize(new THREE.Vector2()).toArray());
+-  renderer.setScissorTest(false);renderer.setViewport(0,0,n,n);renderer.render(v.scene,cam);
++  renderer.setScissorTest(false);renderer.setViewport(0,0,n,n);const hidden=[];
++  if(['axis','edge'].includes(kind)){
++   for(const {mesh:m} of v.meshes)if(m.visible&&m.userData.drapeSide!=='L'){hidden.push(m);m.visible=false}
++  }
++  renderer.render(v.scene,cam);
++  for(const m of hidden)m.visible=true;
+   const canvas=document.createElement("canvas");canvas.width=canvas.height=320;
+   const w=n*renderer.getPixelRatio(),dom=renderer.domElement;
+   canvas.getContext("2d").drawImage(dom,0,dom.height-w,w,w,0,0,320,320);
+@@ -228,14 +250,14 @@
+   if(checks.length<6)throw Error(JSON.stringify(names));
+   const read=()=>checks.flatMap(f=>f());
+   const difference=(a,b)=>Math.max(...a.map((p,i)=>p.distanceTo(b[i])))*1000;
+-  const fit=[],contacts=[];
++  const fit=[],contacts=[],rims=[];
+   const capture=()=>{
+    const f=scan35();if(silk)Object.assign(f,hands36(v,body));
+    if(role==='yeh_chengxi'){
+     const strips=v.meshes.filter(({mesh:m})=>m.userData.wardrobeSlot==='bottoms'&&/^(Inlay(\.00[12])?|Braid\.00[2-5])$/.test(m.userData.name||m.name));
+     if(strips.length!==7||strips.some(({mesh:m})=>m.geometry.drawRange.count!==0))throw Error('Detached stripe enabled');
+    }
+-   fit.push(f);for(const k of (silk?['right','wrist','drape']:['shoulder','side','top']))tex.push(shot(k))};
++   fit.push(f);for(const k of (silk?['axis','edge','full','back','sleeves']:['shoulder','side','top']))tex.push(shot(k))};
+   const count30=Math.max(3,Math.ceil(D*30)),step=count30*fps/30,stop=Math.round(count30*.63)*fps/30;
+   const joins=[];
+   const named=n=>v.meshes.map(e=>e.mesh).find(m=>(m.userData.name||m.name)===n&&m.visible);
+@@ -304,7 +326,7 @@
+    for(let i=0;i<=last;i++){
+     pose(D*i/step);scan();
+     if(last===step&&silk){
+-     record();
++     record();rims.push(rim38(v).measures);
+      const {results,detail}=hands36(v,body);
+      if(Object.keys(results).length)contacts.push({i,results,detail});
+     }
+@@ -321,7 +343,7 @@
+    if(i===Math.round(fps*.2)||i===fps*2)capture();
+   }
+   const peak=Math.max(...history.map(a=>a[0])),tail=Math.max(...history.slice(-Math.ceil(fps*.25)).map(a=>a[1]));
+-  if(!Number.isFinite(peak+tail)||tex.length!==(18+(c.name==='chr_walk'?3:0))||renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Invalid sample '+[peak,tail,tex.length]);
+-  return {count,hashes:await Promise.all(hashes),tex,fit,contacts,joins,peak,tail,names,history,step,stop,t,D,clip:c.name,index,style,fps,role};
++  if(!Number.isFinite(peak+tail)||tex.length!==((silk?30:18)+(c.name==='chr_walk'?3:0))||renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Invalid sample '+[peak,tail,tex.length]);
++  return {rims,count,hashes:await Promise.all(hashes),tex,fit,contacts,joins,peak,tail,names,history,step,stop,t,D,clip:c.name,index,style,fps,role};
+  };
+ })();
+--- a/audit.cjs
++++ b/audit.cjs
+@@ -1,4 +1,3 @@
+-require('node:fs').mkdirSync(require('node:path').resolve(__dirname,process.env.OUT));
+ // Reuse the existing isolated room session. Never start the browser here.
+ const fs=require('node:fs'),path=require('node:path');
+ const port=Number(process.env.ROOM_CDP_PORT);

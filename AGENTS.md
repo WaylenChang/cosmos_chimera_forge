@@ -1,12 +1,12 @@
 # Project instructions
 
 - Check the worktree first. Preserve unrelated edits, adopted assets, release pointers and player saves.
-- Use the [approved rendering style](docs/pipeline/characters/static-fitting.md#character-rendering) for all future character renders.
-- For character coordination start with [MEMORY.md](MEMORY.md), then [character work](.agents/skills/blender-anime-character/SKILL.md). Use [motion](.agents/skills/blender-game-motion-extended/SKILL.md) for actions or transitions and [room review](.agents/skills/character-room-review/SKILL.md) for playback or viewer changes.
-- Follow [independent art isolation](docs/pipeline/characters/static-fitting.md#independent-art) before opening prior work. Keep integration on separate copies in the single existing viewer with its controls.
-- Preserve natural movement. Report slight self-overlap in context. Never constrain motion to reduce hit counts. Distinguish clothing crossings from held-object penetration.
-- For Astra derivatives follow the [fitting audit](.agents/skills/astra-fitting-audit/SKILL.md). Diagnose the uncovered body first. Preserve motion, knee volume and shared grip during clothing repairs. Check all three roles, both styles and the back with the pack removed. Separate measurements, visual judgment and adoption.
-- For [visible surfaces](.agents/skills/astra-fitting-audit/SKILL.md#visible-surfaces) check actual defaults and remounts. For [soft attachments](.agents/skills/blender-game-motion-extended/SKILL.md#soft-attachments) inspect rendered bends, folds, reversals and settling. Preserve original evidence and keep viewer changes separate from exports.
-- Write shared instructions, lessons and automation in English. Preserve localized product text and stable identifiers.
+- Start character work with [MEMORY.md](MEMORY.md) and [character workflow](.agents/skills/blender-anime-character/SKILL.md). Follow [independent art isolation](docs/pipeline/characters/static-fitting.md#independent-art) before opening prior work. Use the [approved rendering style](docs/pipeline/characters/static-fitting.md#character-rendering).
+- Integrate separate copies in the existing viewer with its controls. Use [room review](.agents/skills/character-room-review/SKILL.md) for playback and [game motion](.agents/skills/blender-game-motion-extended/SKILL.md) for actions, transitions and secondary motion.
+- Preserve natural movement. Report slight self-overlap in context. Never restrict movement to reduce hit counts. Separate garment crossings from held-object penetration.
+- For [Astra fitting](.agents/skills/astra-fitting-audit/SKILL.md), check the uncovered body first. Preserve motion, knee volume and shared grip. Prioritize attachment integrity, material-specific motion, surface response, then design-sheet fidelity.
+- Resolve the requested pose, visual control, motion baseline and selected Release separately in [MEMORY.md](MEMORY.md). Verify served bytes. Keep rejected trials as evidence. Respect the requested review order before transferring changes to other actions.
+- For a focused study preserve the requested scope. Before broader adoption check all three roles and both styles at actual defaults, without the pack and after remount. Inspect bends, reversals and settling. Separate body, clothing, equipment and self-contact findings from visual approval, export and adoption.
+- Write shared guidance and automation in English. Preserve localized product text and stable identifiers.
 - Reuse one Chrome session or dedicated profile. Preserve Windows lockout policy.
-- For jobs over 15 minutes verify worker, watchdog, progress and failure alerts. Share live status and stop polling unless asked. If reporting stops, identify surviving child processes before any restart.
+- For jobs over 15 minutes verify the worker, watchdog, progress and failure alerts. Share live status and stop polling unless asked. Identify surviving child processes before restarting stalled work.

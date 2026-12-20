@@ -1,0 +1,419 @@
+--- a/studio.js
++++ b/studio.js
+@@ -931,0 +932 @@
++ state.tailor.finish();
+@@ -972,8 +973,4 @@
+-  path([[32,121],[408,121],[484,255],[408,391],[32,391]],'#504c60','#28263a',13);
+-  c.setLineDash([10,9]);
+-  path([[48,141],[397,141],[462,255],[397,371],[48,371],[48,141]],null,'#b6adc0',5);
+-  c.setLineDash([]);
+-  for(const [a,b] of [[65,233],[250,353]]){
+-   path([[a,173],[b,173],[b+45,337],[a+45,337]],'#ff922f','#342638',10);
+-   path([[a+9,184],[b-6,184]],null,'#ffd486',8);
+-  }
++  const circle=(x,y,r,color)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()};
++  circle(256,256,187,'#292738');circle(256,256,171,'#ede1ce');circle(256,256,157,'#40394a');
++  for(let k=-1;k<=1;k++)circle(256+k*84,256,k?21:31,k?'#f6e5c8':'#ff9e42');
++  path([[177,333],[256,368],[335,333]],null,'#f8e7d2',10);
+@@ -1028 +1025 @@
+-function webbing31(length,count){
++function webbing31(length,count,load=1){
+@@ -1049 +1046 @@
+-    const u=tangent[i],v=speed[i],rate=37-23*t;
++    const u=tangent[i],v=speed[i],rate=(37-23*t)/load;
+@@ -1104 +1101 @@
+-  const length=root.y-(navy?box.min.y:.934),chain=webbing31(length,14);
++  const length=root.y-(navy?box.min.y:.934),chain=webbing31(length,14,navy?1.28:1.14);
+@@ -1115 +1112 @@
+-   return {g,rest,stations};
++   return {g,rest,stations,index};
+@@ -1132,3 +1129,3 @@
+-    offsets[i].multiplyScalar(navy?.80:.64);
+-   }
+-   for(const {g,rest,stations} of pieces){
++    offsets[i].multiplyScalar(navy?.95:.81);
++   }
++   for(const {g,rest,stations,index} of pieces){
+@@ -1138,0 +1136,6 @@
++     if(!navy&&index>=2){
++      // A shared field preserves the embroidered highlights on the silk.
++      const u=Math.max(0,Math.min(1,(1.008-rest.getY(i))/.074));
++      const drift=offsets[14].x-offsets[7].x;
++      offset.x+=u*u*drift*.22*Math.sin(110*(rest.getX(i)-root.x));
++     }
+@@ -1170 +1173 @@
+-  const steps=Math.ceil(dt*90),h=dt/steps,start=nodes[0].clone().addScaledVector(shift,.85);
++  const steps=Math.ceil(dt*180-1e-8),h=dt/steps,start=nodes[0].clone().addScaledVector(shift,.85);
+@@ -1175 +1178 @@
+-    tmp.copy(p).sub(prev[i]).multiplyScalar(Math.exp(-7*h)*(priorH?h/priorH:1));
++    tmp.copy(p).sub(prev[i]).multiplyScalar(Math.exp(-10*h)*(priorH?h/priorH:1));
+@@ -1198 +1201,3 @@
+-    if(edge.dot(old)<.96)edge.lerp(old,.78).normalize();
++    // Continuous bend resistance avoids snapping across the angle threshold.
++    const bend=1-THREE.MathUtils.smoothstep(edge.dot(old),.85,.995);
++    edge.lerp(old,.72*bend).normalize();
+@@ -1332 +1337 @@
+-  at(x,y+d,z*(1-gather*down*.32),out);
++  at(x,y+d,z*(1+gather*(.12+.09*down)),out);
+@@ -1422,0 +1428 @@
++ const carrier=meshes.find(m=>m.userData.wardrobeSlot==='pack');
+@@ -1476,0 +1483,9 @@
++      if(carrier?.visible){
++       // The loaded harness folds down the side of the hood while the
++       // center and the exposed edge retain their unloaded shape.
++       const side=Math.abs(point.x),load=S(.047,.095,side)*(1-S(.146,.196,side));
++       const backWeight=1-S(-.19,-.098,point.z);
++       point.y-=load*(.019+.017*backWeight)*S(1.335,1.465,point.y);
++       point.z+=load*backWeight*.023;
++       point.z-=load*.011*S(.041,.115,point.z);
++      }
+@@ -1526,2 +1541,2 @@
+-  [[33,1408,-65],[102,1330,-100]],
+-  [[17,1409,-75],[62,1301,-109]],
++  [[33,1408,-65],[114,1315,-104]],
++  [[17,1409,-75],[88,1290,-111]],
+@@ -1566,0 +1582,144 @@
++// Evaluate the supporting garment in upper-chest coordinates. Each
++// section is a ray fan through the actual skinned triangles.
++function harness35(view,role,meshes,parts,cleanup,updates){
++ if(role==='amemori_sumiha')return;
++ const T=THREE,V=T.Vector3,S=smooth26,navy=role==='yeh_chengxi';
++ const name=m=>m.userData.name||m.name;
++ const upper=meshes[0].skeleton||meshes.find(m=>m.skeleton).skeleton;
++ const uid=upper.bones.findIndex(b=>b.name==='UpperChest');
++ const surfaces=[];
++ for(const m of meshes){
++  if(!m.isSkinnedMesh)continue;
++  if(/^(Hood|Windbreaker|Balloon sleeve|Jersey|Blouse|Puffed cotton|Underlayer)/.test(name(m))||/^Hood/.test(m.name))surfaces.push(m);
++  if(name(m)==='Sailor lapel')surfaces.push(...m.children.filter(o=>o.isSkinnedMesh));
++ }
++ const refs=surfaces.map(m=>{
++  const g=m.geometry,p=g.attributes.position,idx=g.index.array;
++  const tri=[],used=new Set();
++  for(let k=0;k<idx.length;k+=3){
++   const f=[idx[k],idx[k+1],idx[k+2]];
++   if(f.every(i=>p.getY(i)<1.155)||f.every(i=>Math.abs(p.getX(i))>.19))continue;
++   tri.push(f);for(const i of f)used.add(i);
++  }
++  return {m,p,tri,used,pts:Array.from({length:p.count},()=>new V())};
++ });
++ const objects=[];
++ for(const m of meshes){
++  if(m.userData.wardrobeSlot!=='pack')continue;
++  const n=name(m).split('.')[0],strap=n===(navy?'Shoulder strap':'Shoulder harness');
++  if(!strap&&!(navy?['Shoulder pad']:['Harness pad','Aqua piping','Slide','Strap','Cam buckle','Stop']).includes(n))continue;
++  const src=m.geometry,g=src.clone();m.geometry=g;
++  const part=parts.find(p=>p.mesh===m);
++  if(part){part.geo=g;cleanup.push(()=>{part.geo=src})}
++  cleanup.push(()=>{if(m.geometry===g)m.geometry=src;g.dispose()});
++  const p=g.attributes.position,rest=src.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;
++  const width=navy?20:12,points=[];
++  for(let i=0;i<p.count;i++){
++   const y=rest.getY(i),z=rest.getZ(i),side=Math.sign(rest.getX(i)),x=rest.getX(i)-side*(navy?.014:0)*S(1.245,1.39,y);
++   if(y<1.178)continue;
++   let a=Math.atan2(z,y-1.25),thick=0;
++   if(strap){
++    const row=Math.floor(i/width),start=row*width;
++    let cy=0,cz=0;
++    for(let j=start;j<start+width;j++){cy+=rest.getY(j)/width;cz+=rest.getZ(j)/width}
++    a=navy?[-1.45,-1.18,-.88,-.58,-.29,-.04,.18,.4,.62,.84,1.05,1.24,1.44,1.65,1.83,2.04][row]??a:Math.atan2(cz,cy-1.25);
++    thick=navy?(z-cz)*.42:((y-cy)*Math.cos(a)+(z-cz)*Math.sin(a))*.54;
++   }else if(navy){
++    const row=Math.floor(i/20);
++    a=[-.29,-.04,.18,.4,.62,.84,1.05,1.12,1.18,1.23][row];
++    let cz=0;for(let j=0;j<20;j++)cz+=rest.getZ(row*20+j)/20;
++    thick=.008+(z-cz)*.36;
++   }else{
++    thick=.011+(n==='Harness pad'?0:n==='Slide'?.015:.008)+.42*(z-(y>1.315?.127:.116));
++   }
++   const blend=(navy&&z>.04?S(1.19,1.252,y):S(1.178,1.249,y))*(navy?1:S(-1.44,-1.04,a));
++   if(!blend)continue;
++   if(blend>.98){si.setXYZW(i,uid,0,0,0);sw.setXYZW(i,1,0,0,0)}
++   points.push({i,x,y,z,a,side,thick,blend});
++  }
++  objects.push({m,g,p,points,strap});
++ }
++ const N=96,origin=1.25,angle=i=>-1.6+i*.04;
++ const inverse=new T.Matrix4(),q=new V(),r=new V();
++ const layers=[-1,1].map(sign=>({sign,lines:Array.from({length:6},(_,i)=>({x:sign*(.065+.02*i),h:new Float32Array(N),smooth:new Float32Array(N)}))}));
++ function section(line,a,b){
++  const ay=a.y-origin,by=b.y-origin,az=a.z,bz=b.z;
++  const aa=Math.atan2(az,ay),ab=Math.atan2(bz,by);
++  if(Math.abs(aa-ab)>Math.PI)return;
++  const lo=Math.max(0,Math.ceil((Math.min(aa,ab)+1.6)*25)),hi=Math.min(N-1,Math.floor((Math.max(aa,ab)+1.6)*25));
++  for(let k=lo;k<=hi;k++){
++   const theta=angle(k),den=(bz-az)*Math.cos(theta)-(by-ay)*Math.sin(theta);
++   if(Math.abs(den)<1e-8)continue;
++   const d=(ay*bz-az*by)/den;
++   if(d>line.h[k]&&d<.32)line.h[k]=d;
++  }
++ }
++ const result={};view.fit35=result;
++ cleanup.push(()=>{if(view.fit35===result)delete view.fit35});
++ updates.push(()=>{
++  if(!objects.some(o=>o.m.visible))return;
++  inverse.multiplyMatrices(upper.bones[uid].matrixWorld,upper.boneInverses[uid]).invert();
++  for(const {lines} of layers)for(const l of lines)l.h.fill(0);
++  const rail=[new Float32Array(N),new Float32Array(N)];
++  for(const {m,p,tri,used,pts} of refs){
++   if(!m.visible||!m.parent.visible)continue;
++   for(const i of used){
++    const point=pts[i].fromBufferAttribute(p,i);
++    m.boneTransform(i,point).applyMatrix4(m.matrixWorld).applyMatrix4(inverse);
++   }
++   if(/^Hood/.test(m.name)||name(m.parent)==='Sailor lapel'){
++    for(const i of used){
++     const {x,y,z}=pts[i],u=Math.abs(x);
++     if(u<(navy?.063:z<-.06?.074:.084)||u>(navy?.134:z<-.06?.17:.148))continue;
++     const dst=rail[x>0?1:0],theta=Math.atan2(z,y-origin),radius=Math.hypot(z,y-origin);
++     const k=Math.round((theta+1.6)*25);
++     for(let j=Math.max(0,k-16);j<=Math.min(N-1,k+16);j++)
++      dst[j]=Math.max(dst[j],radius*(1-(navy||angle(j)>-.57?1.95:1.15)*(angle(j)-theta)**2));
++    }
++   }
++   for(const f of tri){
++    const a=pts[f[0]],b=pts[f[1]],c=pts[f[2]];
++    const lo=Math.min(a.x,b.x,c.x),hi=Math.max(a.x,b.x,c.x);
++    for(const {lines} of layers)for(const l of lines){
++     if(l.x<lo||l.x>=hi)continue;
++     let count=0;
++     for(let j=0;j<3;j++){
++      const u=pts[f[j]],v=pts[f[(j+1)%3]];
++      if((u.x>l.x)===(v.x>l.x))continue;
++      (count++?r:q).lerpVectors(u,v,(l.x-u.x)/(v.x-u.x));
++     }
++     if(count===2)section(l,q,r);
++    }
++   }
++  }
++  for(const {lines} of layers)for(const l of lines){
++   for(let i=0;i<N;i++){
++    let h=.087;
++    for(let j=Math.max(0,i-9);j<=Math.min(N-1,i+9);j++)
++     h=Math.max(h,l.h[j]-.00115*(i-j)**2);
++    l.smooth[i]=h;
++   }
++  }
++  let high=0;
++  for(const {m,g,p,points,strap} of objects){
++   for(const {i,x,y,z,a,side,thick,blend} of points){
++    const lines=layers[side>0?1:0].lines;
++    const k=Math.max(0,Math.min(4.999,(Math.abs(x)-.065)/.02)),ix=Math.floor(k);
++    const t=Math.max(0,Math.min(N-1.001,(a+1.6)*25)),j=Math.floor(t);
++    const at=l=>l.smooth[j]+(l.smooth[j+1]-l.smooth[j])*(t-j);
++    const h=at(lines[ix])*(1-k+ix)+at(lines[ix+1])*(k-ix);
++    const cap=rail[side>0?1:0],roof=cap[j]+(cap[j+1]-cap[j])*(t-j);
++    // Keep the bearing face against the shoulder. Relieve only the
++    // convex bridge above the folded lip, never the supporting garment.
++    const rest=navy?.0025*S(-.36,-.06,a)*(1-S(.16,.96,a))+.008*S(-1.44,-.89,a)*(1-S(-.86,-.39,a)):
++      (.014-.008*S(-.28,.04,a))*S(-.56,-.32,a)*(1-S(.28,.73,a));
++    const radius=Math.max(h+.0075,roof+(navy?.0105:.0085+.004*(1-S(-.59,-.26,a)))-rest)+thick;
++    high=Math.max(high,radius);
++    p.setXYZ(i,x,y+blend*(origin+radius*Math.cos(a)-y),z+blend*(radius*Math.sin(a)-z));
++   }
++   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
++  }
++  result.high=high;
++ });
++}
++
+@@ -1573,0 +1733,9 @@
++ harness35(view,role,meshes,parts,cleanup,updates);
++ const sleeveFinishes=[];
++ if(role==='yeh_chengxi'){
++  for(const m of meshes){
++   const n=name(m);
++   if(m.userData.wardrobeSlot!=='bottoms')continue;
++   if(/^(Inlay(\.00[12])?|Braid\.00[2-5])$/.test(n))hide(m);
++  }
++ }
+@@ -1574,0 +1743,27 @@
++ // Closed keeper around the cup, and bridges joining the bedroll bands to the stays.
++ function keeper(parent,material,points,radius){
++  const curve=new T.CatmullRomCurve3(points.map(p=>new V(...p).multiplyScalar(.001)),true,'centripetal');
++  const g=new T.TubeGeometry(curve,48,radius,8,true);
++  const ids=[],weights=[],a=parent.geometry.attributes;
++  for(let i=0;i<g.attributes.position.count;i++){
++   for(let k=0;k<4;k++){ids.push(a.skinIndex.array[k]);weights.push(a.skinWeight.array[k])}
++  }
++  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
++  g.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
++  const mat=plain(material),obj=attach(parent,g,mat,true);
++  obj.name='SewnKeeper';updates.push(()=>mat.color.copy(material.material.color));
++ }
++ if(role==='yeh_chengxi'){
++  keeper(find('Mug'),find('Tie'),Array.from({length:32},(_,i)=>{
++   const a=i*Math.PI/16,b=new T.Box3().setFromBufferAttribute(find('Mug').geometry.attributes.position);
++   const rear=1000*b.min.z;
++   return [-273+47*Math.cos(a),1091,(rear-59)/2+(( -59-rear)/2+2)*Math.sin(a)];
++  }),.0045);
++ }
++ if(role==='amemori_sumiha'){
++  for(const sign of [-1,1]){
++   const band=find(sign<0?'Bedroll.002':'Bedroll.004');
++   const z=new T.Box3().setFromBufferAttribute(band.geometry.attributes.position).min.z*1000;
++   keeper(band,band,[[63,1310,z+13],[97,1324,z+9],[108,1334,z+4],[128,1310,z+13],[127,1295,z+14],[63,1295,z+14]].map(([x,y,w])=>[sign*x,y,w]),.004);
++  }
++ }
+@@ -1651,0 +1847,9 @@
++  if(tape){
++   // Derive the sewn edge from this outfit, including its thigh offset.
++   const seam=new T.Box3();
++   for(let i=0;i<source.attributes.position.count;i++){
++    const p=new V().fromBufferAttribute(source.attributes.position,i);
++    if(p.y>=box.max.y-.006)seam.expandByPoint(p);
++   }
++   root.copy(seam.getCenter(new V())).setY(box.max.y);
++  }
+@@ -1694,0 +1899,23 @@
++    if(tape){
++     // Bind the folded hem to the last station, in its own skin frame.
++     const center=new T.Box3().setFromBufferAttribute(rest).getCenter(new V());
++     const end=cloth.nodes[count].clone().applyMatrix4(s.frame.clone().invert());
++     const across=widthAxis.clone().transformDirection(s.frame.clone().invert());
++     const down=tangent.clone().transformDirection(s.frame.clone().invert());
++     const face=new V().crossVectors(across,down).normalize();
++     for(let i=0;i<rest.count;i++){
++      v.fromBufferAttribute(rest,i).sub(center);
++      const x=v.x,y=v.y,z=v.z;
++      v.copy(end).addScaledVector(across,x).addScaledVector(down,-y-.002).addScaledVector(face,-z*.5);
++      const skin=q.mesh.skeleton,attr=q.geo.attributes;
++      const blend=new T.Matrix4(),tmp=new T.Matrix4();blend.elements.fill(0);
++      for(let k=4*i;k<4*i+4;k++){
++       const w=attr.skinWeight.array[k],id=attr.skinIndex.array[k];if(!w)continue;
++       tmp.multiplyMatrices(skin.bones[id].matrixWorld,skin.boneInverses[id]).multiply(q.mesh.bindMatrix);
++       for(let j=0;j<16;j++)blend.elements[j]+=tmp.elements[j]*w;
++      }
++      v.applyMatrix4(s.frame).applyMatrix4(blend.invert());
++      out.setXYZ(i,v.x,v.y,v.z);
++     }
++     out.needsUpdate=true;q.geo.computeVertexNormals();continue;
++    }
+@@ -1720,0 +1948,53 @@
++  // Join the two hanging faces below the wrist. The mouth stays open.
++  const silk=pieces.filter(q=>name(q.mesh).startsWith('Draped silk'));
++  if(silk.length!==2)throw Error('Missing sleeve panel');
++  const rows=32,cols=12,sidewall=grid(cols,rows),lip=grid(48,5);
++  const gusset=attach(liner.mesh,sidewall,plain(silk[0].mesh));
++  gusset.material.color.multiplyScalar(.86);
++  const mouth=attach(liner.mesh,lip,plain(pieces.find(q=>name(q.mesh).startsWith('Cuff.')).mesh));
++  gusset.name='Sleeve gusset';mouth.name='Sleeve return';
++  const fold=pieces.find(q=>name(q.mesh).startsWith('Sleeve fold'));
++  if(fold)replace(fold);
++  const panelEdge=silk.map(q=>{
++   const p=q.source.attributes.position,d=q.source.morphAttributes.position[0];
++   const sideZ=Math.sign(new T.Box3().setFromBufferAttribute(p).getCenter(new V()).z);
++   const samples=[];
++   for(let j=0;j<=rows;j++){
++    const drop=.003+.35*j/rows;
++    let best=-Infinity,index=-1;
++    for(let i=0;i<p.count;i++){
++     const score=side*p.getX(i)-2*Math.abs(d.getX(i)-drop)+.18*sideZ*p.getZ(i);
++     if(score>best){best=score;index=i}
++    }
++    samples.push(index);
++   }
++   return {q,samples};
++  });
++  const edges=[new V(),new V()],pt=new V();
++  const finishSleeve=()=>{
++   const P=sidewall.attributes.position,L=lip.attributes.position;
++   const matrix=liner.mesh.matrixWorld.clone().invert().multiply(armFrame);
++   const outer=new V(side,0,0).transformDirection(rel).transformDirection(matrix);
++   for(let j=0;j<=rows;j++){
++    for(let k=0;k<2;k++){
++     const {q,samples}=panelEdge[k];
++     edges[k].fromBufferAttribute(q.geo.attributes.position,samples[j]).applyMatrix4(matrix);
++    }
++    const w=edges[0].distanceTo(edges[1]);
++    for(let i=0;i<=cols;i++){
++     const u=i/cols;
++     pt.lerpVectors(edges[0],edges[1],u).addScaledVector(outer,-w*(.15*Math.sin(Math.PI*u)));
++     P.setXYZ(j*(cols+1)+i,pt.x,pt.y,pt.z);
++    }
++   }
++   const fore=liner.mesh.matrixWorld.clone().invert().multiply(s.frame);
++   for(let j=0;j<=5;j++)for(let i=0;i<=48;i++){
++    const a=i*Math.PI/24,t=j/5,r=.055+.002*Math.sin(4*a+1)+.008*t;
++    pt.set(side*(.398+.005*Math.sin(t*Math.PI)),1.323+r*Math.cos(a),r*Math.sin(a)).applyMatrix4(fore);
++    L.setXYZ(j*49+i,pt.x,pt.y,pt.z);
++   }
++   for(const g of [sidewall,lip]){g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
++  };
++  const armFrame=new T.Matrix4();
++  sleeveFinishes.push(finishSleeve);
++
+@@ -1727 +2007 @@
+-   const arm=upper();
++   const arm=upper();armFrame.copy(arm);
+@@ -1759 +2039 @@
+- return {chains,step(dt){for(const update of updates)update(dt)},
++ return {chains,finish(){for(const f of sleeveFinishes)f()},step(dt){for(const update of updates)update(dt)},
+@@ -2227,0 +2508,22 @@
++    #if defined(PANTS) || defined(PANTS_ALT)
++      // Use the garment's own undeformed coordinates, so every stripe
++      // shares the exact triangles and skinning of its supporting panel.
++      vec3 q35=brushPosition;
++      #ifdef PANTS_ALT
++        float bottom35=.752;
++        vec3 tint35=vec3(.50,.84,.85);
++      #else
++        float bottom35=.784;
++        vec3 tint35=vec3(.988,.953,.898);
++      #endif
++      float u35=clamp((.987-q35.y)/(.987-bottom35),0.,1.);
++      float x35=abs(q35.x)-(.080+.004*u35+.033*u35*u35);
++      float aa35=max(.0007,.55*fwidth(x35));
++      float long35=1.-smoothstep(.011-aa35,.011+aa35,abs(x35));
++      if(q35.x>0.)long35=max(long35,1.-smoothstep(.010-aa35,.010+aa35,abs(x35-.031)));
++      long35*=smoothstep(.035,.058,q35.z)*step(bottom35-.014,q35.y)*step(q35.y,.987);
++      float y35=q35.y-bottom35-.12*(abs(q35.x)-.094);
++      float aaY35=max(.0005,.55*fwidth(y35));
++      float cross35=1.-smoothstep(.0027-aaY35,.0027+aaY35,min(abs(y35-.012),abs(y35-.026)));
++      pigment=mix(pigment,tint35,max(long35,cross35));
++    #endif
+@@ -2252,0 +2555,3 @@
++      #ifdef HARDWARE
++        mark *= .14;
++      #endif
+@@ -2264,0 +2570,6 @@
++      #ifdef HARDWARE
++        paint += vec3(.29)*pow(max(dot(Np,normalize(Lp+Vp)),0.),42.);
++      #endif
++      #ifdef SILK
++        paint += vec3(.095,.083,.076)*pow(max(dot(Np,normalize(Lp+Vp)),0.),9.)*(.45+.55*edge);
++      #endif
+@@ -2278 +2589,4 @@
+-      mat.toneMapped = false;
++      if(mode==='HARDWARE')mat.roughness=.28;
++      if(mode==='HIDE')mat.roughness=.61;
++      if(mode==='SILK')mat.roughness=.42;
++      mat.toneMapped = mode.startsWith('PLAIN_')?source.toneMapped:false;
+@@ -2284 +2598,7 @@
+-        shader.fragmentShader = '#define '+mode+'\n'+varying+strokes+shader.fragmentShader.replace(
++        if(mode.startsWith('PLAIN_')){
++          const stripes=lighting.slice(lighting.indexOf('#if defined(PANTS)'),lighting.indexOf('float value = dot(pigment'));
++          shader.fragmentShader='#define '+mode.slice(6)+'\n'+varying+shader.fragmentShader.replace('#include <color_fragment>',
++            '#include <color_fragment>\nvec3 pigment=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1./2.2));\n'+stripes+'\ndiffuseColor.rgb=pow(pigment,vec3(2.2));');
++          return;
++        }
++        shader.fragmentShader = (['HARDWARE','HIDE','SILK','PANTS','PANTS_ALT'].includes(mode)?'#define FABRIC\n':'')+'#define '+mode+'\n'+varying+strokes+shader.fragmentShader.replace(
+@@ -2309 +2629 @@
+-      if (!view || control.value==='base') return draw(scene,...args);
++      if (!view) return draw(scene,...args);
+@@ -2318 +2638,14 @@
+-          const mode = layer==='hair' ? 'LOCKS' : layer==='body' ? 'PORCELAIN' : 'FABRIC';
++          let mode = layer==='hair' ? 'LOCKS' : layer==='body' ? 'PORCELAIN' : 'FABRIC';
++          if(mode==='FABRIC'){
++            const n=m.userData.name||m.name;
++            if(/^(Buckle|Cam buckle|Prong|Snap|Rivet|Ferrule|Finial|Mug|Rim|Enamel|Clasp|Monitor|D ring|Slider|Pin\b|Latch)/i.test(n))mode='HARDWARE';
++            else if(/silk|fringe/i.test(n+' '+m.material.name))mode='SILK';
++            else if(/leather/i.test(n+' '+m.material.name))mode='HIDE';
++          }
++          if(asset.model.userData.rainProfile==='yeh_chengxi'&&m.userData.wardrobeSlot==='bottoms'&&/^(Shorts|Trouser leg)(\.001)?$/.test(m.userData.name||m.name)){
++            mode=asset.outfit.get('bottoms')==='alternate'?'PANTS_ALT':'PANTS';
++          }
++          if(control.value==='base'){
++            if(!mode.startsWith('PANTS'))return;
++            mode='PLAIN_'+mode;
++          }
