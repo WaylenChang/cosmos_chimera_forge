@@ -21,7 +21,8 @@ For recorded [Motion 39 evidence](../../../docs/pipeline/characters/motion39.md)
 
 - Trace source node, primitive, parent metadata, material, skeleton and rendered buffer. Multi-material exports can split a named lock into numbered children without the parent's metadata. Verify the actual Three.js skinning path on a moving pose. A decal can stay at bind pose even when its source arm moves.
 - Check geometry identity after each style, slot and role change. Rebind replaced buffers, restore originals before reuse and dispose only owned clones and children. Include overlays excluded from the viewer mesh list in direct probes. Capture after the last reset and visibility pass. Verify the body layer again after wardrobe actions.
-- For [Review28](../../../docs/pipeline/characters/astra28.md), compare head-relative cameras, headgear toggles and low hem views. Pair identical poses and continuous sequences. Preserve role, camera, clock, outfit, visible geometry and script hashes. Test the shipped rendering API before assuming newer helpers exist.
+- For [Astra replay](../../../docs/pipeline/characters/astra33.md#fresh-replay) freeze the complete role manifest. A partial rerun can overwrite the full receipt. Preserve default-off slots when changing style and verify the mounted meshes. An alternate hat may be intentional. Inspect generated children and empty draw ranges separately.
+- Label controlled joint sweeps separately from authored clips. Record actual times, paired angles, frame rate, held pose, conditioning history and pack state. Compare garment vertices and rendered images with identical controls. Preserve control frames and all digests outside the next working copy. For historical headgear and hem views use [Review28](../../../docs/pipeline/characters/astra28.md).
 
 ## Fitting regressions
 

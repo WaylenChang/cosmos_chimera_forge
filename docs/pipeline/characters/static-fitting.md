@@ -16,15 +16,29 @@ Start with the [audit skill](../../../.agents/skills/astra-fitting-audit/SKILL.m
 
 ## Retained inputs and cleanup
 
+December 20 cleanup records live in `Art/_incoming/release-room/cleanup-20261220`. Preserve this folder and the pass40b candidate GLBs together. From the project root run `python -B Art/_incoming/release-room/cleanup-20261220/restore.py` to verify all 14 model reconstructions. Append an empty destination directory to extract under its `current/` tree. Use these inputs in separate copies for historical passes 28, 29, 30, 37, 38 and 40 or metric exports. Restore the relevant inputs before starting historical rooms 18336–18338 or 18340. The live Paint Release needs no extraction.
+
+- Extract `hair-probes.zip` into an empty staging folder for Review29/30 raw hair checks. Compare against `outputs.json`. Review33 retains the full control for the disposable handoff test. The Release comparison harness reads models directly from the selected Release.
+- Review26–32 GLBs are identical read-only NTFS hard links within the historical archive. Never clear their read-only attributes or edit them in place. Copy to independent files before experimentation. Review33, the approved replay and the Paint Release remain separate.
+
 Keep the sealed `astra_art` studies, 40b donor and the pass30, pass37–40 inputs and captures used by the 40b rebuild and review. The Yeh main and LOD1 inputs match the recorded pass37→38→39→40→40b hashes; see `Art/_incoming/release-room/audit-yeh-rebuild-chain.json`. The pass30→37 source path is recorded but its input hash was not recorded in the pass37 output. Keep the pre-neck and pre-digit comparison records. The local Release viewer uses the [resource manifest](../../../tools/character-room/release-resources.json).
 
 Superseded candidate GLBs and trial geometry were removed while their editable sources, scripts, diagnostics and reports were retained. Their exact historical output bytes are not locally reproducible until verified; regenerate trials in a separate staging copy and treat them as new evidence. The `Art/_incoming/release-room/cleanup-*.json` receipts identify removed paths, hashes and retained or downloadable sources. Old Roen and Yeh baseline BLEND files and the Motion 36 ZIP can be restored from the Drive IDs in those receipts; the Amemori baseline has a matching local copy.
 
 The 40b recorded dependency audit found all 73 files present, with four shared viewer files changed since the recorded run. See `Art/_incoming/release-room/audit-40b-dependencies.json`; preserve the distinction between recorded evidence and current playback.
 
+## Character rendering
+
+Use the December 20, 2026 Paint Release for all future character beauty renders and room previews. Keep approved outfit design, hairstyle, proportions and palette. Use Arcane-inspired sculpted values, directional highlights and restrained brushwork on hair and clothing. Use Genshin Impact-inspired clean cel shading on faces and bodies. Share one light direction. Avoid strong complementary contrasts. Reserve small contrasting accents for characters with an established changeable personality. Keep diagnostic views and original references available.
+
+The user selected Roen, Yeh and Amemori in [Review33](astra33.md) with the [paint shader](../../../tools/character-room/paint-preview.js). For a new rig, verify face, body, hair and wardrobe assignments before adapting the shader. Keep independent studies isolated and apply the rendering brief without exposing prior assets.
+
+- [Open the local Release](http://127.0.0.1:18375/). Verify with `python -B tools/acg-character/paint_release.py`. When offline, add `--serve` to materialize a missing release and launch it. The [pin](paint-release.json) covers three GLBs, the approved preview script and its relabeled Release. Keep `release-paint-20261220` and `replay33-ink` read-only under the fitting root. Stage changes separately.
+- All 24 comparison images matched the approved preview byte for byte across both outfits, three roles, portrait, full body, rear and pack-off rear. Local evidence is in `paint-release-check`. This selection covers local rendering and fitting. Drive adoption, exported shaders and Unity validation remain separate.
+
 ## Open replays
 
-The measurements and reproduction commands below describe the December 18 Release. Use [Review28](astra28.md) for viewer repairs, [Review25](astra25.md) for garment inputs and [review22](astra22.md) for the single-surface migration. Keep the Release tree read-only. Stage legacy writers in a separate checkout with copied inputs.
+The measurements and reproduction commands below describe the December 18 Release. Use [Review33](astra33.md) for the pre-paint control history, [Review28](astra28.md) for historical repairs, [Review25](astra25.md) for garment inputs and [review22](astra22.md) for the single-surface migration. Keep the Release tree read-only. Stage legacy writers in a separate checkout with copied inputs.
 
 The user selected the local fitting revision as Release on 2026-12-18; Drive adoption and Unity acceptance remain separate. The Release room reads [its resource manifest](../../../tools/character-room/release-resources.json) and the local copies under `Art/_incoming/release-room/`. The room offers this Release and the retained 40b models; 40b playback uses its own correction layers. Historical room routing remains separate. The previous evidence receipt records the earlier `tools/static_room.py` and `studio.js`; their hashes intentionally differ after the room relocation and Release label update. Run `python -B tools/acg-character/check_fitting_release.py` from the root to check model consistency and the selected Release, viewer and 40b files against the [post-cleanup receipt](fitting-release-evidence.json). The [earlier 40b receipt](astra40b-evidence.json) remains unchanged; `check_astra40b.py --candidate` checks internal consistency without comparing historical hashes. Neither receipt proves which code ran at capture or certifies visual quality. Preserve each when recording a successor.
 

@@ -73,6 +73,9 @@ const characterLabel = id => id === "chr_warden_temple_light" ? "阿爾俊 · " 
 const mountedFile = path => "/__local_drive__/read?path=" + encodeURIComponent(path);
 const referenceViews = {
   front:["正面圖","front"],
+  oblique:["斜側面","front"],
+  side:["側面","front"],
+  back:["背面","front"],
   turnaround:["多視圖","turnaround"],
 };
 const parts = {
@@ -235,12 +238,18 @@ function saveImagePosition() {
 function resetImage() { imageZoom = 1; imageX = imageY = 0; paintImage(); saveImagePosition(); }
 function paintImage() { imageFrame.style.transform = "translate(" + imageX + "px," + imageY + "px) scale(" + imageZoom + ")"; }
 function showImage() {
-  for (const [id,[label]] of Object.entries(referenceViews)) setButton("view-"+id,label,state.view === id,refs[id] ? "" : "未提供圖片");
+  for (const [id,[label]] of Object.entries(referenceViews)) {
+    const key = "view-"+id;
+    const legacy = refs[id]?.includes("_legacy.");
+    buttons[key].hidden = !refs[id];
+    buttons[key].textContent = label + (legacy ? "（舊版）" : "");
+    setButton(key,buttons[key].textContent,state.view === id,refs[id] ? "" : "未提供圖片");
+  }
   imagePosition();
   const label = referenceViews[state.view][0];
   image.hidden = imageFrame.hidden = true;
   $("imageMessage").hidden = false;
-  $("imageMessage").textContent = refs[state.view] ? "載入" + label + "…" : "請選取正面圖或多視圖";
+  $("imageMessage").textContent = refs[state.view] ? "載入" + label + "…" : "請匯入 2D 參考圖";
   if (!refs[state.view]) { image.removeAttribute("src"); return; }
   image.alt = characterLabel(selectedSubject) + " · " + label;
   image.src = refs[state.view];
@@ -333,6 +342,8 @@ handle.addEventListener("keydown", event => {
 });
 
 let renderer, views = [], asset, loadRevision = 0, frame = 0, clock = 0, previousFrame = 0;
+let alignedCamera = false;
+let advancePlayback = seconds => seconds, updatePlayback;
 let yaw = 0, pitch = 0, zoom = 1, orbitStarted = 0, modelDrag;
 const stage = $("stage"), tiles = $("tiles");
 const materialTextures = new Set(["map","normalMap","roughnessMap","metalnessMap","emissiveMap","aoMap","alphaMap"]);
@@ -1043,7 +1054,7 @@ async function loadModel(source) {
   }
 }
 
-function resetCamera() { yaw = pitch = 0; zoom = 1; orbitStarted = clock; rememberView(); }
+function resetCamera() { alignedCamera = false; yaw = pitch = 0; zoom = 1; orbitStarted = clock; rememberView(); }
 // Clones of the same asset have identical bone and mesh order. Capture local
 // transforms so rotations follow the shortest arc without shortening limbs.
 function snapshotPose(view, camera = false) {
@@ -1211,7 +1222,7 @@ function frameCamera(view, aspect, sample) {
     if (!jump) center.y = clamp(center.y,z-margin,z+margin);
   }
   const {camera} = view;
-  const azimuth = (roll ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
+  const azimuth = (roll && !alignedCamera ? 1.07 : .27) + yaw + (state.orbit ? (clock-orbitStarted) * .48 : 0);
   const elevation = clamp(.10 + pitch + (state.orbit ? .12 * Math.sin((clock-orbitStarted)*.8) : 0),-1.40,1.40);
   const distance = size / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * clamp(aspect,.12,1)) * 1.19 / zoom;
   camera.aspect = aspect;
@@ -1222,8 +1233,9 @@ function frameCamera(view, aspect, sample) {
 
 function draw(now) {
   frame = requestAnimationFrame(draw);
-  if (!views.some(view => view.pending)) clock += previousFrame ? Math.min(.2,(now-previousFrame) / 1000) : 0;
+  if (!views.some(view => view.pending)) clock += previousFrame ? advancePlayback(Math.min(.2,(now-previousFrame) / 1000)) : 0;
   previousFrame = now;
+  updatePlayback?.();
   if (!renderer || !asset || focus === "reference") return;
   const {width,height,left,bottom} = stage.getBoundingClientRect();
   if (width < 2 || height < 2) return;
@@ -1254,7 +1266,7 @@ function draw(now) {
     }
     view.clone.updateMatrixWorld(true);
     frameCamera(view,rect.width / rect.height,sample);
-    if (view.transition) {
+    if (view.transition && !alignedCamera) {
       const previous = 1 - smoothMotion(clock / switchSeconds);
       view.camera.position.lerp(view.transition.eye, previous);
       view.camera.quaternion.slerp(view.transition.facing, previous);
@@ -1319,7 +1331,7 @@ function rememberView() {
   saved.view = state.view;
   if (asset) Object.assign(saved,{
     part:state.part, layer:state.layer, motion:state.motion, orbit:state.orbit,
-    yaw, pitch, zoom, slot:$("wardrobeSlot").value, outfit:Object.fromEntries(asset.outfit),
+    yaw, pitch, zoom, alignedCamera, slot:$("wardrobeSlot").value, outfit:Object.fromEntries(asset.outfit),
   });
   scheduleSave();
 }
@@ -1333,6 +1345,7 @@ function restoreView(key) {
     view:Object.hasOwn(referenceViews,saved.view) ? saved.view : defaults.view,
     orbit:saved.orbit === true,
   });
+  alignedCamera = saved.alignedCamera === true;
   yaw = number(saved.yaw,0);
   pitch = clamp(number(saved.pitch,0),-1.38,1.30);
   zoom = clamp(number(saved.zoom,1),.5,5);
@@ -1455,6 +1468,9 @@ function referenceRole(path) {
   const tag = pattern => new RegExp("(?:^|[_. -])(?:" + pattern + ")(?:[_. -]|$)","i").test(name);
   if (/立[繪绘]|主[圖图]/.test(name) || tag("hero|main|key[_. -]?art|portrait|splash[_. -]?art")) return "";
   if (tag("turnaround|(?:multi|three|four|[234])(?:[_. -]?views?)|[三四多]視(?:圖)?|轉面(?:圖)?")) return "turnaround";
+  if (tag("3quarter|three[_. -]?quarter|3q|斜側面?|四分之三")) return "oblique";
+  if (tag("side|profile|側面(?:圖)?|側視(?:圖)?")) return "side";
+  if (tag("back|rear|背面(?:圖)?|背視(?:圖)?")) return "back";
   if (tag("front(?:[_. -]?view)?|正面(?:圖)?|正視(?:圖)?")) return "front";
   return "";
 }
@@ -1462,7 +1478,7 @@ function referenceMap(items, pathOf, urlFor) {
   const found = {};
   for (const item of items) {
     const view = referenceRole(pathOf(item));
-    if (view && !found[view]) {
+    if (Object.hasOwn(referenceViews,view) && !found[view]) {
       const url = urlFor(item);
       if (url) found[view] = url;
     }
@@ -1471,13 +1487,12 @@ function referenceMap(items, pathOf, urlFor) {
 }
 function useReferences(next) {
   refs = next;
-  const savedView = preferences.versions[currentKey]?.view;
-  if (!savedView && !refs[state.view]) state.view = Object.keys(referenceViews).find(id => refs[id]) || "front";
+  if (!refs[state.view]) state.view = Object.keys(referenceViews).find(id => refs[id]) || "front";
   showImage();
 }
 function localReferences(item, revision) {
   return referenceMap(item.references, image => image.path, ({path,origin}) =>
-    origin === "drive" ? mountedFile(path) : repoFile(path) + "?v=" + revision);
+    origin === "drive" ? mountedFile(path) : repoFile(path) + (revision == null ? "" : "?v=" + revision));
 }
 async function remoteModel(pkg) {
   const services = reviewServices();
@@ -1650,9 +1665,10 @@ $("sourceTools").append(driveState);
 iconButton("sourceTools","connect-drive","開啟成果審查台以連結 Drive","drive",connectDrive);
 buttons["connect-drive"].hidden = embedded;
 iconButton("sourceTools","refresh-sources","重新掃描並重讀目前版本","reset",() => refreshVersions(true));
-iconButton("sourceTools","open","選取本機 GLB、正面圖與多視圖","folder",() => $("files").click());
+iconButton("sourceTools","open","選取本機 GLB 與各角度參考圖","folder",() => $("files").click());
 for (const [id,[label,icon]] of Object.entries(referenceViews)) {
   iconButton("views","view-"+id,label,icon,() => { state.view = id; showImage(); rememberView(); },false);
+  buttons["view-"+id].textContent = label;
 }
 for (const [id,[label,icon]] of Object.entries({...parts,...garments,...fittingParts,other:["其他衣件","clothes"]})) {
   iconButton("parts","part-"+id,label,icon,() => selectPart(id),false);

@@ -1,6 +1,6 @@
 ---
 name: blender-game-motion-extended
-description: Build and verify character motion, retargeting, held-object contact and interrupted game transitions.
+description: Build and verify game motion, retargeting, tool contact, interrupted transitions and secondary motion for cloth, sleeves, straps and hanging accessories.
 ---
 
 # Game motion
@@ -28,7 +28,9 @@ Check both triangle directions, closest faces and edge pairs. Compare props off,
 ## Soft attachments
 
 - Inspect the bind mesh first. A strip with only two end rings rotates as a board. Anchor its sewn edge using actual blended weights. Give the strip intermediate sections, distributed inertia, gravity, damping and length constraints. Couple folds, fasteners and attached cards to the correct station. Test the centerline against the rendered strip and measure curvature relative to the endpoint chord over time.
-- Check a sleeve in cross-section. Preserve an open arm passage, lining, rim and separate front and back surfaces. Blend the elbow into the forearm and give the free panel lateral tension and delayed motion. Keep trim and printed motifs on the cloth. Compare lifting and lowering through the same angle. Check the interior when bent.
+- For sleeves check the open cuff and both fabric faces. Pin the seam to the actual arm blend. Reuse a consistent material coordinate for panels, piping, embroidery and motifs. Compare the world-space fall direction with arm rotation. A fixed outward fan keeps silk visible while making it look rigid.
+- Simulate free fabric under gravity with stretch, crosswise tension, bending resistance, inertia and damping. Gather folds when the arm drops. Apply support near actual contact and damp outward impulses. Inspect compressed areas and tip spikes. Keep the body motion unchanged.
+- Warm up from the held pose on reset. Substep in seconds, account for changing step size and avoid integrating a repeated timestamp. Compare lift and descent at matched angles, moving tip and middle vertices, then compare first and settled poses. Use interpolation or an exact frame pair. Check more than one frame rate. See the [controlled lift](../../../docs/pipeline/characters/astra33.md#measurements-and-limits).
 - Compare rest, acceleration, reversals and settling. A swinging rigid transform can show large travel. Report actual vertex motion separately from solver states, guide length, edge strain and collisions. Test [state continuity](../blender-anime-character/references/targeted-repairs.md#secondary-motion) across pauses, seeks, wrap and interrupted playback. Preserve natural actions.
 
 ## Review sequence

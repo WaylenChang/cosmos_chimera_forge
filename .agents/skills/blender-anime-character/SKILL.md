@@ -18,7 +18,7 @@ Choose one path before inspecting assets.
 
 Read only the references relevant to the change. Choose the implementation freely within the asset contracts.
 
-- Existing appearance — [Production](references/character-production.md), [style 05](references/head-and-expressions.md) outside technical views, [remake](references/remake.md) or [local regression](references/character-fit.md).
+- Existing appearance — [Production](references/character-production.md), [approved rendering](../../../docs/pipeline/characters/static-fitting.md#character-rendering), [legacy Style05 comparison](references/head-and-expressions.md), [remake](references/remake.md) or [local regression](references/character-fit.md).
 - Body and wardrobe — [Fitting](references/body-motion-fitting.md), [weights](references/body-and-wardrobe.md), [material response](references/motion-and-clearance.md). Anatomy references live in Drive `pipeline/blender-anime-character/reference-library/README.md`.
 - Local face, crown flow, headgear, sleeve insignia, cuffs or technique transfer — [Targeted repairs](references/targeted-repairs.md).
 - Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For integrated playback use [room review](../character-room-review/SKILL.md).
@@ -35,7 +35,7 @@ Fit the uncovered proportions before moving a collar, headset or hood. Check sur
 
 - For seamless anatomy, reconstruct the join before triangulation. Reopen the export and check connectivity, winding, normals and morph extremes. Inspect the jaw, neck and shoulders in motion. A closed surface can still fold.
 - Assign one owner to each trim piece using source groups, material and bind position. Names alone can confuse skin with gloves or hair bows with shoe ties. Move fasteners and trim with their owner in both styles.
-- Fit rigid hardware, draped panels and stretch fabric separately. Test underlying skin with coverage disabled and actual dressed visibility with it enabled. Review changes in both skin and layer intersections.
+- Fit rigid hardware, draped panels and stretch fabric separately. For [openings, continuous collars, thin hoods and pack interfaces](../astra-fitting-audit/SKILL.md#visible-surfaces), inspect cross-sections, sewing paths, lining and trim before editing weights. Check hidden skin, dressed visibility and changes in both skin and layer intersections. For [hanging panels](../blender-game-motion-extended/SKILL.md#soft-attachments), preserve material coordinates through each pose.
 
 ## Motion acceptance
 

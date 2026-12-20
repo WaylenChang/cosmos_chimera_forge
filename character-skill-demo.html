@@ -37,6 +37,14 @@ main[data-focus="reference"] #model,main[data-focus="model"] #reference{visibili
 main[data-focus] .split-actions{left:0;transform:translateY(-50%);gap:.25rem}
 main[data-focus="reference"] .split-actions{left:auto;right:0}
 #picture,#stage{position:relative;overflow:hidden;min-height:0;min-width:0;touch-action:none}
+#reference{grid-template-columns:minmax(0,1fr);container-type:inline-size}
+#reference .panelbar{min-width:0}
+#views{flex-wrap:wrap;min-width:0;max-height:90px;overflow:auto}
+#views button{width:auto;padding:3px 7px;font-size:13px;white-space:nowrap}
+@container (max-width:350px){
+ #reference h2{display:none}
+ #views button{padding:2px 4px;font-size:12px;height:28px}
+}
 #picture{display:grid;place-items:center;margin:0;background:#131d21;cursor:grab}
 #imageFrame{position:relative;overflow:hidden;pointer-events:none}
 #picture img{display:block;position:absolute;top:0;user-select:none}

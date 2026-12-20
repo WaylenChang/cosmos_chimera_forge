@@ -1,6 +1,28 @@
 "use strict";
 (()=>{
  const hero=$('hero'), lod=$('lod'), rack=$('rack'), lab=$('lab');
+ document.title='角色動作試裝室';
+ lab.querySelector('small').remove();
+ $('rev').hidden=true;
+ // Keep the standalone viewer's composite sheet out of the directional controls.
+ delete referenceViews.turnaround;
+ buttons['view-turnaround'].remove();
+ delete buttons['view-turnaround'];
+ const angles={front:0,oblique:Math.PI/4,side:Math.PI/2,back:Math.PI};
+ const releaseCloseUp=$('face').onclick;
+ function aim(id){
+  releaseCloseUp();
+  state.orbit=false;alignedCamera=true;
+  yaw=angles[id]-.27;pitch=-.10;
+  updateControls();rememberView();
+ }
+ for(const id of Object.keys(angles))buttons['view-'+id].addEventListener('click',()=>aim(id));
+ for(const [button,id] of [['face','front'],['side','side']]){
+  $(button).onclick=()=>{
+   if(refs[id])buttons['view-'+id].click();
+   else aim(id);
+  };
+ }
  const roles=Array.from(hero.options,o=>o.value);
  const drawer=document.createElement('div'), gear=document.createElement('div');
  drawer.id='details39';gear.id='gear39';
@@ -9,21 +31,48 @@
  const fail=e=>{$('info').textContent=e.message;console.error(e)};
  let sourcesReady;
  const loadSources=()=>sourcesReady??=initializeSources().catch(fail);
- const inspect=()=>{drawer.hidden=false;gear.hidden=false;loadSources()};
- const section=(title,...ids)=>{
-  const h=document.createElement('h3');h.textContent=title;drawer.append(h,...ids.map($));
+ const inspect=()=>{gear.hidden=true;loadSources()};
+ const tabs=document.createElement('div');
+ tabs.id='tabs39';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','試裝設定');
+ const panels=['動作','換裝'].map((title,i)=>{
+  const panel=document.createElement('div'),tab=document.createElement('button');
+  panel.id='roomPanel'+i;tab.id='roomTab'+i;tab.textContent=title;
+  panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
+  tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+  tab.onclick=()=>activate(i);
+  tab.onkeydown=e=>{
+   const next={ArrowRight:1-i,ArrowLeft:1-i,Home:0,End:1}[e.key];
+   if(next===undefined)return;
+   e.preventDefault();activate(next);tabs.children[next].focus();
+  };
+  tabs.append(tab);rack.append(panel);
+  return panel;
+ });
+ function activate(index){
+  panels.forEach((panel,i)=>{
+   panel.hidden=i!==index;
+   tabs.children[i].setAttribute('aria-selected',String(i===index));
+   tabs.children[i].tabIndex=i===index?0:-1;
+  });
+  rack.scrollTop=0;
+ }
+ const [motionPanel,outfitPanel]=panels;
+ outfitPanel.append(drawer);
+ rack.prepend(tabs);activate(0);
+ const section=(container,title,...ids)=>{
+  const h=document.createElement('h3');h.textContent=title;container.append(h,...ids.map($));
  };
  lab.insertBefore($('sourceTools'),$('rev'));
  $('hero').hidden=true;lod.hidden=true;
  $('strip').append($('parts'));
- section('分層與換裝','layers','wardrobeTools');
- section('基礎動作','motions');
- section('鏡頭','cameraTools');
+ section(drawer,'分層與換裝','layers','wardrobeTools');
+ section(motionPanel,'基礎動作','motions');
+ section(motionPanel,'鏡頭','cameraTools');
  const clipPanel=document.createElement('div');clipPanel.id='clipButtons39';
- drawer.append(clipPanel);
+ motionPanel.append(gear,clipPanel);
  $('clipTools').hidden=true;
  $('groups').hidden=true;$('choices').hidden=true;
- // Catalog metadata is authoritative; shared attacks can appear under each supported grip.
+ // Use one primary category per action. Equipment variants remain separate.
  const actions=new Map((window.COSMI_CATALOG?.ACTIONS?.character||[]).map(a=>[a.id,a]));
  const gripNames={two_handed:'雙手武器',one_hand_shield:'單手武器＋盾',dual_wield:'雙持單手武器'};
  const categories=['生活技能 · 採集製造','生活技能 · 探險','雙手武器','單手武器＋盾','雙持單手武器','招式 · 近距離','招式 · 遠距離','戰鬥動作','道具動作'];
@@ -35,20 +84,18 @@
  }
  const classify=(id,right='',left='')=>{
   id=id.toLowerCase().replace(/^chr_/,'');
-  if(/^(mine|craft|cook|gather|fish|trap_place)/.test(id))return [categories[0]];
-  if(/^(field_deploy|backpack_open|handbook_open)/.test(id))return [categories[1],'道具動作'];
-  if(/^(interact|pet_|talk_|revive|climb_|dive_|fly_|glide|mount_|sneak_|swim_|crouch_move)/.test(id))return [categories[1]];
-  if(/^(item_|throw_)/.test(id))return ['道具動作'];
-  if(/^(summon|recall|command)/.test(id))return ['戰鬥動作'];
-  const action=actions.get(id), result=[];
-  if(right){
-   if(left)result.push(left.includes('Shield')?'單手武器＋盾':'雙持單手武器');
-   else if(['Greatsword','Spear','MagicStaff','Scythe'].includes(right))result.push('雙手武器');
-   else if(/^atk_/.test(id))result.push('單手武器＋盾');
-  }else for(const grip of action?.grips||[])if(gripNames[grip])result.push(gripNames[grip]);
-  if(action?.dist==='melee')result.push('招式 · 近距離');
-  if(action?.dist==='ranged')result.push('招式 · 遠距離');
-  return result.length?[...new Set(result)]:['戰鬥動作'];
+  if(/^(mine|craft|cook|gather|fish|trap_place)/.test(id))return categories[0];
+  if(/^(field_deploy|backpack_open|handbook_open|interact|pet_|talk_|revive|climb_|dive_|fly_|glide|mount_|sneak_|swim_|crouch_move)/.test(id))return categories[1];
+  if(/^(item_|throw_)/.test(id))return '道具動作';
+  if(/^(summon|recall|command)/.test(id))return '戰鬥動作';
+  if(left)return left.includes('Shield')?'單手武器＋盾':'雙持單手武器';
+  if(['Greatsword','Spear','MagicStaff','Scythe'].includes(right))return '雙手武器';
+  const action=actions.get(id);
+  if(action?.dist==='melee')return '招式 · 近距離';
+  if(action?.dist==='ranged')return '招式 · 遠距離';
+  const grips=action?.grips;
+  if(grips?.length===1&&gripNames[grips[0]])return gripNames[grips[0]];
+  return '戰鬥動作';
  };
  // Each action has a recognizable subject and a directional/phase badge.
  Object.assign(icons,{
@@ -198,11 +245,17 @@
    const name=id.startsWith('clip:')?id.slice(id.indexOf(':',5)+1):id;
    sharedAction={type:id.startsWith('clip:')?'clip':'motion',value:name};
   }
+  // Leaving a fitted variant of the same clip must also release its attachments.
+  if(window.trial&&!window.choosingGear&&state.motion===id)state.motion='switching';
   return originalSelectMotion(id);
  };
  const renderClips=()=>{
   for(const {items} of groups.values())items.replaceChildren();
-  for(const [i,row] of window.tryRows.entries())for(const groupName of classify(row[1],row[3],row[4])){
+  for(const id of Object.keys(buttons))if(/^(gear|clip)39-/.test(id))delete buttons[id];
+  const basic=new Set(Object.values(asset?.clips||{}).filter(Boolean));
+  if(window.inFitting)for(const [i,row] of window.tryRows.entries()){
+   if(!row[3]&&!row[5]&&asset?.clips[row[1]])continue;
+   const groupName=classify(row[1],row[3],row[4]);
    const group=groups.get(groupName),buttonId='gear39-'+i+'-'+groups.get(groupName).items.id;
    iconButton(group.items.id,buttonId,row[0]+' · '+row[2],iconFor(row[1],groupName,row[3]||''),()=>{
     if(!window.inFitting){$('info').textContent='請先選擇支援試裝的角色版本';return}
@@ -210,20 +263,29 @@
    },false);
    decorateAction(buttons[buttonId],row[1],row[4]||'');
   }
-  clipKeys=[...$('clipSelect').options].filter(o=>o.value).map(o=>o.value);
+  const clipOptions=[...$('clipSelect').options].filter(o=>o.value);
+  clipKeys=clipOptions.map(o=>o.value);
   for(const [i,key] of clipKeys.entries()){
-   const option=[...$('clipSelect').options].find(o=>o.value===key);
+   const option=clipOptions[i];
    const id=key.slice(key.indexOf(':',5)+1);
-   for(const groupName of classify(id)){
-    const group=groups.get(groupName),buttonId='clip39-'+i+'-'+group.items.id;
-    iconButton(group.items.id,buttonId,option.textContent,iconFor(id,groupName),()=>{sharedAction={type:'clip',value:id};selectMotion(key)},false);
-    decorateAction(buttons[buttonId],id);
-   }
+   if(basic.has(asset?.actualClips.get(key)))continue;
+   const groupName=classify(id);
+   const group=groups.get(groupName),buttonId='clip39-'+i+'-'+group.items.id;
+   iconButton(group.items.id,buttonId,option.textContent,iconFor(id,groupName),()=>{sharedAction={type:'clip',value:id};selectMotion(key)},false);
+   decorateAction(buttons[buttonId],id);
   }
   for(const {box,items} of groups.values())box.hidden=!items.children.length;
   syncClipButtons();
  };
  const syncClipButtons=()=>{
+  gear.hidden=!window.trial;
+  $('avoid').closest('label').hidden=!window.trial?.items.some(item=>item.type?.endsWith('Shield'));
+  for(const id of ['hand','leftHand','hide'])$(id).hidden=!window.trial;
+  if(window.trial||asset?.actualClips.has(state.motion)){
+   const clip=asset.actualClips.get(state.motion);
+   for(const [id,basic] of Object.entries(asset.clips))
+    buttons['motion-'+id].setAttribute('aria-pressed',String(!window.trial&&!!clip&&clip===basic));
+  }
   for(const button of clipPanel.querySelectorAll('button')){
    const match=/^(clip|gear)39-(\d+)-/.exec(button.dataset.action);
    if(match)button.setAttribute('aria-pressed',String(match[1]==='clip'?(!window.trial&&state.motion===clipKeys[Number(match[2])]):window.trial?.i===Number(match[2])));
@@ -233,22 +295,27 @@
  updateControls=()=>{originalControls();syncClipButtons()};
  new MutationObserver(renderClips).observe($('clipSelect'),{childList:true,subtree:true});
  renderClips();
- const splitBtn=document.createElement('button');
- splitBtn.id='compare39';splitBtn.textContent='2D 對照';splitBtn.title='顯示或收合參考圖';
+ const splitBtn=buttons['split-model'];
+ splitBtn.id='compare39';splitBtn.textContent='2D 對照';
  lab.insertBefore(splitBtn,lab.querySelector('a'));
  const hair=document.createElement('label');
  hair.innerHTML='<input type="checkbox" id="hair39" checked> 髮束動態';
  drawer.append(hair);
  const savedSplit=updateSplit;
- updateSplit=()=>{savedSplit();splitBtn.setAttribute('aria-pressed',String(focus!=='model'))};
- splitBtn.onclick=()=>{focus=focus==='model'?'':'model';updateSplit()};
+ updateSplit=()=>{savedSplit();setButton('split-model','2D 對照',focus!=='model')};
  const references=k=>{
   const name='chr_protagonist_'+k;
-  const views=k==='yeh_chengxi'?['front_02_tpose','turnaround_03_4views']:['01_portrait_front','turnaround_01_portrait_legacy'];
+  if(roomRefs.has(name))return roomRefs.get(name);
+  const views=['01_portrait_front','01_portrait_3quarter','01_portrait_side','01_portrait_back'];
   return views.map(tag=>({path:'characters/'+name+'/'+name+'_'+tag+'.png',origin:'drive'}));
  };
  const items=()=>roles.flatMap(role=>['','_LOD1'].map(s=>({subject:'chr_protagonist_'+role,version:'motion39'+s.toLowerCase(),path:role+s+'.glb',roomRole:role,lod:s,references:references(role)})));
- window.roomSources=candidates=>[...items(),...candidates];
+ const roomRefs=new Map();
+ window.roomSources=candidates=>{
+  for(const item of candidates)if(item.version==='astra_fit'&&item.references?.length)
+   roomRefs.set(item.subject,item.references);
+  return [...items(),...candidates];
+ };
  localSources=items();
  const id=(k,s)=>'local:chr_protagonist_'+k+':motion39'+s.toLowerCase();
  window.enterRoom=k=>{
@@ -258,7 +325,7 @@
   selectedSubject='chr_protagonist_'+k;updateVersions();
   baseReferences=localReferences({references:references(k)},39);const revision=++fileRevision;useLocalImages([]);
   storedFiles('references:'+currentKey).then(x=>{if(x&&revision===fileRevision)useLocalImages(x)});
-  sourceNote('第 39 輪 · 本機候選');
+  sourceNote('本機候選');
   document.body.classList.remove('external39');
  };
  window.roomSource=(key,force)=>{
@@ -272,7 +339,7 @@
   }
   window.leaveGear();window.inFitting=false;inspect(true);
   document.body.classList.add('external39');
-  $('info').textContent='展示台 · '+item.label;
+  $('info').textContent='展示台';
   return false;
  };
  const previous=window.leaveGear;
@@ -282,23 +349,125 @@
   $('measure').textContent='';$('contact').textContent='';$('warnings').textContent='';
   $('info').textContent='展示台';
  };
+ const strip=$('strip'),player=document.createElement('section');
+ player.id='player';player.setAttribute('aria-label','動作播放器');
+ strip.before(player);
+ const controls=document.createElement('div');
+ controls.id='transport';
+ player.append(controls,strip);
+ const pause=$('pause'),replay=$('again'),seek=$('seekTime');
+ const elapsed=document.createElement('span');
+ elapsed.id='elapsed';
+ const speed=document.createElement('select');
+ speed.id='playRate';speed.setAttribute('aria-label','播放速度');
+ for(const rate of [.1,.25,.5,.75,1,1.25,1.5,2,3,4])speed.add(new Option(rate+'×',String(rate)));
+ speed.value='1';
+ const makeButton=(id,symbol,label,click)=>{
+  const button=document.createElement('button');
+  button.id=id;button.textContent=symbol;button.title=label;button.setAttribute('aria-label',label);
+  button.onclick=click;
+  return button;
+ };
+ const loop=makeButton('loop','循環','循環播放（L）',()=>{
+  loop.setAttribute('aria-pressed',String(loop.getAttribute('aria-pressed')!=='true'));
+ });
+ loop.setAttribute('aria-pressed','true');
+ function timing(){
+  const view=views.find(v=>v.clip?.duration>0);
+  if(!view)return null;
+  const {clip}=view;
+  // Match the fitting bridge, motion lead-in and recovery used by the sampler.
+  const start=(view.leadIn||0)+(view.bridge ? .2 : 0);
+  const duration=!asset.cycles&&view.id==='squat'&&clip.name.toLowerCase()==='chr_getup'?2.8:clip.duration;
+  const period=duration+(asset.cycles&&!asset.cycles.has(clip.name)?2*recoverySeconds:0);
+  const local=Math.max(0,clock-start);
+  const position=Math.min(duration,local%period);
+  return {duration,position,base:start+Math.floor(local/period)*period};
+ }
+ function setPaused(value){
+  window.freeze=value;previousFrame=0;
+  pause.textContent=value?'▶':'Ⅱ';
+  pause.title=value?'播放（空白鍵或 K）':'暫停（空白鍵或 K）';
+  pause.setAttribute('aria-label',pause.title);
+ }
+ function goTo(seconds){
+  const t=timing();if(!t)return;
+  setPaused(true);
+  // A periodic clip samples zero at its exact endpoint.
+  clock=t.base+clamp(seconds,0,Math.max(0,t.duration-.000001));
+  refreshPlayer();
+ }
+ function step(delta){
+  const t=timing();if(t)goTo(t.position+delta);
+ }
+ function changeRate(delta){
+  speed.selectedIndex=clamp(speed.selectedIndex+delta,0,speed.options.length-1);
+ }
+ const prev=makeButton('previousFrame','❮','後退 1/30 秒（,）',()=>step(-1/30));
+ const next=makeButton('nextFrame','❯','前進 1/30 秒（.）',()=>step(1/30));
+ const slower=makeButton('slower','−','減速（[）',()=>changeRate(-1));
+ const faster=makeButton('faster','＋','加速（]）',()=>changeRate(1));
+ replay.title='從頭播放（R）';replay.setAttribute('aria-label',replay.title);replay.textContent='↻';
+ replay.onclick=()=>{clock=0;setPaused(false);refreshPlayer()};
+ pause.onclick=()=>{
+  const t=timing();
+  if(window.freeze&&t&&t.duration-t.position<.00001)clock=0;
+  setPaused(!window.freeze);
+ };
+ seek.title='拖曳定位後暫停，左右方向鍵前後移動 0.25 秒';
+ seek.setAttribute('aria-label','播放進度，拖曳後暫停');
+ seek.oninput=()=>{const t=timing();if(t)goTo(Number(seek.value)*t.duration/1000)};
+ controls.append(replay,prev,pause,next,seek,elapsed,slower,speed,faster,loop);
+ gear.querySelector('.timebar').remove();
+ setPaused(Boolean(window.freeze));
+ const fmt=value=>value.toFixed(2);
+ function refreshPlayer(){
+  const t=timing(),disabled=!t;
+  for(const button of [pause,replay,prev,next,seek])if(button.disabled!==disabled)button.disabled=disabled;
+  seek.value=t?Math.round(1000*t.position/t.duration):0;
+  const label=t?fmt(t.position)+' / '+fmt(t.duration)+' s':'靜態';
+  if(elapsed.textContent!==label){
+   elapsed.textContent=label;
+   seek.setAttribute('aria-valuetext',label);
+  }
+  const hint=views.length>1?'四格共用時鐘，進度以第一個有效動作為準':'目前時間／動作長度';
+  if(elapsed.title!==hint)elapsed.title=hint;
+ }
+ advancePlayback=seconds=>{
+  const delta=seconds*Number(speed.value);
+  if(loop.getAttribute('aria-pressed')==='true')return delta;
+  const t=timing();
+  if(!t)return delta;
+  const remaining=Math.max(0,t.base+t.duration-.000001-clock);
+  if(delta<remaining)return delta;
+  setPaused(true);
+  return remaining;
+ };
+ updatePlayback=refreshPlayer;
  const fit=window.fitFrame;
  window.fitFrame=(v,t)=>{
-  if(window.trial?.v===v)return fit(v,t);
-  if(v===views[0]&&v.clip)$('seekTime').value=Math.round(1000*((t%(v.clip.duration||1))/(v.clip.duration||1)));
+  if(window.trial?.v!==v)return;
+  fit(v,t);
+  // Retain cadence and travel speed without duplicating the transport clock.
+  const measure=$('measure');
+  measure.textContent=measure.textContent.replace(/(?:　)?[\d.]+ \/ [\d.]+ s$/,'');
  };
- const seek=$('seekTime').oninput;
- for(const key of ['hand','leftHand','hide']){
-  const btn=$(key),click=btn.onclick;
-  btn.onclick=()=>{if(window.trial)return click();if(key!=='hide')selectPart('hands')};
- }
-
- $('seekTime').oninput=e=>{
-  if(window.trial)return seek(e);
-  window.freeze=true;$('pause').textContent='播放';
-  clock=Number(e.target.value)/1000*(views[0]?.clip?.duration||0);previousFrame=0;
- };
- for(const [key,label] of Object.entries({pause:'暫停／播放',again:'重播',hand:'觀察右手',leftHand:'觀察左手',side:'側面',face:'正面',hide:'顯示／隱藏道具'})){
+ refreshPlayer();
+ document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
+     e.target.isContentEditable||!(e.target instanceof Element))return;
+  if(e.target!==seek&&e.target.closest('input,select,textarea,[role="tab"],[role="separator"]'))return;
+  if(e.code==='Space'&&e.target.closest('button:focus-visible,a'))return;
+  const shortcuts={Space:pause,KeyK:pause,KeyR:replay,Comma:prev,Period:next,BracketLeft:slower,BracketRight:faster,KeyL:loop};
+  const command=shortcuts[e.code];
+  if(command){
+   e.preventDefault();
+   if(!e.repeat||[prev,next,slower,faster].includes(command))command.click();
+  }else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+   e.preventDefault();step(e.code==='ArrowLeft'?-.25:.25);
+  }
+ });
+ for(const [key,label] of Object.entries({hand:'觀察右手',leftHand:'觀察左手',side:'側面',face:'正面',hide:'顯示／隱藏道具'})){
   const button=$(key);button.title=label;button.setAttribute('aria-label',label);
  }
  const attachTip=button=>{
@@ -312,10 +481,6 @@
  for(const button of document.querySelectorAll('#strip button,#lab button'))attachTip(button);
  const footer=gear.querySelector('footer');
  if(footer){const help=document.createElement('button');help.type='button';help.textContent='?';help.title=footer.textContent;footer.replaceWith(help);attachTip(help)}
- const syncPause=()=>{$('pause').dataset.playing=String(!window.freeze);$('pause').setAttribute('aria-pressed',String(Boolean(window.freeze)))};
- new MutationObserver(syncPause).observe($('pause'),{childList:true,characterData:true,subtree:true});syncPause();
- const tray=document.createElement('div');tray.id='timeline39';tray.append(gear.querySelector('.timebar'));
- rack.prepend(tray);
  const syncNames=updateVersions;
  updateVersions=()=>{
   syncNames();
@@ -325,7 +490,7 @@
   }
   for(const o of version.options){
    const v=options.get(o.value);
-   if(v?.roomRole)o.textContent='第 39 輪 · '+(v.lod?'LOD1':'主版');
+   if(v?.roomRole)o.textContent=v.lod?'第 39 輪 · LOD1':'第 39 輪 · 主版';
   }
  };
  const start=window.openRoom;

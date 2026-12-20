@@ -1,13 +1,13 @@
 ---
 name: astra-fitting-audit
-description: Diagnose and repair Astra fitting copies for Roen, Yeh and Amemori. Use for clothing drift, missing skin, skirt coverage, hair, badges, soft attachments, collapsing knees, grip gaps and outfit parity. Excludes independent art and production recovery.
+description: Diagnose Astra fitting copies for Roen, Yeh and Amemori. Use for skin coverage, open hems, collars, hoods, headphones, pack straps, sleeve drape, hair, knees, grip and outfit parity.
 ---
 
 # Astra fitting audit
 
 ## Resolve the control
 
-Read [MEMORY.md](../../../MEMORY.md) and the [current handoff](../../../docs/pipeline/characters/astra28.md). Use the [underlying model audit](../../../docs/pipeline/characters/astra25.md#resume) for garment inputs. Verify the selected Release and candidate separately. Record the actual served role, revision, GLB and script hashes, LOD, clip, clock, camera, outfit, visible meshes and prop. [Stage a fresh copy](../../../docs/pipeline/characters/astra25.md#stage-a-replay) in the existing room.
+Read [MEMORY.md](../../../MEMORY.md) and the [current handoff](../../../docs/pipeline/characters/astra33.md). Verify the selected Release and candidate separately. Record the served role, revision, GLB and script hashes, LOD, clip, clock, camera, outfit, visible meshes and prop. [Stage a fresh replay](../../../docs/pipeline/characters/astra33.md#fresh-replay) of the local candidate. For underlying garment inputs use [Review25](../../../docs/pipeline/characters/astra25.md#resume).
 
 For clothing work preserve the skeleton, inverse binds, timing, playback corrections, shared skin, grip and knee behavior. Run the [fixed-layout garment guard](../../../docs/pipeline/characters/astra25.md#verify-an-apparel-edit) where compatible. Check the changed byte ranges and JSON, including accessory ownership, accessor bounds and shared attributes. Re-bake through the same viewer. Compare joint matrices, drape values and rendered landmarks. Never improve collision counts by restricting motion.
 
@@ -23,7 +23,11 @@ For clothing work preserve the skeleton, inverse binds, timing, playback correct
 - Reproduce the user's camera and layer first. Inspect the uncovered surface, clothing alone and the dressed result at the same clock. Look up through open hems from front and rear in both styles and during a stride. Trace hidden faces, culling, missing geometry and displaced weights separately.
 - Compare immutable source indices against the actual drawn range. If an opaque lining replaces hidden triangles, derive both sets from one predicate. Check ordered face identity, disjointness, bind transforms and the animated boundary. Check material opacity and visible gaps. Remove the lining in body mode and when the garment is off. Preserve unrelated coverage and grip buffers.
 - Use [hair and insignia](../blender-anime-character/references/targeted-repairs.md#hair-and-insignia) for fidelity and [soft attachments](../blender-game-motion-extended/SKILL.md#soft-attachments) for dynamics. Compare visible geometry after remount. A matching count, clean guide or unchanged skeleton cannot establish appearance.
-- For the recorded candidate run the [Review28 audit](../../../docs/pipeline/characters/astra28.md#resume). Report untested modes and preserve the control when staging changes.
+- Inspect cap fans on every overlapping layer. Identify the distal end in bind coordinates and preserve bevels, return loops, seams and the opposite end. Restore underlying skin only through the passage. Check both the opening and exterior for gaps or exposed joints. Recheck culling and draw ranges after remount. Triangle numbers and mask thresholds belong to one topology.
+- Trace a floating strap from its fixed rear stitches over the shoulder to the chest and waist. Fit piping, pads, keepers and buckles together. Blend with the supporting torso and inspect raised arms. Separate load-bearing straps from free tails.
+- Inspect a collar without the pack from high oblique, rear and side views. Follow both neckline and outer edge across the shoulder. Carry trim on the same surface. Recheck the blouse at the nape, then restore equipment and inspect the strap path.
+- For a hood, measure cross-sections through the shell, lining, binding and stitch. Keep the turns narrow and offset layers along the local surface normal. Fit hanging headphones to the upper chest. Check hair, hood and headphones pairwise after skinning, then inspect the shirt, harness and exposed headband. Thin edges can still intersect hardware.
+- Use the [recorded failures](../../../docs/pipeline/characters/astra33.md#design-corrections) to choose regressions. Retain sampled failures separately from visual decisions.
 
 ## Knee volume
 

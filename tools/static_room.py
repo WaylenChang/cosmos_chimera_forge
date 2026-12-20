@@ -55,7 +55,8 @@ class Preview(BaseHTTPRequestHandler):
                     name=role+'-'+version+'.glb'
                     if self.server.room_overrides['/'+name].is_file():
                         items.append(dict(subject=subject,version=version,path=name,
-                            references=[dict(path=subject+'_01_portrait_'+angle+'.png') for angle in ('front','3quarter','side','back')]))
+                            references=[dict(path=url[1:]) for url in self.server.room_overrides
+                                        if url.startswith('/'+subject+'_') and url.endswith('.png')]))
             body=json.dumps(dict(candidates=items,workbench=False)).encode()
             self.send_response(200)
             self.send_header('Content-Type','application/json')
