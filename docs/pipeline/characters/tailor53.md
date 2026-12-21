@@ -1,6 +1,6 @@
 # Tailor 53 sleeve handoff
 
-[Open the local fitting cycle](http://127.0.0.1:18404/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&pose=sleeve). **Pending visual review.** The user confirmed the [43 opening direction](tailor43.md). The later fold sequence is a candidate. Keep [39 gait](tailor39.md), authored idle and Paint Release separate. Show the round trip before transferring anything to walking or running.
+[Open the local fitting cycle](http://127.0.0.1:18404/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&pose=sleeve). **Pending visual review.** The user confirmed the [43 opening direction](tailor43.md). The later fold sequence is a candidate. Keep [39 gait](tailor39.md), authored idle and Paint Release separate. The requested [gait transfer](tailor56.md) retains this cycle as a separate control.
 
 ## Design contract
 

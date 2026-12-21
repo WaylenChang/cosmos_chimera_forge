@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "strap59f/test1/served.json": "3f25e76af1d1c25d280133ca46abce0ca9fc54e2536e515652e358c8287ecdda",
+    "strap59f/test1/rows.jsonl": "d75551d4b756611e7a956fe43fd022079f110c3369a4b5313f51521e380e512b",
+    "strap60d/review/served.json": "9402cefb10e1773e3d5ea6946c08214f6df31dd578bfd1afcca7ba27afbd6f95",
+    "strap60d/review/rows.jsonl": "7626429430de1631b7706e0095a6cd031ce7c875a6602de19040ab1dee86ff37",
+    "../roen/refs/chr_protagonist_roen_01_portrait_front.png": "a42a1e1f4a0048b4070ba1b0939bf789b954d18b3b684829efd39b08d18f5892",
+    "../yeh_chengxi/refs/chr_protagonist_yeh_chengxi_01_portrait_front.png": "0df169476ae5d22dcc09f88a1db85a1b9493cc319f06553a91ebc33d2f02971b"
+  },
+  "hang61a": {
+    "audit.cjs": "78818fd718ed09d66e196b6adad228aacf436ba53d15360871db3c9e2657e206",
+    "audit.js": "37ed6995be9507a245ca0048edda63a532eb75464a12cfcaca996a6b3ed54cba",
+    "review/served.json": "7c229c1429da0fb59f7d016bbc97ec8cf56163f1816220efd2a4edae974465c6",
+    "review/rows.jsonl": "ff2bbeb46f6eca41462c54c3e884c6f6fab04709301feabbd0612b007457fcbb",
+    "images": "0d0b4b23295a0813eb8defd4f01dfe8a7af276f7c4ad21b9404149b70b090874"
+  },
+  "hang61c": {
+    "audit.cjs": "157d5846be974a6896a40283b761cd64558e28adf234eceb759bbfb49eb73988",
+    "audit.js": "37ed6995be9507a245ca0048edda63a532eb75464a12cfcaca996a6b3ed54cba",
+    "review/served.json": "1e9dd3963471254e148579935b4a1d8f6377515e61581b1ca45798dd75822560",
+    "review/rows.jsonl": "c9a6b21642dac11843181b67c6e2d9ec68a0d07ba185ad1eb510501434e45320",
+    "images": "0360a5e5b9aa2df629b23ce38decb0bf9270fbe914d8556745add19495c55c7e"
+  },
+  "hang61d": {
+    "audit.cjs": "e69076088c7c1b405bd7a46cf3987e32326fe84ea13eeec3e0d10e029aae270a",
+    "audit.js": "37ed6995be9507a245ca0048edda63a532eb75464a12cfcaca996a6b3ed54cba",
+    "review/served.json": "c15e7fc7e9abfdaabcc06badc29fa982213bf4c3f752558eb791f20f29505c0e",
+    "review/rows.jsonl": "049e30c6ceac3bf0eae0c9b2065bc877d87f8e5b400e5d1b672654d0163fc77c",
+    "images": "9bc563e018193d2c38fc152c127a12cf1f8d79565006ce2d4244843e3dfef5b1"
+  },
+  "hang61fit62e": {
+    "audit.cjs": "1c1e143518155ca0393e29737fbc6e955d5e145da92f645fa78a014bfdb1f250",
+    "audit.js": "1a1cc53e5c22fd398f60bc6a7ad0d41e84a7875565d981ef30a5c63cac3ebf40",
+    "review/served.json": "083b1dec17507342277a6342e2277a76d4525d6372a51ce9f4d42a5f97b5e45a",
+    "review/rows.jsonl": "1106e3c19c0cbe72c9ec799b1bdf0f04fd5c1ec79b2bde365f7f2df03e70de90",
+    "images": "ddd9fa74d6892885459b638d5cc81bc2257482a804e5507c0e83c34d789bd3f4"
+  },
+  "hang61fit63c": {
+    "audit.cjs": "6d60ea8534b69c4ae455e6d2377a61d65b400be80c7be062ce1ac6a947f4fb5d",
+    "audit.js": "854b3b87bb252adb2c2be721022168d5638ecc5254aab0eb406de6f39100a2f1",
+    "review/served.json": "9729c6b0e8f3a0c318fbe5e081a7f109df020dc61e89bf604ac31d9517221951",
+    "review/rows.jsonl": "c16126bc924435ea9e9663bdae93e2bdc8c183d43fab66ffe44e6f145789529e",
+    "images": "30de64c6154bb49c073554ad769a6b5904c88de4f4d0dfadf2f63213e7165f15"
+  }
+}

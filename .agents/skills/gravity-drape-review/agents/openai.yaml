@@ -1,4 +1,4 @@
 interface:
   display_name: "Gravity Drape Review"
-  short_description: "Check free sleeve motion, fold timing and cloth quantity"
-  default_prompt: "Use $gravity-drape-review to check a sleeve through descent, lift and settling in the fitting room."
+  short_description: "Check sleeve self-contact, cuff length and fabric area"
+  default_prompt: "Use $gravity-drape-review to verify continuous sleeve drape, self-contact, cuff arcs and whole-pattern area through bends and wrap."

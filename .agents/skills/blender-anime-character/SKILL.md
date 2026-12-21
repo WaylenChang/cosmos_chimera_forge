@@ -29,6 +29,8 @@ For [hair and insignia](references/targeted-repairs.md#hair-and-insignia) compar
 
 ## Skin and wardrobe
 
+Before fitting, trace the sheet from neckline to waist. Record which edges meet, where they separate, which layer shows through and where each stripe ends. Distinguish exposed skin from an underlayer. Recheck the same landmarks in the final camera. Use [garment openings and harnesses](../astra-fitting-audit/SKILL.md#visible-surfaces) for topology and support.
+
 For [Astra outfit changes](../astra-fitting-audit/SKILL.md#distinguish-skeleton-skin-and-equipment), preserve the approved body and motion. Separate visibility, grip and garment deformation. Compare the same frame with the pack off, then on. For collapsing joints follow [knee volume](../astra-fitting-audit/SKILL.md#knee-volume). For displaced hems and trim verify bind cross-sections and the actual moving owner before editing weights.
 
 Fit the uncovered proportions before moving a collar, headset or hood. Check surface landmarks separately from joint lengths and edge strain. Trace the visible mesh after clothing changes. See [fitting failures](../../../docs/pipeline/characters/astra40b-lessons.md#separate-geometry-from-animation).
