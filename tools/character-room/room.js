@@ -319,10 +319,20 @@
  };
  localSources=items();
  const id=(k,s)=>'local:chr_protagonist_'+k+':motion39'+s.toLowerCase();
- const restoreRoomView=restoreView;
- restoreView=key=>{
-  restoreRoomView(key);
-  if(!asset&&key.endsWith(':astra_fit'))state.motion=defaults.motion;
+ const clipKey=name=>[...asset.actualClips].find(([,clip])=>clip.name===name)?.[0];
+ const buildRoomViews=buildViews;
+ buildViews=()=>{
+  // Resolve the session choice against the new model before its first frame.
+  if(asset&&!views.length&&!window.inFitting&&(sharedAction||currentKey.endsWith(':astra_fit'))){
+   const motion=sharedAction?.type==='clip'?clipKey(sharedAction.value):
+    sharedAction?.type==='motion'?sharedAction.value:defaults.motion;
+   if(asset.clips[motion]||asset.actualClips.has(motion)||motion==='quad')state.motion=motion;
+   else{
+    if(asset.clips[defaults.motion])state.motion=defaults.motion;
+    $('info').textContent='此角色沒有先前選取的動作';
+   }
+  }
+  return buildRoomViews();
  };
  window.enterRoom=k=>{
   window.inFitting=true;currentKey=id(k,lod.value);
@@ -507,7 +517,7 @@
   if(selection?.type==='row')await window.tryMotion(selection.value);
   else if(selection?.type==='motion')selectMotion(selection.value);
   else if(selection?.type==='clip'){
-   const key=[...asset.actualClips.keys()].find(k=>k.slice(k.indexOf(':',5)+1)===selection.value);
+   const key=clipKey(selection.value);
    if(key)selectMotion(key);
    else $('info').textContent='此角色沒有先前選取的動作';
   }
