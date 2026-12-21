@@ -1,6 +1,7 @@
 "use strict";
 (()=>{
  const hero=$('hero'), lod=$('lod'), rack=$('rack'), lab=$('lab');
+ defaults.motion='walk';
  document.title='角色動作試裝室';
  lab.querySelector('small').remove();
  $('rev').hidden=true;
@@ -318,9 +319,14 @@
  };
  localSources=items();
  const id=(k,s)=>'local:chr_protagonist_'+k+':motion39'+s.toLowerCase();
+ const restoreRoomView=restoreView;
+ restoreView=key=>{
+  restoreRoomView(key);
+  if(!asset&&key.endsWith(':astra_fit'))state.motion=defaults.motion;
+ };
  window.enterRoom=k=>{
   window.inFitting=true;currentKey=id(k,lod.value);
-  restoreView(currentKey);state.motion='idle';
+  restoreView(currentKey);state.motion=defaults.motion;
   if(sharedControls)Object.assign(state,sharedControls);
   selectedSubject='chr_protagonist_'+k;updateVersions();
   baseReferences=localReferences({references:references(k)},39);const revision=++fileRevision;useLocalImages([]);
@@ -495,7 +501,7 @@
  };
  const start=window.openRoom;
  window.openRoom=async()=>{
-  const selection=sharedAction;
+  const selection=sharedAction||{type:'motion',value:defaults.motion};
   if(asset)sharedControls={part:state.part,layer:state.layer,orbit:state.orbit};
   await start();
   if(selection?.type==='row')await window.tryMotion(selection.value);
