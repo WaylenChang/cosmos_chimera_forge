@@ -1,6 +1,25 @@
-# Motion 36 evidence and recovery
+# Character motion evidence and recovery
 
 For independent static work, follow [input isolation](static-fitting.md#independent-art). The recovery steps below apply to existing assets and motion evidence. For local Astra derivatives use the [fitting handoff](static-fitting.md#local-studies) and [40b transfer lessons](astra40b-lessons.md).
+
+## HTML playback
+
+Resolve the action in [MEMORY.md](../../../MEMORY.md). For current timing use [live cloth decisions](live-cloth.md#performance-decisions) and the [playback audit](../../../.agents/skills/character-playback-audit/SKILL.md). [105 recovery](playback105.md#resume) belongs to the earlier solver. Keep the [93–96 clock and timing controls](playback96.md), [97 collision kernels and timeout failures](playback97.md) and [98–100 solver and preview experiments](playback100.md) as history. Preserve the unresolved [92 contact findings](silk92.md). A parity pass can reproduce existing defects.
+
+## Amemori secondary motion
+
+Use [current working copies](../../../MEMORY.md#amemori-working-copies) for 414–428, including the [equipment rollback](live-cloth.md#equipment-rollback) and [sleeve regression cases](live-cloth.md#sleeve-regressions). Keep the following earlier evidence available.
+
+For 155 use `python -B tools/acg-character/resume_drape155.py --live`. Preserve the soft bends in 154 and check both tips for outward lean. Limit collision review to sleeves against arms. For 105 use `python -B tools/acg-character/resume_live105.py`.
+
+### Early sleeve controls
+
+- **Historical sleeve guidance.** See [58q](tailor58.md) for run and [57p](tailor57.md) for idle and walk. The 58q room includes both unchanged 57p clips. Reject the 57p run. Both candidates are local, pack off, pending visual review. Run `python -B tools/acg-character/verify_sleeve58.py` from the root. Add `--live` only for 58q on 18456.
+- **Sleeve corrections.** Preserve the authored swing and fabric area. Fix self-crossings and cuff shrinkage together. The user saw a detached hem despite joined seams. Keep one continuous fall under gravity, hand acceleration and tension. [56g](tailor56.md) supplies loaded paths and motion history. Keep [55b](tailor55.md) for continuity and [54d](tailor54.md) for acceleration.
+- **Amemori T cycle.** [53](tailor53.md) remains a separate study. Run `python -B tools/acg-character/verify_sleeve53.py`. Preserve the [confirmed opening](tailor43.md) and each style's front cut. Keep wider arm endpoints exclusive to the study. The user requested gait transfer. Neither study has visual approval.
+- **Historical gait control.** [Tailor 39](tailor39.md) is the early walking and running reference. Verify with `python -B tools/acg-character/resume_tailor.py --live`. [40](tailor40.md) was rejected. Keep studies separate from the selected Release and Paint reference.
+
+## Motion 36 recovery
 
 ## Restore the right inputs
 

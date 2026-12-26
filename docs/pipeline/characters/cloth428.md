@@ -1,0 +1,9 @@
+# Amemori 428 shoulder fit
+
+[Walk](http://127.0.0.1:19240/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait=walk) · [427 control](cloth427.md) · [Comparison](../../../Art/_incoming/astraArt18/fitting/cloth428/match1798257464017554900/shoulders.png)
+
+Local trial c3ebc5be on the unchanged 5867ebc7 model. Release 326 remains selected. The last contact projection in 427 pushes adjacent yarns to the padded upper arm while pin423 restores the seam inside that radius. The painted bands follow this ridge. shoulder428.h fits a quadratic transition and smooths across the two walls after contact, before lining. It relaxes the proxy near the anchors. Deeply buried pins fade back to 427 by radial distance (20–27 mm). The unsupported closer fit in 508f8118 increased forge arm records from 5889 to 7658 and was rejected.
+
+From `tools/acg-character` run `python -B stage428.py` to verify. Use `--serve` only if the room is stopped. Run `python -B check428.py full` then `python -B check428.py 428 full` with the same idle CDP 19383. Run `python -B compare428.py match1798257377009323600 match1798257464017554900` for the recorded pair (60.56 and 56.52 seconds). Both sides, row zero, column 0 to 3 median chord in mm went from 36.06 to 16.04 walking, 24.20 to 12.44 running and 28.01 to 11.58 climbing. This is a local shape indicator, not air clearance. No sampled arm hits in these 105 poses. Forge retained identical hits over 25 poses. Sampled pins, cuff positions and bone hashes matched throughout. `python -B check428.py 428 mount` checked wardrobe remount and edge colors in match1798257530246951600.
+
+Closeups still show a slight white rim and shading change at the crown. Forge remains folded. No all-action, swept contact, area preservation, runtime throughput or export acceptance.

@@ -13,6 +13,10 @@ Choose one path before inspecting assets.
 - **Fitting prototype** — Use the [Astra audit](../astra-fitting-audit/SKILL.md) on sealed derivatives. Test each uncovered body before transferring techniques. Preserve design, scale and facial controls. Resolve the pose-specific control in [MEMORY.md](../../../MEMORY.md). Track the approved feature independently of the remaining silhouette and contacts.
 - **Existing production asset** — [Resolve matching Drive inputs](../../../docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Keep review inputs read-only. Use approved designs and specifications. Exclude key art and its derivatives.
 
+## Surface artwork
+
+For an apparently floating band, distinguish a separate draw from a ridge or fold in the painted support. For stripes, insignia or a broader decoration audit, trace the [support and artwork](references/targeted-repairs.md#surface-artwork) from source through export and runtime. Paint flat color on the support's own triangles. Preserve relief that changes the silhouette or moves independently. Confirm wardrobe switching and motion before reporting coverage.
+
 <a id="&#25353;&#20219;&#21209;&#36984;&#35712;"></a>
 ## Select the workflow
 

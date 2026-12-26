@@ -24,6 +24,8 @@ Record object, target side, acting hand, trial and contact time. Do not infer do
 <a id="&#25345;&#29289;&#33287;&#36681;&#22580;"></a>
 ## Held objects and transitions
 
+Start with [whole-body motion and reference coverage](../../blender-game-motion-extended/SKILL.md#equipped-action-review). Keep per-action evidence tied to its actual player and loadout.
+
 1. Read [human operation and loads](human-tool-motion.md). For three-character requests cover Roen, Yeh Chengxi and Amemori Sumiha on main and LOD1. When delegated, assign independent character directories, freeze changes and rerun the shared integration. Preserve Arcane-style bodies, Genshin-style faces and personality-specific palettes without forcing strong complementary colors.
 2. Use Drive `procedural_gear_tryon` and `field_tools` geometry. Pair life skills with project creatures or moves. Mount in a disposable preview only. Never write demo equipment to the character, adopted version or player save. For two-handed actions both hands grip separate zones on one object with no shield. Exercise dual attacks independently and weapon plus shield with the correct handle or arm strap.
 3. Calibrate local axes and neutral poses separately. Measure wrist flexion, deviation and twist relative to the forearm under load. Let the forearm pronate and supinate. Share reach with elbow, shoulder, torso and stance. Test combined extremes and angular velocity. Never stretch bones, force the wrist or detach the tool to hide an unreachable target.

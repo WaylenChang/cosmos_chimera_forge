@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Playback Audit"
+  short_description: "Audit live cloth timing, worker and parity evidence"
+  default_prompt: "Use $character-playback-audit to check current physics ticks, pacing, and parity in a fitted character room."
