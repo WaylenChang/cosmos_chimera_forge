@@ -25,6 +25,7 @@ Read only the references relevant to the change. Choose the implementation freel
 - Existing appearance — [Production](references/character-production.md), [approved rendering](../../../docs/pipeline/characters/static-fitting.md#character-rendering), [legacy Style05 comparison](references/head-and-expressions.md), [remake](references/remake.md) or [local regression](references/character-fit.md).
 - Body and wardrobe — [Fitting](references/body-motion-fitting.md), [weights](references/body-and-wardrobe.md), [material response](references/motion-and-clearance.md). Anatomy references live in Drive `pipeline/blender-anime-character/reference-library/README.md`.
 - Local face, crown flow, headgear, sleeve insignia, cuffs or technique transfer — [Targeted repairs](references/targeted-repairs.md).
+- Face and gesture controls — [Live2D correspondence and 3D layer ownership](../character-room-review/SKILL.md#expressions-and-social-layers). Verify the mounted meshes and authored gestures independently.
 - Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For integrated playback use [room review](../character-room-review/SKILL.md).
 
 ## Visual reference checks

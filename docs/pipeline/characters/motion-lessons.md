@@ -4,7 +4,7 @@ For independent static work, follow [input isolation](static-fitting.md#independ
 
 ## HTML playback
 
-Resolve the action in [MEMORY.md](../../../MEMORY.md). For current timing use [live cloth decisions](live-cloth.md#performance-decisions) and the [playback audit](../../../.agents/skills/character-playback-audit/SKILL.md). [105 recovery](playback105.md#resume) belongs to the earlier solver. Keep the [93–96 clock and timing controls](playback96.md), [97 collision kernels and timeout failures](playback97.md) and [98–100 solver and preview experiments](playback100.md) as history. Preserve the unresolved [92 contact findings](silk92.md). A parity pass can reproduce existing defects.
+Resolve the action in [MEMORY.md](../../../MEMORY.md). For equipped branches, preset playback, cold starts and the 811 social layer, use [equipped lessons](equipped-lessons.md). For the 414–428 timing series use [live cloth decisions](live-cloth.md#performance-decisions) and the [playback audit](../../../.agents/skills/character-playback-audit/SKILL.md). [105 recovery](playback105.md#resume) belongs to the earlier solver. Keep the [93–96 clock and timing controls](playback96.md), [97 collision kernels and timeout failures](playback97.md) and [98–100 solver and preview experiments](playback100.md) as history. Preserve the unresolved [92 contact findings](silk92.md). A parity pass can reproduce existing defects.
 
 ## Amemori secondary motion
 

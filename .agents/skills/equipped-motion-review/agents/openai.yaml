@@ -1,0 +1,4 @@
+interface:
+  display_name: "Equipped Motion Review"
+  short_description: "Review weapon motion, grip, impact and attack branches"
+  default_prompt: "Use $equipped-motion-review to check an equipped attack from movement entry through recovery."

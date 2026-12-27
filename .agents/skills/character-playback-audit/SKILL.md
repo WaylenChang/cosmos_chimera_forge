@@ -31,6 +31,21 @@ For the Amemori [time415](../../../tools/acg-character/time415.py) protocol use 
 
 Report **interval**, **pacing** and **repeatability** separately. Give median, p95, worst fresh-frame gap, peak debt, recovery and gaps above two ticks. Preserve first failures alongside repeats. Count zero-time redraws separately for [live gait switches](../blender-game-motion-extended/SKILL.md#gait-transitions). Even when average throughput recovers, report any strict failure, long pause or incomplete blend. These are viewer renders, not display scanout.
 
+## Continuous weapon playback
+
+For the [812 recorder](../../../tools/acg-character/motion812_check.cjs) and compatible successors retain first-pose latency and start at live tick zero. Prepare shaders, bindings and pools on disposable actors. Clear their ownership and give the live actor fresh physics. Confirm the requested preset actually plays in order. Keep diagnostic stepping, parity, capture and real time separate.
+
+- Use submissions 0–726 and 96–726 for cold and warm measurements. Each window needs at least 20 s, 30 ≤ FPS < 30.09, endpoint debts below one tick and growth ≤ 1 ms. Require consecutive paints, body and all three completion counters with unchanged initialization, valid draws and no errors. Both windows must pass and no cold gap may exceed two ticks. Keep repeat runs separate.
+- Trace a stall from input through pose sample, last matching worker completion, render entry and submission. Capture scheduling and CPU activity during the incident. Waiting includes preemption. Avoid attributing the whole delay to solver computation. Compare both orders at similar load. Preserve the original collisions, steps, surface detail and history.
+- Compare ordered and named mesh results separately when traversal changes. Check unique identities, transforms, bones and geometry before reporting equivalence. Retain raw mismatches and test pixels separately. See [failed alternatives](../../../docs/pipeline/characters/equipped-lessons.md#playback-failures).
+
+From the repository root, run [audit_submissions.py](scripts/audit_submissions.py) on a single-stage review directory containing `review.json`. Use the stage itself for 812 and its batch subdirectory for 813–815. Diagnostic entries without timing fields are excluded. Pass the expected number of timed runs to catch partial batches. Exit 0 means every recorded interval passed, 1 means timing failed, 2 means evidence was inconsistent or unavailable. Verify launch coverage separately with the owning stage.
+
+```powershell
+python -B -X utf8 .agents/skills/character-playback-audit/scripts/audit_submissions.py Art/_incoming/motion815/815f/timing --expected 8
+python -B -X utf8 .agents/skills/character-playback-audit/scripts/audit_submissions.py Art/_incoming/motion815/815f/isolated --expected 2
+```
+
 ## Recheck saved runs
 
 From the repository root use Python 3.11+ and [audit_playback.py](scripts/audit_playback.py) for saved 419–428 rooms. It checks the current local manifest, served hashes, default 414 outfit, raw ticks and matching timing summaries. It does not start a room. The supported clips are walk, run, climb, get-up and axe dash. For 427/428, expect four fewer draws and 14,720 fewer triangles after cuff conversion. Confirm each new clip against its own render. Only the 427 live switch interval has been measured for this painted topology. Other draw counts are predictions from the same mesh change. The older climb assertion in `time415.py` predates this change. Keep unknown layouts separate.

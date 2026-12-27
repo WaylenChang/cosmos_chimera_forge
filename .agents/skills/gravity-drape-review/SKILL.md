@@ -24,6 +24,10 @@ description: Diagnose garment motion across actions, including sleeve rotation, 
 3. Compare each cut, wall and pose. Record added and removed contact identities by limb and cloth triangle on matching topology. Report newly affected pieces and the worst increases even when totals fall. Match dressed fixed and moving views using [room capture checks](../character-room-review/SKILL.md#bounded-captures-and-cleanup).
 4. Distinguish sample improvements, persistent defects and untested motion. A sparse one-shot replay cannot certify continuous clearance, natural swing, wrap, remount or real-time performance. Keep promotion gates separate.
 
+### Fast turns and resets
+
+At a reported snap, replay from entry and log per-tick seam displacement, support rotations, reset reason, velocity history and worker completion on both sides. Distinguish a real seek or remount from fast continuous travel. In [808B](../../../docs/pipeline/characters/motion808.md) a forward flip crossed the teleport threshold every loop. Compare the unaffected wall, strain and contact before and after a substep change. Preserve history through genuine continuous motion. A reset fix alone cannot establish smooth playback.
+
 ### Shared solver checks
 
 1. Pin the model, player, original cut, default outfit and clock. Compare complete matched actions from the same initial state. Use the [Amemori handoff](../../../docs/pipeline/characters/shared-cloth.md) for the study-specific tools and rejected branches.

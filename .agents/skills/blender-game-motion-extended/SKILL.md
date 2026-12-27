@@ -1,11 +1,20 @@
 ---
 name: blender-game-motion-extended
-description: Build and verify game motion, retargeting, tool contact, interrupted transitions and secondary motion for cloth, sleeves, straps and hanging accessories.
+description: Plan and verify playable character animation for social interactions, life skills, traversal and combat. Trace Unity clip selection, retargeting, body self-contact, tool use, interrupted transitions and fixed-step secondary motion for cloth and accessories.
 ---
 
 # Game motion
 
 For [fitting copies](../../../docs/pipeline/characters/static-fitting.md#integration-checks), retain the sealed art. Verify each recipient's scale, joint centers, bind pose and garment response before reusing a donor rig. Test uncovered bodies separately when available. Record missing coverage and never require reciprocal technique transfer.
+
+## Gameplay motion
+
+For AGC or ACG playable characters, open the [gameplay motion plan](../../../docs/pipeline/characters/gameplay-motion-plan.md) for the current task, candidate IDs and scenario checks. Follow an explicit request for a particular action or phase. For isolated fitting or cloth work use the relevant sections below.
+
+- Trace one player input through the game state, requested ID, resolved asset or fallback, pose, contact event, gameplay outcome and return to control. Distinguish available references, exported tracks, selectable states and observed gameplay. Diagnose selection, retargeting, timing or contact before authoring another clip.
+- Assign one owner for world travel and heading, each occupied hand, held object and irreversible result. Use a masked gesture only when the underlying stance remains compatible. Reserve full-body motion for weight transfer. Apply reach and gaze corrections from the evaluated pose and release them on interruption.
+- For a new take, check [source mapping](../blender-anime-character/references/motion-source-coverage.md#source-mapping) and compare the reference, baseline and trial at preparation, contact, follow-through and recovery. Use frame-specific notes from actual play. Test both sides of the event, repeat input and interrupt the return. A preview or helper metric alone cannot establish game acceptance.
+- Record evidence and the next bounded task in the [handoff](../../../docs/pipeline/characters/gameplay-motion-plan.md#handoff). Keep planning, local experiments, game integration and adoption separate.
 
 ## Retargeting evidence
 
@@ -14,6 +23,8 @@ Compare actual exported channel targets, interpolation, key times and values aga
 Trace donor tracks through parent space, bind transforms and actual weights. Check both hands with props off. Measure each fingertip in palm space on every skin. Restore the underlying animation after contact. Review [transfer failures](../../../docs/pipeline/characters/astra40b-lessons.md#trace-the-deformation).
 
 ## Equipped action review
+
+For Amemori weapon design and changes use [equipped motion review](../equipped-motion-review/SKILL.md) for source reconstruction, grip, impact, shared movement, exchanges and interruptions. For facial or gesture layers check [social controls](../character-room-review/SKILL.md#expressions-and-social-layers).
 
 Map game contracts to mounted actions. Label variants, exercises, substitute tools and missing equipment. Verify the actual mesh, working end, grip zones, hand assignment and release event. Test direct launch as well as selection after another action.
 
