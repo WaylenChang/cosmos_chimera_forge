@@ -23,7 +23,7 @@ const LEGACY_CREATURE_IDS = [
   'atk_melee_front', 'atk_melee_sweep', 'atk_melee_burst', 'atk_ranged_line',
   'atk_ranged_cone', 'atk_ranged_arc', 'sup_self', 'sup_ally', 'field_deploy',
   'petted', 'summon_appear', 'recall_vanish', 'capture_struggle',
-  'overload_enter', 'overload_exit', 'hatch', 'victory'
+  'overload_enter', 'overload_exit', 'victory'
 ];
 
 function extractGetClipCategory() {
@@ -36,7 +36,7 @@ function extractGetClipCategory() {
 }
 
 test('ACTIONS preserves all legacy clip IDs and expands character & creature sets', () => {
-  assert.equal(C.version, '2.18.0');
+  assert.equal(C.version, '2.19.0');
   const chrIds = C.ACTIONS.character.map(a => a.id);
   const crIds = C.ACTIONS.creature.map(a => a.id);
 
@@ -55,7 +55,11 @@ test('ACTIONS preserves all legacy clip IDs and expands character & creature set
   }
   for (const id of ['crouch_move', 'crouch_roll', 'crouch_jump', 'crouch_block']) {
     assert.ok(chrIds.includes(id), `missing v2.15 crouch character clip: ${id}`);
-    assert.ok(crIds.includes(id), `missing v2.15 crouch creature clip: ${id}`);
+  }
+  const unusedCrIds = new Set(C.ACTIONS.creature.filter(a => a.unused).map(a => a.id));
+  for (const id of ['crouch_move', 'crouch_roll', 'crouch_jump', 'crouch_block', 'jump', 'hatch', 'atk_melee_front_r', 'atk_ranged_line_l']) {
+    assert.ok(crIds.includes(id), `legacy creature clip should be preserved: ${id}`);
+    assert.ok(unusedCrIds.has(id), `unused creature clip should be marked unused: ${id}`);
   }
   for (const id of ['dive_idle', 'dive_move', 'fly_idle', 'fly_move', 'climb_idle', 'climb_move']) {
     assert.ok(chrIds.includes(id), `missing v2.16 traversal character clip: ${id}`);
@@ -65,8 +69,12 @@ test('ACTIONS preserves all legacy clip IDs and expands character & creature set
   for (const id of ['wpn_unarmed_fist_idle', 'atk_unarmed_fist_front', 'atk_sword_shield_guard_front', 'wpn_cannon_2h_idle']) {
     assert.ok(chrIds.includes(id), `missing v2.17 weapon group clip: ${id}`);
   }
-  assert.equal(chrIds.length, 151);
+  for (const id of ['roll_dodge_backward', 'roll_dodge_left', 'roll_dodge_right', 'jump_forward', 'jump_backward', 'jump_left', 'jump_right']) {
+    assert.ok(chrIds.includes(id), `missing v2.19 directional jump/roll clip: ${id}`);
+  }
+  assert.equal(chrIds.length, 158);
   assert.equal(crIds.length, 69);
+  assert.equal(C.ACTIONS.creature.filter(a => !a.unused).length, 51);
   assert.equal(C.BODY_PLANS.length, 21);
   assert.equal(C.SKELETON_SPECS.character.animator_parameters.length, 17);
   assert.equal(C.WEAPON_ANIM_GROUPS.length, 10);
@@ -135,10 +143,10 @@ test('creature-model-rig filters clips by allowed grip_mode and includes virtual
   assert.match(dualPrompt, /技能仍由宙獸本體發出/);
   assert.match(dualPrompt, /Socket_Weapon_R/);
   assert.match(dualPrompt, /Socket_Weapon_L/);
-  assert.match(dualPrompt, /cr_adult_atk_melee_front_r/);
-  assert.match(dualPrompt, /cr_adult_atk_ranged_line_l/);
-  assert.doesNotMatch(dualPrompt, /`cr_adult_atk_melee_front`/);
-  assert.doesNotMatch(dualPrompt, /`cr_adult_atk_ranged_line`/);
+  assert.match(dualPrompt, /cr_adult_atk_melee_front`/);
+  assert.match(dualPrompt, /cr_adult_atk_ranged_line`/);
+  assert.doesNotMatch(dualPrompt, /cr_adult_atk_melee_front_r/);
+  assert.doesNotMatch(dualPrompt, /cr_adult_atk_ranged_line_l/);
 
   const shieldRangedOnly = task.build({
     header: '[COSMIMERA-TASK]',
@@ -154,12 +162,9 @@ test('creature-model-rig filters clips by allowed grip_mode and includes virtual
   assert.doesNotMatch(shieldRangedOnly, /_atk_ranged_line_r/);
   assert.match(shieldRangedOnly, /cr_juvenile_follow_idle/);
   assert.match(shieldRangedOnly, /cr_juvenile_boss_summon_follower/);
-  assert.match(shieldRangedOnly, /cr_juvenile_crouch_move/);
-  assert.match(shieldRangedOnly, /cr_juvenile_crouch_roll/);
-  assert.match(shieldRangedOnly, /cr_juvenile_crouch_jump/);
-  assert.match(shieldRangedOnly, /cr_juvenile_crouch_block/);
-  assert.match(shieldRangedOnly, /蹲下與起身銜接規範/);
-  assert.match(shieldRangedOnly, /先站立回歸站姿/);
+  assert.doesNotMatch(shieldRangedOnly, /cr_juvenile_crouch_move/);
+  assert.doesNotMatch(shieldRangedOnly, /cr_juvenile_jump`/);
+  assert.match(shieldRangedOnly, /宙獸無蹲下與跳躍動作/);
 });
 
 test('character-model-rig emits 7-slot sockets and filters clips by grip_mode', () => {
@@ -245,13 +250,13 @@ test('Data character-anims and creature-grip-anims JSON match catalog.js v2.18.0
 
   assert.equal(crAnims.length, 3);
   const crCatalogIds = new Set(C.ACTIONS.creature.map(a => a.id));
-  const requiredNew = ['follow_idle', 'follow_dash', 'link_channel', 'relay_enter', 'boss_moveset_switch', 'boss_summon_follower', 'climb', 'hatch_emerge', ...crouchIds];
+  const requiredNew = ['follow_idle', 'follow_dash', 'link_channel', 'relay_enter', 'boss_moveset_switch', 'boss_summon_follower', 'climb', 'hatch_emerge'];
   for (const entry of crAnims) {
     assert.equal(entry.rig_type, 'unity_generic');
     assert.equal(entry.max_bones, 120);
     assert.equal(entry.egg_alignment_socket, 'Socket_EggCore');
     assert.equal(entry.body_plans.length, 21);
-    assert.match(entry.pose_rules.crouch_rule, /先回歸站立姿態/);
+    assert.match(entry.pose_rules.crouch_rule, /無蹲下與跳躍動作/);
     assert.match(entry.pose_rules.hatch_rule, /hatch_emerge/);
     const clipIds = new Set(entry.clips.map(c => c.action_id));
     for (const req of requiredNew) {

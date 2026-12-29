@@ -490,7 +490,7 @@
 
         const picked = o.actions_creature || [];
         const clipLines = C.ACTIONS.creature.filter(a => {
-          if (!picked.includes(a.id)) return false;
+          if (a.unused || !picked.includes(a.id)) return false;
           if (!batch) {
             if (a.grips && !a.grips.includes(gripMode)) return false;
             if (allowedDist !== "all" && a.dist && a.dist !== allowedDist) return false;
@@ -516,10 +516,10 @@
           "- **虛擬大手與追隨者／BOSS 主控規範**：",
           `  - ${C.GRIP_MODES?.virtual_hand_rule || "裝備已全部改為角色專屬，宙獸不再穿戴裝備；技能仍由宙獸本體發出（Socket_Front／Socket_Mouth／Socket_Core_FX），宙獸本體模型與骨架動畫不繪製、不包含任何武器、盾牌或虛擬大手。"}`,
           "  - 追隨者與 BOSS 主控動作：含 `follow_idle`（護衛待機）、`follow_dash`（跟進補位）、`link_channel`（共鳴供招）、`relay_enter`（車輪戰輪替上場）、`boss_moveset_switch`（BOSS 主控切換招式組）、`boss_summon_follower`（BOSS 號召追隨者），完整規格見 `Data/creature-grip-anims/creature-grip-anims.json`（`cosmimera-creature-grip-anim/1`）。",
-          "  - **蹲下與起身銜接規範**：蹲下狀態提供 `crouch_move`、`crouch_roll`、`crouch_jump`、`crouch_block`（維持無武器本體與 `Socket_Weapon_R`/`L` 空掛點安全間距）；蹲下時發動攻擊、輔助／場地／生活能力、或與道具／投擲／捕獲等互動動作銜接時，必須先站立回歸站姿再執行標準站立 clip，不另製作獨立蹲下攻擊或互動動畫。",
-          "  - **立體移動與破殼孵化規範**：包含攀爬 `climb`（32f，依 `body_plan` 對應肢體／吸盤／觸手攀附岩壁）及破殼登場 `hatch_emerge`（210f／7 秒，對齊 `Socket_EggCore` 從蛋內蜷曲姿態破殼展開；並保留既有 `hatch` 相容鍵）。",
+          "  - **純粹本體動作規範**：宙獸無蹲下與跳躍動作，亦不持握雙手或雙持交替武器；所有型態共用統一本體攻擊 clip（無 `_r`/`_l` 交替），完整規格見 `Data/creature-grip-anims/creature-grip-anims.json`（`cosmimera-creature-grip-anim/1`）。",
+          "  - **立體移動與破殼孵化規範**：包含攀爬 `climb`（32f，依 `body_plan` 對應肢體／吸盤／觸手攀附岩壁）及破殼登場 `hatch_emerge`（210f／7 秒，對齊 `Socket_EggCore` 從蛋內蜷曲姿態破殼展開）。",
           batch
-            ? "- **持有組合追蹤（批量）**：依各宙獸已定案之 `grip_mode`（`two_handed`／`dual_wield`／`one_hand_shield`）過濾對應 clip（僅 `dual_wield` 需拆 `_r`/`_l` 交替動作），勿為不支援的持握方式製作無用動作。"
+            ? "- **持有組合追蹤（批量）**：依各宙獸已定案之 `grip_mode`（`two_handed`／`dual_wield`／`one_hand_shield`）維持對應本體節奏（不拆 `_r`/`_l` 交替動作），勿為不支援的距離製作無用動作。"
             : `- **允許持握組合**：\`${gripMode}\`（${gripInfo?.zh || gripMode}）· 掛點：${gripInfo?.sockets || "Socket_Weapon_R + Socket_Weapon_L"} · 對應動作節奏參考（勿於宙獸內繪製武器）：${weaponAllowLines.join(" ｜ ")}。${gripInfo?.pose || ""}`
         ].join("\n");
 
