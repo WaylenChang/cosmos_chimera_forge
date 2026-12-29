@@ -169,7 +169,7 @@ function createHarness(initialStorage = {}) {
   };
   c.window = c;
   const ctx = vm.createContext(c);
-  for (const file of ['catalog.js', 'tasks.js', 'designed.js', 'pipeline.js', 'model-review.js', 'forge.js']) {
+  for (const file of ['catalog.js', 'tasks.js', 'designed.js', 'pipeline.js', 'model-review.js', 'character-style05.js', 'forge.js']) {
     vm.runInContext(read(file), ctx, { filename: file });
   }
   c.DESIGNED = c.COSMI_DESIGNED.items || [];

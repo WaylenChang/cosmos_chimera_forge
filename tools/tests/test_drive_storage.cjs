@@ -226,10 +226,15 @@ test('production build excludes asset and prompt directories and requires OAuth 
   const builtHtml = fs.readFileSync(path.join(root, '_site/index.html'), 'utf8');
   assert.ok(!names.includes('model-review.css'), 'retired duplicate 3D viewer CSS must not ship');
   assert.doesNotMatch(builtHtml, /model-review\.css/);
-  for (const asset of ['forge.js','drive-storage.js','model-review.js','drive-config.js']) {
+  function checkAsset(html, asset) {
     const digest = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'_site',asset))).digest('hex').slice(0,12);
-    assert.ok(builtHtml.includes(`="${asset}?v=${digest}"`), asset+' must bypass stale Pages cache using its content hash');
+    assert.ok(html.includes(`="${asset}?v=${digest}"`), asset+' must bypass stale Pages cache using its content hash');
   }
+  for (const asset of ['forge.js','drive-storage.js','model-review.js','drive-config.js','character-style05.js']) {
+    checkAsset(builtHtml, asset);
+  }
+  const demo = fs.readFileSync(path.join(root, '_site/character-skill-demo.html'), 'utf8');
+  for (const asset of ['character-viewer.js', 'character-style05.js']) checkAsset(demo, asset);
   fs.rmSync(path.join(root, '_site'), { recursive: true });
 });
 
