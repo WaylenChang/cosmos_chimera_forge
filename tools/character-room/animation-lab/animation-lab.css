@@ -1,0 +1,348 @@
+#rack #tabs39{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.pose-active #comparison,body.pose-active #strip,body.pose-active #info{visibility:hidden;pointer-events:none}
+body.pose-active #rack{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+body.pose-active #rack> :not(#tabs39,#roomPanel3){display:none!important}
+#poseLab[hidden],#roomPanel3[hidden],#poseLab [hidden]{display:none!important}
+#poseLab,#roomPanel3{--accent:#a7e6d6;--line:#32505f;--dim:#a3bbc6;color:#eff9fb;min-width:0;min-height:0}
+#poseLab{grid-area:2/1/4/2;position:relative;z-index:6;display:flex;flex-direction:column;padding:20px 26px;overflow:auto;background:#0b1a24;gap:9px;font:14px/1.4 system-ui}
+#poseLab * ,#roomPanel3 *{box-sizing:border-box}
+#poseLab small,#roomPanel3 small{font:12px/1.5 system-ui;color:var(--dim)}
+#poseLab .weak{color:#ffb274}
+.pl-line,.pl-caption,#roomPanel3>label,#poseLab label:has(select){display:flex;align-items:center;gap:9px}
+.pl-line,.pl-caption{justify-content:space-between}
+#poseLab .pl-heading{border-bottom:1px solid var(--line);padding-bottom:12px}
+#poseLab h2{font:600 22px/1.45 system-ui;margin:0;letter-spacing:.04em}
+#poseLab #pl-group,#pl-picked,#roomPanel3 b,#pl-notice{color:var(--accent)}
+#poseLab button,#poseLab a#pl-source,#rack #roomPanel3 button{display:inline-grid;place-items:center;padding:6px;width:34px;height:34px;border-radius:8px;cursor:pointer;border:1px solid #426473;background:#183342;color:#e5f6fc}
+#poseLab a{color:var(--accent)}
+#poseLab svg,#roomPanel3 svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#poseLab button:hover,#poseLab button[aria-pressed=true],#poseLab a#pl-source:hover,#poseLab #pl-play,#rack #roomPanel3 button:hover{color:#10332f;background:var(--accent)}
+#poseLab button:disabled{opacity:.35;cursor:default}
+#poseLab #pl-star[aria-pressed=true]{background:#ffcb86;color:#523216}
+#pl-star[aria-pressed=true] svg{fill:currentColor}
+#poseLab .pl-meta,#poseLab .pl-legend,#poseLab .pl-controls{justify-content:flex-start}
+#poseLab .pl-meta{font-size:14px}
+#poseLab #pl-source{background:none;border:none;color:#a7e6d6;height:26px;width:26px;padding:3px}
+#pl-quality,#pl-notice,#poseLab label:has(select){margin-left:auto}
+#pl-stage{display:grid;align-items:center;flex:1;min-height:min(20vw,240px)}
+#pl-message{text-align:center;padding:22px;color:var(--dim)}
+#pl-message a{margin-left:12px}
+#pl-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pl-caption{font-size:13px;margin-bottom:7px}
+.pl-box{aspect-ratio:var(--ratio);position:relative;overflow:hidden;cursor:grab;background:#06131c;border-radius:9px;box-shadow:0 0 0 1px #304956;touch-action:none}
+.pl-box:active{cursor:grabbing}
+.pl-grid{background-image:linear-gradient(#29435455 1px,transparent 1px),linear-gradient(90deg,#29435455 1px,transparent 1px);background-size:6.25% 11.111%}
+.pl-surface,.pl-box canvas,.pl-box video{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pl-legend{font-size:12px;color:#56e6c4}
+.pl-legend i{font-style:normal;color:#ffb274}
+#pl-scrub{height:18px;flex:none;position:relative}
+#pl-track,#poseLab #pl-seek{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#pl-track{height:6px;top:6px;border-radius:3px}
+#poseLab #pl-seek{appearance:none;background:transparent;cursor:ew-resize;accent-color:white}
+#poseLab #pl-seek::-webkit-slider-thumb{appearance:none;background:#fff;width:6px;height:17px;border-radius:3px}
+#pl-time{font-variant-numeric:tabular-nums;white-space:nowrap}
+#poseLab select,#roomPanel3 select,#roomPanel3 input[type=search]{border:1px solid #395768;border-radius:7px;background:#193441;color:#e3f5fa;padding:5px 8px;min-width:0;font-size:13px;height:32px}
+.pl-foot{margin-top:5px;padding-top:12px;border-top:1px solid var(--line)}
+#pl-cards{display:flex;overflow:auto;gap:9px;flex:none;padding-bottom:5px;scrollbar-width:thin}
+#pl-cards label{position:relative;cursor:pointer}
+#pl-cards label{display:grid;gap:5px;flex:1 0 164px;padding:11px 12px;color:#e4eff1;border:1px solid #365461;border-radius:9px;background:#122937}
+#pl-cards label:has(input:checked),#pl-cards label:hover{background:#193e43;border-color:var(--accent)}
+#pl-cards strong{font:600 15px/1.5 system-ui}
+#pl-cards span{font-size:12px;color:#a7e6d6}
+#pl-cards label.chosen:after{content:"★";position:absolute;top:8px;right:8px;color:#ffcb86}
+#pl-cards input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#pl-cards label:focus-within{outline:1px solid #abd9fd;outline-offset:-2px}
+#roomPanel3{display:flex;flex-direction:column;gap:9px;flex:1}
+#roomPanel3>label{margin:0;white-space:nowrap;color:#bad2db}
+#roomPanel3>label>*{flex:1}
+#pl-bar{height:5px;width:100%;accent-color:#87ddc5}
+#pl-rows{min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+
+@media(max-width:1000px){
+ #poseLab{padding:12px;gap:6px}.pl-controls{flex-wrap:wrap}#poseLab .pl-heading{flex-wrap:wrap}
+}
+@media(max-width:820px){
+ body.pose-active{grid-template:54px minmax(0,1fr) 226px / minmax(0,1fr)!important}
+ body.pose-active #rack{grid-area:3/1;padding:6px 10px}
+ body.pose-active #tabs39{margin:0 0 5px}
+ #poseLab{grid-area:2/1;gap:6px;padding:10px}
+ #roomPanel3{display:grid;grid-template:32px 32px minmax(0,1fr)/1fr 1fr;gap:5px 10px}
+ #roomPanel3>.pl-line:first-child,#pl-bar{display:none}
+ #roomPanel3>.pl-line{position:absolute;right:12px;bottom:10px;z-index:3;background:#122632}
+ #roomPanel3>.pl-line small{display:none}
+ #roomPanel3>label{min-width:0}
+ #pl-rows{grid-column:1/-1;padding-right:42px}
+ #poseLab h2{font-size:16px}#pl-stage{min-height:calc(28vw + 32px)}
+ .pl-line{gap:5px;flex-wrap:wrap}#poseLab .pl-heading{padding-bottom:5px}
+ #pl-cards label{flex-basis:143px;padding:6px}#pl-cards strong{font-size:13px}
+ #pl-pair{gap:6px}#poseLab .pl-foot small{display:none}
+ #poseLab .pl-controls button{width:28px;height:30px;padding:4px}
+}
+body.pose-active #player,body.pose-active #lab>*{display:none!important}
+body.pose-active #lab:before{content:'動畫測試實驗室';font:600 19px system-ui;letter-spacing:.05em}
+body.pose-active #lab:after{content:'雨森澄葉　/　828C';color:#a7e6d6;font-size:13px}
+#poseLab h2{color:#f1fffe}
+#pl-cards label{scroll-snap-align:start}
+#pl-cards{scroll-snap-type:x proximity}
+#pl-cards .weak{color:#ffba83}
+#pl-cards small{white-space:nowrap}
+#poseLab #pl-cards label{flex-basis:172px}
+@media(max-width:820px){
+ body.pose-active #lab{justify-content:space-between}
+ body.pose-active #lab:before{font-size:16px}
+ #poseLab #pl-cards label{flex-basis:153px}
+ #poseLab #pl-speed{padding:2px;font-size:12px}
+ #poseLab .pl-controls{gap:4px}
+ #poseLab #pl-time{font-size:11px}
+ #poseLab #pl-stage{flex-shrink:0;min-height:calc(28vw + 32px)}
+ #poseLab #pl-stage:has(#pl-message:not([hidden])){min-height:80px}
+}
+#poseLab .pl-foot label{margin-left:0;font-size:13px}
+#poseLab #pl-more{max-width:185px;font-size:12px;height:28px}
+#pl-cards{position:relative}
+#poseLab .pl-foot small{flex:1;text-align:right}
+@media(max-width:820px){#poseLab #pl-more{max-width:160px}}
+
+.pl-trim{margin-left:8px;gap:4px}
+#pl-range{font-variant-numeric:tabular-nums;min-width:36px;text-align:center}
+#poseLab .pl-controls{flex-wrap:wrap}
+@media(max-width:820px){
+ .pl-trim{margin-left:0;order:5}
+ #poseLab .pl-controls label{margin-left:0}
+ #poseLab #pl-time{margin-right:auto}
+}
+
+#pl-review{display:flex;align-items:center;gap:8px;font-size:13px;color:#a9d7d6}
+#pl-review #pl-note{flex:1}
+#poseLab #pl-review button{height:26px;width:29px;padding:3px;flex:none}
+#pl-pair.portrait{width:min(100%,70vh);margin:auto}
+#pl-stage:has(.portrait:not([hidden])){min-height:min(59vw,46vh);flex-shrink:0}
+#poseLab #pl-more{width:clamp(130px,20vw,210px)}
+#poseLab .pl-meta,#pl-review,.pl-controls,.pl-legend,#pl-scrub,.pl-heading,.pl-foot{flex-shrink:0}
+@media(max-height:790px) and (min-width:821px){
+ #poseLab{padding:10px 20px;gap:6px}
+ #poseLab .pl-heading{padding-bottom:7px}
+ #poseLab .pl-foot{margin-top:0;padding-top:6px}
+ #poseLab #pl-cards label{padding:8px 10px;gap:3px}
+}
+@media(max-width:820px){
+ #pl-review{font-size:12px}
+ #poseLab .pl-meta{font-size:12px}
+ #poseLab .pl-meta #pl-quality{margin-left:0}
+}
+#pl-rows [hidden],#roomPanel3 #pl-empty[hidden]{display:none!important}
+#pl-rows{padding-right:5px;scrollbar-gutter:stable}
+#pl-rows summary{cursor:pointer;font-size:13px;line-height:1.55}
+#pl-rows summary::after{content:attr(data-total);color:#aac4ce;font-size:11px;margin-left:6px}
+#pl-rows>details>summary{padding:6px 0;color:var(--accent)}
+#pl-rows>details{border-bottom:1px solid #304955;padding-bottom:4px}
+#pl-rows .weaponRow{padding-left:34px;gap:6px 5px}
+#pl-rows .weaponGrip{padding-bottom:2px}
+#rack #pl-rows button[data-motion]{position:relative;vertical-align:top;padding:0;width:35px;height:34px;flex:none;color:#96e0d4}
+#rack #pl-rows button[data-motion] svg{height:29px;width:29px;stroke-width:1.7;pointer-events:none}
+#rack #pl-rows button .motion-symbol{stroke:#ffd892;stroke-width:2.05}
+#rack #pl-rows button:is([aria-pressed=true],:hover){background:#a7e6d6;color:#10332f;border-color:#acf4ed}
+#rack #pl-rows button:is([aria-pressed=true],:hover) .motion-symbol{stroke:#7b4013}
+#rack #pl-rows button.chosen{border-color:#fbd28b}
+#rack #pl-rows .chosen::after{content:'★';position:absolute;top:-6px;right:-5px;font:11px/15px system-ui;color:#ffdb90;background:#47351f;border-radius:50%;width:15px;height:15px;box-shadow:0 0 0 1px #e0b264;z-index:1}
+#poseLab .pl-window{justify-content:flex-start;flex-shrink:0;flex-wrap:wrap;font-size:12px}
+#poseLab .pl-window label{margin:0}
+#poseLab .pl-window select{font:12px system-ui;height:27px;padding:2px 6px}
+#poseLab #pl-default{width:26px;height:26px;padding:2px}
+#pl-scrub{height:32px;margin:0 8px}
+#pl-track{height:10px;top:11px}
+#poseLab #pl-seek{height:20px;top:6px}
+#poseLab #pl-scrub .bound{position:absolute;margin:0;left:-7px;width:calc(100% + 14px);height:18px;appearance:none;background:none;border:none;pointer-events:none;z-index:2;padding:0}
+#pl-in{top:-1px}#pl-out{bottom:-1px}
+#poseLab .bound::-webkit-slider-thumb{pointer-events:auto;appearance:none;width:14px;height:17px;background:#ffda94;border:1px solid #493616;cursor:ew-resize;border-radius:3px;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+#poseLab #pl-out::-webkit-slider-thumb{transform:rotate(180deg)}
+#poseLab .bound::-moz-range-thumb{pointer-events:auto;width:13px;height:16px;background:#ffda94;cursor:ew-resize}
+#poseLab .bound:focus-visible{outline:1px dashed #ffda94}
+#pl-detail{color:#ffd892;font-size:12px}
+#poseLab #pl-detail button{width:auto;height:24px;font-size:12px;padding:1px 5px;color:#ffda94}
+#poseLab #pl-detail button:hover{color:#10332f}
+#poseLab .pl-legend{flex-wrap:wrap}
+@media(max-width:820px){
+ #poseLab .pl-window small:last-child{display:none}
+ #pl-rows{padding-right:40px}
+ #roomPanel3{grid-template-rows:32px 32px minmax(0,1fr)}
+ #pl-empty{position:absolute;bottom:34px}
+ #poseLab .pl-window select{max-width:175px}
+}
+
+@media(min-width:821px){
+ #poseLab #pl-stage{container-type:size;min-height:218px;flex:1 0 218px}
+ #poseLab #pl-pair{margin:auto;width:min(100%,calc((100cqh - 29px) * var(--ratio) * 2 + 12px))}
+ #poseLab #pl-stage:has(.portrait:not([hidden])){min-height:320px}
+ #poseLab .pl-window{column-gap:7px}
+ #poseLab .pl-legend{margin:0}
+ #poseLab #pl-message{align-self:center}
+}
+@media(min-width:821px) and (max-height:820px){
+ #poseLab{gap:4px}
+ #poseLab .pl-heading{padding-bottom:4px}
+ #poseLab .pl-foot{padding-top:4px}
+ #poseLab #pl-cards label{padding:6px 9px;gap:2px}
+ #poseLab .pl-window{margin-top:-28px;align-self:flex-end}
+ #poseLab .pl-window small:last-child{display:none}
+ #poseLab .pl-legend{min-height:27px;padding-right:370px}
+}
+@media(min-width:821px) and (max-width:1250px){
+ #poseLab .pl-window{margin-top:0;align-self:auto}
+ #poseLab .pl-legend{padding-right:0}
+}
+#pl-rows details[open]>summary{color:#c9fff3}
+#pl-rows summary:hover{text-decoration:underline}
+#rack #roomPanel3 #pl-collapse{height:27px;width:auto;font-size:12px;padding:2px 7px}
+@media(max-width:820px){#pl-collapse{display:none!important}}
+
+#poseLab #pl-models{justify-content:flex-start;flex-wrap:wrap;flex:none;gap:6px 10px}
+#poseLab #pl-models label{font-size:12px;color:#b9cfdb;margin:0;gap:6px}
+#poseLab #pl-models select{height:27px;font-size:12px;padding:0 6px;color:#b5f5e5}
+#poseLab #pl-models #pl-nc{margin-left:auto;color:#ffcf8a}
+@media(max-width:820px){#poseLab #pl-models{gap:3px 8px}#poseLab #pl-models select{max-width:126px}}
+#pl-quick,#pl-markTools{display:flex;align-items:center;gap:4px}
+#poseLab #pl-quick button{display:flex;width:auto;height:28px;gap:5px;padding:0 7px;font-size:13px;font-weight:650;border-radius:6px}
+#poseLab #pl-quick small{font-size:11px;font-variant-numeric:tabular-nums}
+#poseLab #pl-quick button:is(:hover,[aria-pressed=true]) small{color:#124440}
+#poseLab #pl-stats summary{cursor:pointer;font-size:12px;color:var(--accent);padding:4px 0}
+#poseLab #pl-compare{overflow-x:auto;background:#102633;border:1px solid #284557;border-radius:9px;padding:6px 10px;flex:none}
+#pl-compare table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+#pl-compare th{font-weight:500;color:#abc3d0}
+#pl-compare :is(td,th){padding:2px 6px;border-bottom:1px solid #284452}
+#pl-compare :is(td,th):first-child{text-align:left}
+#pl-compare tr.active{background:#1d4d51;color:#c8fff3}
+#poseLab #pl-compare button{width:auto;height:24px;padding:2px 6px;font-size:12px;white-space:nowrap}
+#poseLab #pl-numbers button{background:none;color:#ace6d8;border:none;padding:0}
+#poseLab #pl-numbers button:hover{text-decoration:underline}
+#poseLab #pl-compare .pl-line{justify-content:flex-start;flex-wrap:wrap;margin:5px 0}
+#pl-markTools label{color:#ffe486;font-size:12px;display:flex;align-items:center}
+#poseLab #pl-compare small{font-size:11px}
+@media(max-width:820px){
+ #poseLab #pl-models #pl-nc{margin:0}
+ #poseLab #pl-quick{order:5;flex-basis:100%;gap:3px}
+ #poseLab #pl-quick button{flex:1 1 0;justify-content:center;padding:0 3px;gap:4px;height:25px}
+ #poseLab #pl-compare{padding:4px}
+ #poseLab #pl-stats{margin-left:auto}
+}
+
+#poseLab #pl-flow{color:#deb2ff;border-color:#9968c1}
+#poseLab #pl-flow:hover{color:#201329}
+#poseLab #pl-quick{gap:3px}
+#poseLab #pl-quick button{padding:0 6px}
+#poseLab #pl-compare thead th{background:#102633}
+@media(max-width:820px){
+ #poseLab #pl-quick button{min-width:0;display:flex;flex-direction:column;gap:0;font-size:11px;line-height:13px;height:31px;padding:1px 2px}
+ #poseLab #pl-quick small{font-size:10px;line-height:13px}
+ #pl-compare tr :first-child:is(th,td){position:sticky;left:-4px;background:#102633}
+ #pl-compare tr.active td:first-child{background:#1d4d51}
+}
+
+#poseLab .pl-caption{height:27px;gap:4px}
+#poseLab .pl-mode>div{display:flex;gap:4px}
+#poseLab .pl-mode button,#poseLab #pl-findPose{font-size:12px;width:auto;height:26px;padding:2px 9px;white-space:nowrap}
+#poseLab #pl-camera{width:auto;height:26px;padding:1px 6px;font-size:12px}
+#pl-right:not(.pl-grid){background:radial-gradient(ellipse at 45% 38%,#1c3d50,#091926 85%);user-select:none}
+#pl-right:focus-visible{outline:2px solid #6eead5}
+#pl-spatialView{position:absolute;inset:0}
+#pl-right #pl-axis{width:clamp(40px,15%,70px);height:auto;top:3px;left:4px}
+#pl-strength,#pl-angles{position:absolute;pointer-events:none;font-size:11px;line-height:1.5;background:#071521bb;border-radius:4px;padding:1px 5px}
+#pl-strength{top:7px;right:7px}
+#pl-strength:empty{display:none}
+#pl-angles{bottom:6px;right:7px;font-variant-numeric:tabular-nums}
+#pl-gap{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:7px;font-size:12px}
+#poseLab #pl-spatialHint{color:#a3c4cd}
+#pl-detail:not(:empty):before{content:'2D';color:#a3b6c2;font-size:11px;align-self:center}
+@media(min-width:1000px){
+ #poseLab #pl-pair{width:min(100%,calc((100cqh - 35px) * var(--ratio) * 2 + 12px))}
+ #poseLab #pl-stage:not(:has(.portrait)):not(:has(#pl-message:not([hidden]))){min-height:260px;flex-basis:260px}
+}
+@media(max-width:750px){
+ #poseLab #pl-pair{grid-template-columns:1fr;width:100%;gap:12px}
+ #poseLab #pl-stage:has(#pl-pair:not([hidden])){container-type:normal;height:auto;flex:none}
+}
+#poseLab #pl-methods3{display:flex;gap:6px 9px;align-items:center;flex-wrap:wrap;font-size:12px;flex:none;color:#b9cfdb}
+#poseLab #pl-methods3 button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;width:auto;height:27px;font-size:12px;padding:2px 9px;line-height:1.3}
+#poseLab #pl-methods3 button small{font-variant-numeric:tabular-nums;font-size:11px;color:inherit;opacity:.9}
+#poseLab #pl-methods3 #pl-hand3{border-color:#805179;color:#ffaade}
+#poseLab #pl-methods3 #pl-hand3:hover{background:#522d50;color:white}
+@media(max-width:1100px){#poseLab #pl-methods3>small{display:none}}
+@media(max-width:820px){#poseLab #pl-methods3{gap:4px}#poseLab #pl-methods3 button{font-size:11px;padding:1px 5px;gap:4px}}
+#poseLab #pl-gpu{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;flex:none;color:#b9cfdb;font-size:12px}
+#poseLab #pl-gpu button{display:inline-flex;align-items:center;gap:7px;width:auto;height:27px;padding:2px 9px;font-size:12px}
+#poseLab #pl-gpu button:disabled{opacity:.78;color:#9cb2c4;background:#112433;cursor:default}
+#poseLab #pl-gpu small{color:inherit;font-size:11px}
+#poseLab #pl-gpu #pl-importGPU{border-color:#4c978d}
+#poseLab #pl-gpu a{color:#9ddfd7;text-decoration:none}
+#poseLab #pl-gpu a:hover{text-decoration:underline}
+#poseLab:has(#pl-gpu:not([hidden])) .pl-window{margin-top:0;align-self:auto}
+#poseLab:has(#pl-gpu:not([hidden])) .pl-legend{padding-right:0}
+
+#pl-rows [data-side="L"],#pl-title[data-side="L"]{--side-color:#56e6c4}
+#pl-rows [data-side="R"],#pl-title[data-side="R"]{--side-color:#ffb274}
+#rack #pl-rows button[data-side]::before,#pl-title[data-side]:not([data-side=""])::before{
+ content:attr(data-side);display:inline-block;background:var(--side-color);color:#10232c;
+ font:800 11px/14px system-ui;text-align:center;width:14px;border-radius:4px;box-shadow:0 0 0 1px #10232c
+}
+#rack #pl-rows button[data-side]::before{position:absolute;bottom:0;left:0;pointer-events:none;z-index:1}
+#pl-title[data-side]::before{margin-right:6px;vertical-align:middle}
+
+#poseLab #pl-bone[aria-pressed=true]{background:#78e8d8;color:#103d42}
+#pl-bone[aria-pressed=true] svg{fill:currentColor}
+#rack #pl-rows button.hasBone,#pl-cards label.hasBone{overflow:visible}
+#rack #pl-rows button.hasBone::after,#pl-cards label.hasBone::after{content:'◆';position:absolute;right:0;top:0;background:#123e45;color:#82f5e5;border-radius:6px;font:12px/16px system-ui;padding:0 3px;z-index:2}
+#rack #pl-rows button.hasBone.chosen::after,#pl-cards label.hasBone.chosen::after{content:'★ ◆';width:auto;white-space:nowrap;background:linear-gradient(90deg,#47351f 50%,#123e45 50%);color:#82f5e5}
+#pl-picked{min-width:0;overflow-wrap:anywhere}
+#pl-remapDialog{background:#162631;color:#eef7ff;border:1px solid #50707e;border-radius:14px;padding:20px;width:min(540px,85vw);max-height:85vh;overflow:auto}
+#pl-remapDialog::backdrop{background:#020912bb}
+#pl-remapDialog :is(input,select){display:block;width:100%;margin:10px 0;background:#0c1921;color:inherit;padding:8px;border:1px solid #496574;border-radius:6px;box-sizing:border-box}
+#pl-remapDialog select[size]{height:min(32vh,260px)}
+#pl-remapDialog option{padding:5px}
+#pl-remapDialog footer{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+#pl-remapDialog footer button{width:auto;padding:6px 14px}
+#pl-remapDialog output{color:#ffda98}
+#pl-remapDialog h3{margin:0}
+#pl-remap{flex-shrink:0}
+#pl-pages{display:flex;gap:5px}
+#poseLab #pl-pages button{width:auto;padding:4px 14px;height:30px;font-weight:600}
+#poseLab #pl-pages button[aria-pressed=true],#poseLab #pl-filmList button[aria-pressed=true]{background:#a7e6d6;color:#09232a}
+#pl-filmSearch{width:100%;padding:9px;background:#122937;color:white;border:1px solid #426473;border-radius:6px}
+#rack #roomPanel3.tagging #pl-rows button[aria-pressed=true]{background:#ffdb84!important;color:#172431!important;box-shadow:0 0 9px #f5bc5777;border-color:#ffe1a6}
+#pl-pages{align-items:center;flex-wrap:wrap}#pl-recovery{margin-left:6px;color:#a7e6d6}
+#poseLab #pl-super[aria-pressed=true]{color:#2c2006;background:#ffdb84}
+#rack #roomPanel3.tagging #pl-rows button.editing{outline:3px solid #63ffee;outline-offset:2px;z-index:3}
+#rack #roomPanel3.tagging #pl-rows button{touch-action:manipulation;user-select:none}
+#poseLab.filmPage :is(.pl-heading,.pl-foot,#pl-cards),#roomPanel3.tagging label:has(#pl-filter){display:none!important}
+#pl-top{flex:none}
+#pl-top .pl-heading,#pl-tags{flex:1;min-width:0}
+#poseLab #pl-options{font:23px/1 system-ui;margin-left:auto}
+#poseLab #pl-super{width:auto;padding:5px 10px;white-space:nowrap}
+#pl-workspace{display:contents}
+#poseLab.filmPage #pl-workspace{display:grid;grid-template-columns:clamp(155px,20%,245px) minmax(0,1fr);gap:14px;flex:1;min-height:260px}
+#poseLab.filmPage #pl-stage{min-width:0;min-height:0;container-type:size}
+#poseLab.filmPage #pl-pair{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,calc((100cqh - 40px) * var(--ratio) * 2 + 10px))}
+#pl-catalog{min-height:0;position:relative}
+#pl-catalog aside{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px}
+#pl-filmList{display:flex;flex-direction:column;gap:4px;overflow:auto;scrollbar-width:thin;padding-right:4px}
+#poseLab #pl-filmList button{display:flex;justify-content:space-between;text-align:left;gap:6px;width:100%;padding:8px 9px;height:auto;min-height:36px;flex:none;overflow-wrap:anywhere}
+#poseLab #pl-filmList button:hover{border-color:#a7e6d6}
+#poseLab #pl-attachments{display:flex;gap:5px}
+#poseLab #pl-attachments button{width:29px;height:27px;padding:4px}
+#poseLab #pl-attachments button[aria-pressed=true]{background:#a7e6d6;color:#09232a}
+#poseLab #pl-attachments button:disabled{opacity:.35;cursor:default}
+#poseLab.filmPage .pl-caption{height:32px}
+@media(max-width:800px){#poseLab.filmPage #pl-workspace{grid-template-columns:24% minmax(0,1fr);gap:6px}#poseLab #pl-filmList button{font-size:11px;padding:5px}#poseLab #pl-joints{display:none}}
+#pl-filmList button small{color:inherit}
+#poseLab #pl-settings{width:min(740px,92vw);max-height:84vh;overflow:auto;background:#112733;color:#eaf6ff;border:1px solid #527684;border-radius:14px;padding:18px}
+#pl-settings::backdrop{background:#010a11aa}
+#pl-settings[open]{display:flex;flex-direction:column;gap:14px}
+#pl-settings>*{flex:none}
+#pl-tools,#pl-displayOptions .pl-mode{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+#poseLab #pl-tools :is(button,a){display:flex;width:auto;gap:6px;align-items:center;font-size:12px;text-decoration:none}
+#pl-tools svg{width:18px;height:18px}
+#poseLab #pl-scrub{height:42px;margin:0 14px}
+#poseLab #pl-scrub .bound{height:26px;left:-12px;width:calc(100% + 24px)}
+#poseLab #pl-scrub .bound::-webkit-slider-thumb{width:24px;height:26px;touch-action:none}
+#poseLab #pl-scrub #pl-seek{top:11px}#pl-scrub #pl-track{top:16px}
+#pl-settings #pl-compare{max-width:100%;overflow:auto}
+@media(max-width:760px){#pl-top{flex-wrap:wrap}#pl-tags{font-size:12px}#poseLab #pl-filmSearch{padding:5px}}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨森　袖尖與裙擺對照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121619;color:#f4efe7;font:15px/1.6 "Segoe UI","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1500px;margin:auto;padding:clamp(14px,3.4vw,52px)}
+header,.bar,nav,.label,footer,label{display:flex;align-items:center;gap:12px}header,.label,footer{justify-content:space-between}header,footer,.bar{flex-wrap:wrap}
+h1{margin:0;font-size:clamp(21px,2.4vw,34px);font-weight:600}small,footer,.muted{font-size:13px;color:#b0babf}
+a{color:#f4b59e;text-underline-offset:4px}button,select{font:inherit;border-radius:7px;border:1px solid #414950;background:#232b30;color:inherit;padding:5px 9px;cursor:pointer}
+button{font:20px/1.2 "Segoe UI Symbol";width:36px;height:36px}button:hover{background:#44525a}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffd4a4}
+.bar{margin:23px 0 15px;padding:14px 0;border-block:1px solid #384147}nav{gap:6px}.track{flex:1;min-width:180px}input{flex:1;width:100%;accent-color:#ee9a7a;cursor:grab}output{min-width:74px}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.3vw,19px)}.label{border-top:2px solid #73859c;padding:10px 1px;flex-wrap:wrap;gap:3px}
+article:nth-child(2) .label{border-color:#8b948b}article:last-child .label{border-color:#f6a481}b{font-size:18px}
+.plane{width:100%;aspect-ratio:567/663;max-height:59vh;background:#080b0e;overflow:hidden;display:grid;place-items:center;cursor:grab;touch-action:none}
+img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none;user-select:none}.plane:active{cursor:grabbing}
+dl{margin:11px 0 22px;display:grid;grid-template-columns:1fr auto;gap:3px}dd{margin:0}dt{color:#afbcc5}footer{border-top:1px solid #374045;padding-top:14px}p{margin:4px 0}#error{color:#ff977c}
+@media(max-width:760px){main{padding:10px}dl{display:block;font-size:13px}.label{display:block}.label small{display:block}nav{margin-left:auto}.track{order:4;flex-basis:100%}.plane{aspect-ratio:3/4}.bar{gap:7px}footer{display:block}header{gap:4px}}
+</style>
+<main>
+<header><div><small>雨森　 /　 原裝 · 背包開啟</small><h1>袖尖與裙擺</h1></div><a id="open" target="_blank" rel="noopener">開啟 420 即時試衣間 ↗</a></header>
+<div class="bar">
+<label>動作<select id="action"><option value="atk_axe_1h_dash">單手斧衝刺</option><option value="getup">起身</option></select></label>
+<nav><button id="prev" title="上一個取樣點（←）" aria-label="上一個取樣點">‹</button><button id="next" title="下一個取樣點（→）" aria-label="下一個取樣點">›</button></nav>
+<label class="track">取樣<input id="seek" type="range" min="0" max="10" value="4" step="1" aria-label="取樣位置"></label>
+<output id="pose"></output><output id="time"></output>
+<button id="reset" title="重設三個視角的縮放與位置" aria-label="重設視角">⟲</button><output id="zoom"></output>
+</div>
+<section></section><p role="alert" id="error"></p>
+<footer><div><p>三欄同步縮放與平移。用滾輪放大、拖曳移動，雙擊復原。</p><p>每段各選 11 張實拍截圖，最後一張已進入下一輪。時間從動作開始累計。</p></div>
+<div><p>數值為該動作首輪的逐步中位數，包含回到起點的一步。</p><p>袖尖變形扣除平移與旋轉，裙擺位移以各裙片腰點為基準。</p></div></footer>
+</main>
+<script>
+const data=DATA420;
+const $=id=>document.getElementById(id);
+const frames=[0,5,6,8,12,15,16,21,22,26];
+const panes=data.map(([version,note,root,values])=>{
+ const el=document.createElement('article');
+ el.innerHTML='<div class="label"><b>'+version+'</b><small>'+note+'</small></div><div class="plane"><img draggable="false"></div><dl><dt>袖尖變形</dt><dd></dd><dt>裙擺位移</dt><dd></dd></dl>';
+ document.querySelector('section').append(el);
+ const img=el.querySelector('img');
+ img.onerror=()=>{$('error').textContent=version+' 影像讀取失敗，請確認本機紀錄仍在原資料夾。'};
+ return {img,plane:img.parentNode,version,root,values,labels:el.querySelectorAll('dd')};
+});
+let scale=1,x=0,y=0,drag=null;
+function transform(){
+ const {clientWidth:w,clientHeight:h}=panes[0].plane;
+ x=Math.min((scale-1)*w/2,Math.max(x,-(scale-1)*w/2));
+ y=Math.min((scale-1)*h/2,Math.max(y,-(scale-1)*h/2));
+ for(const {img} of panes)img.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+ $('zoom').textContent=Math.round(100*scale)+'%';
+}
+function reset(){scale=1;x=y=0;transform()}
+for(const {plane} of panes){
+ plane.onwheel=e=>{
+  e.preventDefault();
+  const r=plane.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2;
+  const next=Math.max(1,Math.min(5,scale*Math.exp(-e.deltaY*.0018)));
+  x=a-(a-x)*next/scale;y=b-(b-y)*next/scale;scale=next;transform();
+ };
+ plane.onpointerdown=e=>{plane.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]};
+ plane.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];transform()}};
+ plane.onlostpointercapture=()=>drag=null;plane.ondblclick=reset;
+}
+function show(){
+ const index=Number($('seek').value),name=$('action').value,j=frames[index]??(name==='getup'?33:30);
+ $('prev').disabled=index===0;$('next').disabled=index===10;
+ $('pose').textContent='第 '+j+' 步';$('time').textContent=(j/30).toFixed(3)+' 秒';
+ $('open').href='http://127.0.0.1:19232/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait='+name;
+ $('error').textContent='';
+ for(const {img,version,root,values,labels} of panes){
+  img.alt=version+' 第 '+j+' 步';img.src=root+'/chr_'+name+'-'+j+'.png';
+  labels.forEach((el,k)=>el.textContent=values[name][k].toFixed(2)+' mm');
+ }
+}
+function move(delta){$('seek').value=Number($('seek').value)+delta;show()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('seek').oninput=show;
+$('action').onchange=()=>{reset();show()};$('reset').onclick=reset;
+window.onresize=transform;
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)};
+show();reset();
+</script></html>

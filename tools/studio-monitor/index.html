@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>角色製作監控 · COSMOS</title>
+<link rel="icon" href="orbit.svg">
+<link rel="stylesheet" href="ui.css">
+<script defer src="app.js"></script>
+<script defer src="three.min.js"></script>
+<script defer src="GLTFLoader.js"></script>
+<script defer src="OrbitControls.js"></script>
+<script defer src="pose.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="orbit.svg" width="38" alt="">COSMOS</div>
+  <h1>角色製作監控</h1>
+  <nav id="agents" aria-label="並行製作 Agent"></nav>
+  <div class="sys">
+    <span id="connection"><i class="light"></i><span>連線中</span></span>
+    <span class="syncTime">更新於 <time id="sync">--:--:--</time></span>
+    <button id="pause" data-icon="pause" aria-label="暫停網頁更新，不影響製作"></button>
+    <button id="refresh" data-icon="refresh" aria-label="立即更新"></button>
+    <button id="info" data-icon="help" aria-label="監控說明與操作"></button>
+  </div>
+</header>
+<div id="warning" role="status" hidden></div>
+<main>
+  <aside class="queue" id="queue">
+    <div class="queueTop">
+      <div class="row"><h2><span data-icon="layers"></span>製作佇列</h2><span class="mono ratio" id="ratio"></span></div>
+      <div class="bar" id="bar"><i></i></div>
+      <div id="totals"></div>
+      <button id="rigProgress" hidden aria-label="查看雨森 428 骨架替換進度"><span>雨森 428 骨架</span><b></b></button>
+      <div class="searchRow">
+        <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="搜尋角色" aria-label="搜尋角色"></label>
+        <button id="filter" data-icon="filter" aria-label="依製作狀態篩選" aria-expanded="false"></button>
+        <div id="filters" class="menu" hidden></div>
+      </div>
+    </div>
+    <nav id="roles" aria-label="各角色製作進度"></nav>
+    <div class="stop" id="quotaMeter"><span data-icon="clock"></span><b id="quotaLeft">配額</b><span id="quotaRule">重置後只完成手上角色</span></div>
+  </aside>
+  <div class="divider" id="leftGrip" role="separator" aria-label="調整角色佇列寬度" aria-orientation="vertical"></div>
+  <section class="viewer" aria-label="角色渲染預覽">
+    <div class="who">
+      <button class="mobile" id="showQueue" data-icon="layers" aria-label="顯示角色佇列"></button>
+      <div class="heading">
+        <div class="whoTitle"><h2 id="name">讀取中</h2><span id="status" class="badge"></span></div>
+        <div class="meta" id="identity"></div>
+      </div>
+      <div class="controls">
+        <a class="icon" id="viewNote" target="_blank" rel="noopener noreferrer" hidden data-icon="note" aria-label="查看角色目錄的製作說明"></a>
+        <button id="inspectModel"  hidden aria-label="檢視換骨後的 3D 模型與空手動作">3D</button>
+        <button id="track"  data-icon="focus" aria-label="自動跟隨製作中的角色" aria-pressed="true"></button>
+        <a id="drive" class="icon" data-icon="folder" target="_blank" rel="noopener noreferrer" aria-label="開啟此角色的 Google Drive 資料夾"></a>
+        <button id="full" data-icon="fullscreen" aria-label="全螢幕檢視"></button>
+      </div>
+    </div>
+    <div class="display" id="display" tabindex="0">
+      <div class="canvas" id="canvas"></div>
+      <div id="empty" hidden>尚無渲染圖</div>
+      <button id="latest" class="glass" aria-label="跟隨最新渲染圖"><i class="light"></i><span>最新渲染</span></button>
+      <span class="resolution" id="dimensions"></span>
+      <button id="newer" class="glass arrow" data-icon="left" aria-label="較新的圖片"></button>
+      <button id="older" class="glass arrow" data-icon="right" aria-label="較早的圖片"></button>
+      <button class="glass" id="exitFull" data-icon="x" aria-label="退出全螢幕"></button>
+    </div>
+    <div class="caption"><span data-icon="image"></span><div class="fileInfo"><strong id="file">—</strong><time id="fileTime"></time></div>
+      <div class="glass zoom">
+        <button id="minus" data-icon="minus" aria-label="縮小"></button>
+        <button id="zoomValue" aria-label="還原為適合畫面">100%</button>
+        <button id="plus" data-icon="plus" aria-label="放大"></button>
+        <span class="sep"></span>
+        <button id="fit" data-icon="fit" aria-label="重設縮放與位置"></button>
+        <a class="icon" id="open" data-icon="external" target="_blank" rel="noopener noreferrer" aria-label="另開原尺寸圖片"></a>
+      </div>
+    </div>
+    <div class="gallery">
+      <div class="galleryHead row">
+        <div class="tabs">
+          <button id="renders" aria-pressed="true">渲染紀錄 <span id="nRenders">0</span></button>
+          <button id="sources" aria-pressed="false">原始視圖 <span>4</span></button>
+        </div>
+        <div class="controls mini">
+          <span id="position" class="mono"></span>
+          <button id="prevStrip" data-icon="left" aria-label="捲動到前一組"></button>
+          <button id="nextStrip" data-icon="right" aria-label="捲動到下一組"></button>
+        </div>
+      </div>
+      <div id="film"></div>
+    </div>
+  </section>
+  <div class="divider" id="rightGrip" role="separator" aria-label="調整紀錄欄寬度" aria-orientation="vertical"></div>
+  <aside class="activity">
+    <div class="agentHead">
+      <div class="row"><h2><span data-icon="pulse"></span>Agent 工作紀錄</h2><button id="followLog" data-icon="top" aria-label="回到最新紀錄並自動跟隨" aria-pressed="true"></button></div>
+      <div id="activeBox">
+        <div class="row"><span id="working"><i></i><i></i><i></i><i></i></span><b id="current"></b><time id="elapsed" class="mono"></time></div>
+        <div id="headline"></div>
+        <div class="agentMeta"><span id="pid"></span><span id="lastActivity"></span></div>
+      </div>
+      <div class="logTabs tabs">
+        <button id="roleLog" aria-pressed="true">此角色</button>
+        <button id="allLog" aria-pressed="false">全部紀錄</button>
+        <button id="jobs" aria-pressed="false">背景任務</button>
+      </div>
+    </div>
+    <div id="logs" tabindex="0" aria-label="工作紀錄，最新在上"></div>
+    <footer id="health"></footer>
+  </aside>
+</main>
+<div id="shade" hidden></div>
+<dialog id="modelReview" aria-labelledby="modelName">
+  <div class="row"><div><h2 id="modelName"></h2><span id="poseDetail"></span></div>
+    <button id="closeModel" data-icon="x" aria-label="關閉模型"></button>
+  </div>
+  <div id="poseViewport" tabindex="0"><div id="poseNote" role="status"></div></div>
+  <fieldset id="poseTools" disabled>
+    <div class="poseLine">
+      <button id="posePlay" data-icon="play" aria-label="播放"></button>
+      <select aria-label="空手動作" id="poseClip"></select>
+      <input aria-label="時間軸" id="poseSeek" type="range" min="0" max="1" value="0" step="0.001">
+      <time class="mono" id="poseTime"></time>
+    </div>
+    <div class="poseLine"><button data-vantage="0">正面</button><button data-vantage="0.785398">斜側</button><button data-vantage="1.570796">側面</button><button data-vantage="3.141593">背面</button><button id="poseBones" aria-pressed="false">骨架</button><span>拖曳旋轉 · 滾輪縮放</span></div>
+  </fieldset>
+</dialog>
+<dialog id="help">
+  <div class="row"><h2><span data-icon="help"></span>監控說明</h2><button id="close" data-icon="x" aria-label="關閉說明"></button></div>
+  <p>按頂部的 A、B、C、D 可跟隨各個 Agent。每 3 秒讀取一次本機狀態和 G 槽新圖。暫停只影響此頁，製作排程仍會繼續。</p>
+  <p>選取角色會固定檢視對象。按準星可重新跟隨製作中的角色。查看舊圖、縮放或拖曳時會保留目前圖片，點左上角的最新渲染即可回到最新圖。</p>
+  <p>在圖片上滾輪縮放、拖曳平移，雙擊還原。按左右鍵切圖，按 F 切換全螢幕。拖曳分隔線可改變左右欄寬。</p>
+  <p>工作紀錄來自排程事件與角色階段檔。背景任務顯示該角色留下的程序起訖紀錄。已複驗僅代表技術檢查通過。各 Agent 的階段編號獨立，均保留原始文字。</p>
+  <p>按左側的「雨森 428 骨架」查看換骨紀錄。交付後，點角色名稱旁的 3D 可直接開啟已驗證模型，切換空手動作及顯示骨架。GLB 的即時材質與 Blender 原始渲染可能有色差。</p>
+  <p>已接手的角色會在 G 槽目錄留下 20261228_STATUS.md。按文件圖示可核對負責的 Agent、進度及交付位置，避免重複製作。</p>
+  <p id="quotaDetails"></p><p>每位角色完成後及新派工前都會讀取帳戶實際用量。用量下降或配額週期更新時，所有工作線停止新派工。若用量讀取失敗，暫停派工直到能確認。已開始的角色會完成。</p><p id="diagnostics"  class="mono"></p>
+</dialog>
+<div id="tip" role="tooltip" hidden></div>
+</body>
+</html>

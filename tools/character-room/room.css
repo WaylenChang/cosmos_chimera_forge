@@ -1,4 +1,4 @@
-#tabs39{position:sticky;top:0;z-index:3;display:flex;gap:4px;border:1px solid #36515c;padding:3px;border-radius:10px;background:#0c202b;margin-bottom:12px}
+#tabs39{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;gap:4px;border:1px solid #36515c;padding:3px;border-radius:10px;background:#0c202b;margin-bottom:12px}
 #tabs39 button{flex:1;padding:5px 0;background:none;border:0;font-size:14px}
 #rack #tabs39 button[aria-selected=true],#lab button[aria-pressed=true],#rack [role=tabpanel] button[aria-pressed=true]{color:#10332f;background:#a7e6d6}
 #rack h3{color:#9ad9ce;margin:15px 0 7px;font-size:13px;font-weight:500}
@@ -31,10 +31,10 @@
 #lab #sourceTools label,#lab #sourceTools br{display:none}
 #lab #sourceTools select{max-width:180px}
 #lab #sourceTools button{width:34px;height:34px;padding:5px}
-#lab #sourceTools svg,#strip svg,#clipButtons39 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#lab #sourceTools svg,#strip svg,:is(#clipButtons39,#comboPicker,#comboList) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #lab #sourceNote,#lab #storageNote,#lab #connect-drive-status{font-size:11px;max-width:160px}
 #groups[hidden],#choices[hidden],#clipTools{display:none!important}
-#rack #clipButtons39 .group{display:flex;flex-wrap:wrap;gap:6px}
+#rack :is(#clipButtons39,#comboPicker,#comboList) .group{display:flex;flex-wrap:wrap;gap:6px}
 #strip #parts{display:flex;flex-wrap:wrap;gap:4px;border-left:1px solid #42616d;padding-left:6px}
 #strip #parts button{width:35px;height:34px;padding:5px}
 #strip>button{font-size:0;width:35px;height:34px;padding:4px}
@@ -43,10 +43,8 @@
 #side::before{content:'◧'}#face::before{content:'◉'}#hide::before{content:'◈'}
 @media(max-width:820px){#lab{flex-wrap:wrap;overflow:auto}#lab #sourceTools{flex-wrap:nowrap}#lab #sourceTools select{max-width:115px}#lab #sourceNote,#lab #storageNote,#lab #connect-drive-status{display:none}#strip{overflow:auto}#strip #parts{flex-wrap:nowrap}}
 
-#clipButtons39 button{position:relative}
-#clipButtons39 .action-phase{position:absolute;right:1px;bottom:0;font:700 10px system-ui;line-height:1;background:#203946;border-radius:3px;padding:1px;color:#eef6f2}
+:is(#clipButtons39,#comboPicker,#comboList) button{position:relative}
 
-#clipButtons39 .action-detail{position:absolute;left:1px;top:0;font:700 10px system-ui;line-height:1;background:#203946;border-radius:3px;padding:1px;color:#eef6f2}
 
 #rack [hidden],#strip [hidden]{display:none!important}
 #rack .group svg{width:21px;height:21px}
@@ -57,7 +55,7 @@
 #rack #wardrobeTools select{flex:1 1 90px}
 #roomPanel0 h3{margin-top:10px}
 @media(max-width:820px){
- #rack #tabs39{max-width:300px;margin:0 auto 6px}
+ #rack #tabs39{width:100%;box-sizing:border-box;margin:0 auto 6px}
  #rack,#strip,#comparison,#lab{min-width:0}
  #lab #sourceTools{flex:1;margin:0;overflow-x:auto}
  #lab{flex-wrap:nowrap}
@@ -94,3 +92,71 @@ body{grid-template-rows:68px minmax(0,1fr) 102px!important}
  #elapsed{grid-row:1;grid-column:6/9;font-size:12px;min-width:0}
  #transport button,#transport #loop,#playRate{width:100%;min-width:0}
 }
+
+#rack :is(#clipButtons39,#comboPicker,#comboList) button:not([aria-pressed=true]) svg{color:#96e0d4}
+#rack button:disabled,#rack button[aria-disabled=true],#comboList .unavailable{opacity:.38;filter:grayscale(1);cursor:not-allowed}
+#comboStatus{font-size:13px;color:#9ad9ce}
+#rack #tabs39 button{white-space:nowrap;padding:5px 1px}
+#rack :is(#clipButtons39,#comboPicker,#comboList) button:enabled:hover svg{color:#10332f}
+#rack :is(#clipButtons39,#comboPicker,#comboList) button:disabled:hover{background:#203946;color:#eef6f2;border-color:#42616d}
+#playRate:disabled{opacity:.45}
+@media(max-width:820px) and (min-height:670px){
+ body:has(#roomTab2[aria-selected=true]){grid-template-rows:60px minmax(0,1fr) 104px min(34vh,300px)!important}
+}
+@media(max-width:600px) and (min-height:670px){
+ body:has(#roomTab2[aria-selected=true]){grid-template-rows:60px minmax(0,1fr) 116px min(34vh,300px)!important}
+}
+#rack :is(#clipButtons39,#comboPicker,#comboList) .group svg{width:29px;height:29px}
+:is(#clipButtons39,#comboPicker,#comboList) .motion-symbol{stroke:#ffd892;stroke-width:2;filter:drop-shadow(0 0 1px #102432)}
+:is(#clipButtons39,#comboPicker,#comboList) button:is(:hover,[aria-pressed=true]) .motion-symbol{stroke:#7b4013;filter:none}
+#rack:has(#roomTab2[aria-selected=true]){display:flex;flex-direction:column}
+#rack #roomPanel2:not([hidden]){display:flex;flex:1;flex-direction:column;min-height:0}
+#rack #comboTools{align-items:center;flex-wrap:nowrap;gap:4px}
+#comboStatus{flex:1;min-width:0;line-height:1.25;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#rack #comboTools button{width:32px;height:30px;padding:0}
+#comboPicker,#comboList{overflow:auto;scrollbar-width:thin;scrollbar-color:#466979 transparent}
+#comboPicker{flex:1;min-height:64px}
+#rack :is(#comboPicker,#comboList) button{display:grid;place-items:center;width:35px;height:34px;padding:0}
+#rack :is(#comboPicker,#comboList) button.basic svg{width:21px;height:21px}
+#comboPicker h3{margin-top:9px}
+@media(max-width:820px),(max-height:560px){
+ #rack #comboTools{margin-bottom:1px}
+}
+#comboList{display:flex;align-items:center;gap:6px;flex:none;list-style:none;margin:0;padding:0 0 3px;height:46px;overflow-y:hidden;border-bottom:1px solid #36515c;user-select:none}
+#comboList:empty::before{content:'點選預設載入整組，或直接加入動作';font-size:12px;color:#9eb5bf}
+#comboList li{flex:none;position:relative}
+#comboList button{cursor:grab;touch-action:none}
+#rack #comboList button:not(.basic) svg{width:29px;height:29px}
+#rack #comboList li[aria-current] button{background:#a7e6d6;border-color:#a7e6d6}
+#rack #comboList li[aria-current] button svg{color:#10332f}
+#comboList li[aria-current] .motion-symbol{stroke:#7b4013;filter:none}
+#comboList.sorting,#comboList.sorting button{cursor:grabbing}
+#comboList .moving{z-index:1}
+#rack #comboList .moving button{border-color:#ffd892;background:#36515c;box-shadow:0 2px 6px #081820}
+#rack .motionFold{border-bottom:1px solid #29434d}
+#rack .motionFold>summary{padding:8px 4px;color:#b2dcd6;cursor:pointer;font-size:13px;line-height:1.35;user-select:none}
+#rack .motionFold>summary::marker{color:#73b9b0;font-size:11px}
+#rack .motionFold[open]>summary{color:#c6f4e8;font-weight:600}
+#rack .motionFold>summary:hover,#rack .motionFold>summary:focus-visible{background:#203946;border-radius:6px}
+#rack .motionFold .group{padding-bottom:4px}
+#rack .weaponGrip{flex:0 0 100%;min-width:0;border:0;background:#102833;border-radius:6px}
+#rack .weaponGrip>summary{padding:7px 8px;color:#ffd892}
+#rack .weaponGrip small{display:block;color:#a9bdc6;padding:0 10px 10px}
+#rack .weaponGrip details{margin-left:10px;border-bottom:1px solid #29434d}
+#rack .weaponGrip details:last-child{border-bottom:0}
+#rack .weaponGrip details>summary{padding:6px 4px}
+#rack .weaponRow{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px;padding-left:38px;position:relative;min-height:34px}
+#rack .weaponRow>span{position:absolute;left:5px;top:0;font-size:12px;line-height:34px;color:#afc8ce}
+#rack .weaponRow[data-kind="防禦"]>span{color:#9ce1cc}
+#rack .weaponRow[data-kind="受擊"]>span{color:#ffb198}
+
+#rack #tabs39 button{display:grid;place-items:center}
+#rack #tabs39 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#rack #tabs39 button:not([aria-selected=true]):hover{background:#294754;color:#b9f6eb}
+#clipButtons39:not(:has(>.weaponRange[open]))>.weaponPicker{display:none!important}
+/* Keep the original square button and equal drag pitch in both pickers and the queue. */
+#rack svg.weapon-icon>path:first-child,#rack svg.weapon-icon .offhand{stroke-width:1.55}
+#rack svg.weapon-icon .activity{stroke:#edf5ff;stroke-width:2.55}
+#rack svg.weapon-icon .motion-symbol{stroke-width:2.05;filter:none}
+#rack :is(button:enabled:hover,button[aria-pressed=true],li[aria-current] button) svg.weapon-icon .activity{stroke:#18364a}
+#rack :is(#comboPicker,#comboList) button.basic svg[data-mark]{width:29px;height:29px}

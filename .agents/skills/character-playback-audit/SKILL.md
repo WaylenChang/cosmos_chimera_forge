@@ -31,6 +31,10 @@ For the Amemori [time415](../../../tools/acg-character/time415.py) protocol use 
 
 Report **interval**, **pacing** and **repeatability** separately. Give median, p95, worst fresh-frame gap, peak debt, recovery and gaps above two ticks. Preserve first failures alongside repeats. Count zero-time redraws separately for [live gait switches](../blender-game-motion-extended/SKILL.md#gait-transitions). Even when average throughput recovers, report any strict failure, long pause or incomplete blend. These are viewer renders, not display scanout.
 
+## Preset recovery
+
+At preset launch reacquire the mounted view after the click. Accept a replacement only with the expected starting clip, skeleton and slot. Fail unexpected replacement during playback, skipped counters, missing wraps, non-finite poses or absent draws. Preserve the interrupted run and revalidate its completed rows against raw records. Resume only the missing slots in a separate directory. Merge by preset identity, ordered clip list and stage, including last-to-first joins. Compare newly flagged and resolved joins separately. See [822D recovery and 823F](../../../docs/pipeline/characters/motion823.md#recovery-of-the-822d-batch).
+
 ## Continuous weapon playback
 
 For the [812 recorder](../../../tools/acg-character/motion812_check.cjs) and compatible successors retain first-pose latency and start at live tick zero. Prepare shaders, bindings and pools on disposable actors. Clear their ownership and give the live actor fresh physics. Confirm the requested preset actually plays in order. Keep diagnostic stepping, parity, capture and real time separate.

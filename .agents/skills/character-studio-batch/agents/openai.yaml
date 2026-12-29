@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Studio Batch"
+  short_description: "Coordinate isolated character builds and rig deliveries"
+  default_prompt: "Use $character-studio-batch to reconcile character assignments and verify rig deliveries before resuming a batch."

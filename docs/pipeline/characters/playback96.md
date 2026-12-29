@@ -1,0 +1,27 @@
+# Amemori fitting playback 93-96
+
+[Open study 96](http://127.0.0.1:18897/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait=climb_move). The fixed-step player matched sampled states and images but ran at **0.298x**. Keep [95](http://127.0.0.1:18896/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait=climb_move) as the variable-step control. Neither room changes the selected Release.
+
+## Controls
+
+The user requires physical and visual fidelity together. Preserve resolution, shaders, geometry, gravity, inertia, reach, collision coverage, iteration counts and timing. Start from [Silk 92](silk92.md) for geometry. The local playback copies live in `Art/_incoming/astraArt18/fitting/rain82perfNN`. Builders are in `tools/acg-character`. Rebuilding writes generated players. Verify archived inputs first and use a fresh sibling for changes.
+
+| Room and builder | Reusable change | Failure to avoid |
+|---|---|---|
+| 93 / 18894 / `fast_room.py` | Refit a triangle hierarchy in chest space. Clip ray intervals to the closest hit. Keep grazing and uncertain parallel cases eligible for the original triangle test. | Broad bins spent most time in repeated ray tests. Keep triangle order, garment visibility and the original distance limits. Refit after pose or outfit changes. |
+| 94 / 18895 / `fast_skin94.py` | Group identical attachment weights. Recompute matrices per pose. Preserve Three.js triangle order and Float32 rounding when accumulating normals. | Invalidate groups on skin edits. Respect custom normal methods and buffer layouts. A helper inside the wrong closure passed syntax checks and failed at mount. |
+| 95 / 18896 / `fast_fit95.py` | Solve skirt displacements with the linear block only when both frame changes are exactly identity. Keep the general path. Reuse bone transforms within one solve, publish normals after the last position consumer and keep all 14 rail passes. | Extending the attachment group cache to pleats slowed playback. Only omit a write when a later active row overwrites it before any read. Verify the actual position buffer read by Three.js. |
+| 96 / 18897 / `fixed96.py` | Drive simulation from integer ticks and a separate timer. Retain debt, internal subdivisions and every contact solve. Defer the disposable attachment vertex pass until presentation. Hoist invariant sleeve loads, seam widths and row springs. | Some legacy components reset after gaps over 160 ms. A fixed step removes display-sized deltas, but cannot guarantee real-time throughput. |
+
+## Timing and evidence
+
+- The fitted single-view path used the mixer and `clipTime` with no asset cycles or surface bake. Verify the served hooks before editing. The pose wraps while simulation time advances. New views initialize their own state. Pause, seek, replay and outfit changes rebase time. Verify actual step logs if changing these boundaries. Other roles and four-view inspection retain the prior transport.
+- The 95 control used a 30 Hz clock for parity. At synthetic 10, 30 and 60 Hz, 96 drained outstanding steps before each requested display. All runs completed 90 steps and five initial poses. The 300 ms gap removed two observations at 10 Hz. Climbing wrapped twice before forging, running, walking and returning to climbing. All 33/35/35 sampled states and 18 scaled 320 x 320 PNGs per run agreed. State includes phase, bone and visible buffer hashes, offsets, velocities and loads. Switch parity does not prove continuous velocity transfer. Hidden skin, contact depth, other roles, both styles and full-resolution visual acceptance remain open.
+- Live 40-interval Chrome measurements used the complete default outfit and pack. The 95 control recorded 9.47 callbacks/s at 1.000x without an independent paint counter. Version 96 recorded 12.76 callbacks/s, 8.93 paints/s and 8.93 ticks/s. Debt grew from 1.887 to 4.097 seconds. The historical `simulation` summary converts timeline speed to nominal 30 Hz units. Use counter deltas for measured steps.
+- The separate 94 to 95 comparison measured 4.73 to 9.26 FPS. Skirt work fell from 65.67 to 12.21 ms and shoulder work from 70.06 to 46.93 ms. Do not multiply speedups across runs. Profile the present build again. The 30 Hz budget is 33.3 ms per simulated tick including shared main-thread work. Compare cost, debt growth and recovery under the same load. Workers and WebAssembly remain untested options.
+
+## Checks
+
+From the project root run `python -B tools/acg-character/check_playback96.py` for saved inputs, algorithm checks, timing and regression tests. This does not open Chrome or rebuild assets. The archived 95 and 96 measurements are under `measure96`. The deterministic runs are `95/ref96` and `96/final96` in their respective study folders.
+
+For a fresh replay verify the current room identities first. Start only missing servers with `python -B tools/acg-character/rain82.py rain82perf95 18896 --serve` and the corresponding `rain82perf96 18897 --serve`. Set `ROOM_CDP_PORT` to the existing dedicated Chrome session and run `python -B tools/acg-character/verify_fixed96.py --replay NEW_FOLDER` with an unused name. Keep heavy runs sequential. Follow [playback performance](../../../.agents/skills/character-room-review/SKILL.md#playback-performance) for matched rendering and live measurements.

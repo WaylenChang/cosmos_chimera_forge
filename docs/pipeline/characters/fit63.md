@@ -1,8 +1,10 @@
 # Open sailor blouse · 63c
 
-Selected local viewer Release on 2026-12-21. [Open Release 63c](http://127.0.0.1:18581/). Run python -B tools/acg-character/fit_release.py --serve to restart or use --live to verify all three GLBs, the viewer script and nine data files. Only the two display labels differ in the staged viewer script. Keep the 18580 study unchanged for replay. Drive adoption and Unity acceptance remain separate.
+Selected for Roen and Yeh. Preserved rollback for [Amemori 324F](release324.md). [Open Release 63c](http://127.0.0.1:18581/). Run python -B tools/acg-character/fit_release.py --serve to restart or use --live to verify all three GLBs, the viewer script and nine data files. Only the two display labels differ in the staged viewer script. Keep the 18580 study unchanged for replay. Drive adoption and Unity acceptance remain separate.
 
 ## Local storage
+
+December 28 retention supersedes earlier trial replay instructions for Roen and Yeh. Use the [storage receipt](../../../Logs/storage-final.md). Keep the 63c source, pinned evidence, shared props, sealed originals and shared 40b viewer inputs. Pass 39 supplies the 40b reconstruction chain. The older stand-alone measurements, pre-fit snapshots and role-specific captures were pruned. Old reports may lack images and measurements. The shared GLBs are read-only. Copy before editing.
 
 Under the fitting root, preserve archive-shared/cleanup.jsonl, archive-shared/conservative-63c.jsonl and the read-only files they reference. Each row records relative path, SHA-256, bytes and disposition. Shared historical files are hard links. Never edit them in place or change their permissions. To replay a pruned trial, copy its directory to a fresh sibling. For each removed row for that trial, copy the matching basename from archive-shared after verifying its digest. Work on independent copies. Preserve the study receipts, scripts and failure images.
 
@@ -26,7 +28,7 @@ Check `hang61fit63c/review` idle images 9, 12, 13, 15 and 18 for outer only, dre
 
 ## Remount evidence
 
-Run `python -B tools/acg-character/verify_fit63.py --replay hang61fit63_check1` for the separate 81-image Yeh replay. All served inputs matched 63c. In both idle styles the visible shoulder straps changed from two to zero to two with identical first-load and reload widths. Compare images 15, 18 and 21. This is a wardrobe toggle, not a full scene reload.
+The separate 81-image Yeh remount replay was retired. Its historical result was two visible straps, zero with the pack removed and two after remount in each idle style.
 
 ## Fresh capture
 

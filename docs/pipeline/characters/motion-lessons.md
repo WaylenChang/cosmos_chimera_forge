@@ -10,6 +10,53 @@ Resolve the action in [MEMORY.md](../../../MEMORY.md). For equipped branches, pr
 
 Use [current working copies](../../../MEMORY.md#amemori-working-copies) for 414–428, including the [equipment rollback](live-cloth.md#equipment-rollback) and [sleeve regression cases](live-cloth.md#sleeve-regressions). Keep the following earlier evidence available.
 
+Preserve reach, timing and cloth response. Use [moving supports](../../../.agents/skills/blender-game-motion-extended/SKILL.md#moving-supports) and [softness checks](../../../.agents/skills/gravity-drape-review/SKILL.md#softness-in-motion). These are local derivatives of Body 84 on 82cpack. Resolve Release separately.
+
+| Study and port | Use | Failure and correction |
+|---|---|---|
+| [325](cut325.md) / 19130–19132 | Overlap diagnostics | R reproduces 324F. H and J move strain to neighboring poses. |
+| [326](release326.md) / 19136 | Selected Amemori fitting Release | Preserve the painted source on 19134 and the unselected 327 experiment. |
+| [324F](release324.md) / 19133 | Amemori rollback | Preserve 19128 as the original study. Added slip did not improve the dressed result. |
+| [323](cut323.md) / 19124–19126 | Rest cut controls | C combines flare and deeper folds. Measure actual area and hem travel. |
+| [322](cut322.md) / 19123 | Substep slip and pressure | Track support-relative velocity through the final draw. Outer opening remains small. Inspect 018 at defeated 23. |
+| [321](cut321.md) / 19122 | Spread and boundary control | Freeze original neighbors. Recheck the completed ring. Inspect 018 at defeated 24. |
+| [320](cut320.md) / 19121 | Paired wall orientation | Keep 319 support. Reducing it restored thigh hits. Local wall repair left the hem compressed. |
+| [319](cut319.md) / 19120 | Vertical travel and thigh clearance | Compare the slow hold first. Separate hanging slips from skirts. Check folds, lining and outer strain after the turn. |
+| [318](cut318.md) / 19119 | Orientation and dimensions | Use continuation318. Independent tension choices can open adjacent edges. |
+| [317](cut317.md) / 19117 | Historical deep flexion | Trace both walls through zero tension and count migrated contacts. |
+| [316](cut316.md) | Width control, local | Shared rotation reduced peak stretch but worsened individual wall errors. Keep the negative cases. |
+| [313 through 315](cut313.md) | Cut response from 309 | Bind placed meshes and constrain accessories after swing. Reuse dense raw records for focused review. Only the red support may give laterally. |
+| [309 / 312](shared-cloth.md) | Broad cloth candidate / root loop experiment | Compare complete actions and per-piece regressions. Measure wrap on the live clock. Separate root translation from residual cloth motion. Keep 155 as the source. |
+| [155](drape155.md) / 18956 | Mining tip direction | Measure the tapered center at several world heights. A single edge and a rotating camera mislead. Correct inside the length balance. |
+| [154](drape154.md) / 18955 | Soft bending control | Start the curvature scan above the last supported ring. A smooth opening still needs a panel strain and hidden arm check. |
+| [153](drape153.md) / 18954 | Shared hem length | Couple both walls. Preserved arcs and zero rise hid a sharp exit tangent. |
+| [152](drape152.md) / 18953 | Mining hold and return | A clean tip hid an upward middle fold. Inspect both walls and profiles after skinning. Check lost arc and swing. |
+| [151](join151.md) / 18952 | Mining opening | A fixed circular support pinched the join. Follow the arm tangent and allow the cut to narrow below it. |
+| [150](fall150.md) / 18951 | Gait and sleeve loft | Uniform lag delayed thigh support. Separate free response from contact and project clearance last. |
+| [149](hem149.md) / 18950 | Skirt silhouette | A front view missed excess depth. Refitting the unloaded cut brought back walking contacts. Check run startup separately. |
+| [148](hem148.md) / 18949 | Skirt clearance | Check the folded inner face after side pressure, including hidden thighs. |
+| [147](sleeve-arm.md#candidate-147) / 18948 | Mining and running study | Fixed shoulder patches prevent switching. A supported rear turn preserves drape. Check residual underarm folds and root stretch. |
+| [141](sleeve-arm.md#candidate-141) / 18942 | Walking and 147 control | Sampled arm clearance hid shoulder jumps and inner upturns. Check the full width and both faces. |
+| [133](silk133.md) / 18934 | Player source and 141 control | 132 overshot on reversal. Relative air drag reduced overshoot. Trace final vertices and validate the stop before reporting recovery. |
+| [131](silk131.md) / 18932 | Contact history and 133 control | 127 shortened arcs, 128 yaw increased pleat hits, 129 added strap contact and 130 left pleat regressions. Mid-panel pressure improved counts. The user still saw mining inversion and stiff gait. Preserve rescue and pickup. |
+| [126](silk126.md) / 18927 | Action-specific contact trial | 122 caused jumps, 123 was only staged, 124 raised self-contact and 125 added 15 pleat combinations. Restrict changes to verified paths. Preserving old motion can preserve stiffness. |
+| [114](silk114.md) / 18915 | Historical rollback | [115–121](silk117.md) sacrificed local motion or were interrupted. Keep the sweep stopped. |
+| [92](silk92.md) rain82silk92 / 18893 | Historical climb and forge study | Release excess horizontal tension at the free hem. Check opposing faces and forge strain after skirt clearance. |
+| [91](silk91.md) rain82silk91 / 18892 | Direct control for 92 | Follow the live pull below the wrist. A downward tip still crossed the skirt. |
+| [90](fold90.md) rain82silk90 / 18891 | Climb control for 91 | Symmetric spreading created new folds. Open only the returning layer, distribute strain along the arc and turn the lining into the seam. |
+| [89](silk89.md) rain82silk89 / 18890 | Direct control for 90 | Global smoothing lost about 6% of some panels. Use a shared crown correction and local bending with recovery. |
+| [88b](motion88.md) rain82motion88b / 18889 | Actor and support derivatives, ribbon and cloth response | Unrestricted seam loads raised quarter-move self hits from 247 to 779 on .003. Limiting the extra load gave 636. Keep the rejected 88 trial separate. |
+| [87](climb87.md) rain82climb87 / 18887 | Raised cuff direction | Projection lost axial gravity. Roll the mouth and let the hanging edge fall along the arm. |
+| [86](cloth86.md) rain82cloth86 / 18886 | Pleats, straps and gait overrides | Direct translation stretched the lip. Pre-fit loading changed ray hits. Pack toggles reset unrelated cloth. |
+| [85](swing85.md) rain82swing85 / 18885 | Hair and hanging assemblies | Shoulder replacement discarded velocity. Display feedback caused 7.86 mm paused drift. |
+
+For the 85–92 archive only
+
+1. Use Python 3.11+, NumPy and Node from the repository root. Run `python -B tools/acg-character/resume_silk92.py` offline first. Add `--live 91 92` for both served inputs or only the active version. This checks archives, builder bytes, solver tests, 145 frames including wrap and 12 contact poses per pair. Follow [92 replay](silk92.md#reproduction) for fresh captures.
+2. If stopped and the port is free, run `python -B tools/acg-character/rain82.py rain82silk92 18893 --serve`. Substitute the exact room and port above. Omitting `--serve` invokes building. Preserve the fitting archive, hang61fit63c resources, props, 82cpack and rain82body83. Restore missing inputs before editing. Never repin drift.
+3. Use fresh sibling rooms. Builders 88b–92 write fixed destinations unless passed `--check`. Keep captured controls immutable. Repeat matched checks after changing the player. See [loaded sleeves](../../../.agents/skills/gravity-drape-review/SKILL.md#loaded-sleeves).
+4. For 88b–90 use `python -B tools/acg-character/resume_fold90.py` (95 climb frames, eight poses). For 85–87 use `python -B tools/acg-character/resume_amemori.py`. Run the matching test_resume scripts after changing evidence checks.
+
 For 155 use `python -B tools/acg-character/resume_drape155.py --live`. Preserve the soft bends in 154 and check both tips for outward lean. Limit collision review to sleeves against arms. For 105 use `python -B tools/acg-character/resume_live105.py`.
 
 ### Early sleeve controls
@@ -20,6 +67,8 @@ For 155 use `python -B tools/acg-character/resume_drape155.py --live`. Preserve 
 - **Historical gait control.** [Tailor 39](tailor39.md) is the early walking and running reference. Verify with `python -B tools/acg-character/resume_tailor.py --live`. [40](tailor40.md) was rejected. Keep studies separate from the selected Release and Paint reference.
 
 ## Motion 36 recovery
+
+For current Amemori body checks see [Body 84](body84.md). Keep Motion 36 measurements with their original collision rules.
 
 ## Restore the right inputs
 

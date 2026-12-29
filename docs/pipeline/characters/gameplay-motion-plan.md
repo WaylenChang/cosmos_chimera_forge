@@ -2,9 +2,29 @@
 
 ## Handoff
 
+After the December 28 cleanup, consult the [retained playback controls](release828.md#storage) before using older URLs or reproduction steps. Unlisted experiments are historical and may have incomplete local files.
+
 Use the [equipped motion workflow](../../../.agents/skills/equipped-motion-review/SKILL.md) and [regressions, controls and next checks](equipped-lessons.md). Preserve source evidence and unresolved issues when changing the active room.
 
-**2026-12-28 · Amemori 815F.** [Equipped attack branches and live timing](motion815.md) · [Room](http://127.0.0.1:19672/). The study extends 814D with 668 connections across 40 weapon choices, including low rising strikes, directional sweeps and shared takeoffs. Keep continuous 30 FPS, banner arm speed, long-shaft contact and visual review open. Preserve 814D and selected Release 326.
+**Amemori 828C** · [Combat repeats](motion828.md) · [Room](http://127.0.0.1:19747/) · [827B control](motion827.md). Use this local sibling for combat loops. Preserve the authored strike and shared entries. Inspect dash contact at ticks 18–19, travelling wraps and projectile resets. The user selected [local Release 828C](release828.md). Keep 326 as rollback. Sustained playback, dressed contact, visual approval and Unity remain open.
+
+### December 28 controls
+
+| Study | Room | Reproduce or compare |
+|---|---|---|
+| [827B](motion827.md) | [19736](http://127.0.0.1:19736/) | Foot-led turn, lunge, continuous crest, acceleration and loaded pickup. |
+| [826C](motion826.md) | [19734](http://127.0.0.1:19734/) | Full right turn and working face through impact. |
+| [825B](motion825.md) | [19726](http://127.0.0.1:19726/) | Falling arc, ground load and lift. Earlier partial turn superseded. |
+| [824G](motion824.md) | [19721](http://127.0.0.1:19721/) | Elbow bend, grip and impact. Recheck blended transitions. |
+| [823F](motion823.md) | [19709](http://127.0.0.1:19709/) | [Completed presets](../../../Art/_incoming/motion823/823f/combos/status.json) and [verified joins](../../../Art/_incoming/motion823/823f/combos/verified.json) against [recovered 822D](../../../Art/_incoming/motion822/822d/combos-recovered/verified.json). |
+| [822D](motion822.md) | [19703](http://127.0.0.1:19703/) | Gait and support. Keep the [interrupted run](../../../Art/_incoming/motion822/822d/combos/status.json) for diagnosis. |
+| [821E](motion821.md) | [19699](http://127.0.0.1:19699/) | Rising cuts and endpoint posture. Check interior reversals. |
+| [820D](motion820.md) | [19694](http://127.0.0.1:19694/) | [Movement and defense](../../../Art/_incoming/motion820/820d/movement/movement.md), carry contacts and queued reversal latency. |
+| [819D](motion819.md) | [19690](http://127.0.0.1:19690/) | Forward support exception in defense and open palm on the sword. |
+| [818C](motion818.md) | [19684](http://127.0.0.1:19684/) | Trailing sword, fixed rear grip and unarmed sprint pace for short blades. |
+| [817E](motion817.md) | [19681](http://127.0.0.1:19681/) | Banner roll, sword and shield clearance, axe roll, staff exchange and bow wrist. |
+| [816C](motion816.md#816c-handoff) | [19675](http://127.0.0.1:19675/) | Pair [branch](../../../tools/acg-character/motion816_audit.py) and [strike regressions](../../../tools/acg-character/motion816_regressions.py). |
+| [815F](motion815.md) | [19672](http://127.0.0.1:19672/) | Original 668 connections over 40 choices and live timing. |
 
 ### Earlier controls
 

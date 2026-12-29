@@ -1,0 +1,1638 @@
+{
+ "e0": [
+  "連續突刺",
+  "https://gamewith.jp/eldenring/321284",
+  "https://img.gamewith.jp/common_movies/ea0e98c69446d5ae972b28d40d49f41d.mp4",
+  99,
+  5.92,
+  0
+ ],
+ "e1": [
+  "踏步迴旋橫斬",
+  "https://gamewith.jp/eldenring/321295",
+  "https://img.gamewith.jp/common_movies/de2c977c099b46ccf1e206cb1c1a7fd7.mp4",
+  88,
+  4.0,
+  0,
+  {
+   "details": {
+    "fingers": 1
+   }
+  }
+ ],
+ "e2": [
+  "亂擊",
+  "https://gamewith.jp/eldenring/321294",
+  "https://img.gamewith.jp/common_movies/094b498d9a4ed0d28fea61398b132206.mp4",
+  80,
+  5.0,
+  0
+ ],
+ "e3": [
+  "獅子斬",
+  "https://gamewith.jp/eldenring/321293",
+  "https://img.gamewith.jp/common_movies/348a002a821db5e0d2cca1a41d813b82.mp4",
+  64,
+  5.97,
+  0
+ ],
+ "e4": [
+  "迴旋斬",
+  "https://gamewith.jp/eldenring/321286",
+  "https://img.gamewith.jp/common_movies/42f48f804487f3149f90fd7b8133b862.mp4",
+  88,
+  7.2,
+  0
+ ],
+ "e5": [
+  "貫穿突刺",
+  "https://gamewith.jp/eldenring/321285",
+  "https://img.gamewith.jp/common_movies/e36883041dc5183b74d07a11f019d087.mp4",
+  91,
+  6.85,
+  0
+ ],
+ "e6": [
+  "速斬",
+  "https://gamewith.jp/eldenring/454335",
+  "https://img.gamewith.jp/common_movies/6b38289ed8e318f881343af749529b2f.mp4",
+  75,
+  5.6,
+  0
+ ],
+ "e7": [
+  "牙突",
+  "https://gamewith.jp/eldenring/321789",
+  "https://img.gamewith.jp/common_movies/62f9240e77733548c389ce6c25c47279.mp4",
+  95,
+  9.33,
+  0,
+  {
+   "details": {
+    "fingers": 3
+   }
+  }
+ ],
+ "e8": [
+  "二連斬",
+  "https://gamewith.jp/eldenring/321283",
+  "https://img.gamewith.jp/common_movies/fde0b3db81af107a3da9df3d50199a81.mp4",
+  91,
+  7.11,
+  0
+ ],
+ "e9": [
+  "劍舞",
+  "https://gamewith.jp/eldenring/321282",
+  "https://img.gamewith.jp/common_movies/06983bcddb295bc08eca73b83f9350ef.mp4",
+  68,
+  4.37,
+  0
+ ],
+ "e10": [
+  "獸爪擊",
+  "https://gamewith.jp/eldenring/453827",
+  "https://img.gamewith.jp/common_movies/0ef72b9240d46f90c70e69750bc6240e.mp4",
+  69,
+  4.88,
+  0
+ ],
+ "e11": [
+  "貫穿投擲",
+  "https://gamewith.jp/eldenring/454313",
+  "https://img.gamewith.jp/common_movies/087bdeb2b6ec3484e24f1a6053d3e95d.mp4",
+  79,
+  2.5,
+  0
+ ],
+ "e12": [
+  "散彈投擲",
+  "https://gamewith.jp/eldenring/454067",
+  "https://img.gamewith.jp/common_movies/9fe676abfdc7309ac11fd1347e1afd10.mp4",
+  92,
+  4.93,
+  0
+ ],
+ "e13": [
+  "突擊",
+  "https://gamewith.jp/eldenring/321275",
+  "https://img.gamewith.jp/common_movies/549df54858e4526da60c3fe33f173d46.mp4",
+  95,
+  4.0,
+  0
+ ],
+ "e14": [
+  "迴旋擊",
+  "https://gamewith.jp/eldenring/321276",
+  "https://img.gamewith.jp/common_movies/57976b3f10602f22f66083a4c6e12324.mp4",
+  67,
+  6.14,
+  0
+ ],
+ "e15": [
+  "風暴刃",
+  "https://gamewith.jp/eldenring/321274",
+  "https://img.gamewith.jp/common_movies/2365775e699eff57a1a95efa04db0568.mp4",
+  83,
+  8.07,
+  0
+ ],
+ "e16": [
+  "喚起風暴",
+  "https://gamewith.jp/eldenring/321273",
+  "https://img.gamewith.jp/common_movies/aa7ede4d193a89b7c6c630da29b1bdf5.mp4",
+  72,
+  11.14,
+  0
+ ],
+ "e17": [
+  "輝劍圓陣",
+  "https://gamewith.jp/eldenring/321261",
+  "https://img.gamewith.jp/common_movies/9e044b85314a1428e06ea7ca975995ba.mp4",
+  77,
+  10.48,
+  0
+ ],
+ "e18": [
+  "卡利亞大劍",
+  "https://gamewith.jp/eldenring/321260",
+  "https://img.gamewith.jp/common_movies/5a67ccc104d45c8eb1950f30258ded19.mp4",
+  75,
+  6.64,
+  0
+ ],
+ "e19": [
+  "旋轉武器",
+  "https://gamewith.jp/eldenring/321263",
+  "https://img.gamewith.jp/common_movies/31c7e1d0aa009f327bc7e6e20f51bfa8.mp4",
+  61,
+  6.31,
+  0
+ ],
+ "e20": [
+  "火焰槍",
+  "https://gamewith.jp/eldenring/453825",
+  "https://img.gamewith.jp/common_movies/926adc0bf6c4921b879b4a61596cb530.mp4",
+  91,
+  4.5,
+  0
+ ],
+ "e21": [
+  "神聖刀刃",
+  "https://gamewith.jp/eldenring/321267",
+  "https://img.gamewith.jp/common_movies/905f22bd2219f0a5974139121d35dfe2.mp4",
+  100,
+  7.36,
+  0
+ ],
+ "e22": [
+  "幻影槍",
+  "https://gamewith.jp/eldenring/321256",
+  "https://img.gamewith.jp/common_movies/5db9823da8dbe634b48e43c9ad0efc56.mp4",
+  85,
+  3.67,
+  0
+ ],
+ "e23": [
+  "奪命拳",
+  "https://gamewith.jp/eldenring/321255",
+  "https://img.gamewith.jp/common_movies/b895463850fd2024b253ea4c65b476cb.mp4",
+  76,
+  8.38,
+  0
+ ],
+ "e24": [
+  "強力射擊",
+  "https://gamewith.jp/eldenring/321248",
+  "https://img.gamewith.jp/common_movies/3c7d8d688104bda39e7aea5ddb10f819.mp4",
+  100,
+  5.56,
+  0,
+  {
+   "details": {
+    "fingers": 3
+   }
+  }
+ ],
+ "e25": [
+  "連續射擊",
+  "https://gamewith.jp/eldenring/321213",
+  "https://img.gamewith.jp/common_movies/9ce7036d90bb3cebee36df87a3f5753e.mp4",
+  100,
+  7.67,
+  0
+ ],
+ "e26": [
+  "對空射擊",
+  "https://gamewith.jp/eldenring/321247",
+  "https://img.gamewith.jp/common_movies/40866a3f4503b616d6de65181fc126a2.mp4",
+  90,
+  8.91,
+  0
+ ],
+ "e27": [
+  "盾牌衝撞",
+  "https://gamewith.jp/eldenring/323108",
+  "https://img.gamewith.jp/common_movies/24d937a704bab3a52f56e0daa32ddbfc.mp4",
+  67,
+  6.27,
+  0
+ ],
+ "e28": [
+  "鐵壁盾防",
+  "https://gamewith.jp/eldenring/321242",
+  "https://img.gamewith.jp/common_movies/f916c6a85387c04374b156580938767a.mp4",
+  99,
+  5.39,
+  0,
+  {
+   "details": {
+    "blades": 32,
+    "shield": 62
+   },
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "e29": [
+  "盾擊",
+  "https://gamewith.jp/eldenring/454205",
+  "https://img.gamewith.jp/common_movies/ec3d6dd7324edfe0a23ca6cf6d5d7ca9.mp4",
+  65,
+  6.1,
+  0
+ ],
+ "e30": [
+  "揮舞鎖鏈",
+  "https://gamewith.jp/eldenring/321211",
+  "https://img.gamewith.jp/common_movies/34d1d96487780c1808544e8ea236c0cd.mp4",
+  93,
+  6.74,
+  0
+ ],
+ "e31": [
+  "軍旗號令",
+  "https://gamewith.jp/eldenring/322300",
+  "https://img.gamewith.jp/common_movies/7d13aa1738c40ddfc82a7e9c0875fad5.mp4",
+  22,
+  7.31,
+  0
+ ],
+ "e32": [
+  "水鳥亂舞",
+  "https://gamewith.jp/eldenring/322288",
+  "https://img.gamewith.jp/common_movies/ed3629e68805ef913d1cd0ef955fc43d.mp4",
+  59,
+  6.34,
+  0
+ ],
+ "e33": [
+  "古雷電槍",
+  "https://gamewith.jp/eldenring/322290",
+  "https://img.gamewith.jp/common_movies/b621a6d1512b1bb13bdd36c7a482d177.mp4",
+  95,
+  17.5,
+  0,
+  {
+   "details": {
+    "fingers": 1
+   }
+  }
+ ],
+ "e34": [
+  "喚矛儀式",
+  "https://gamewith.jp/eldenring/324632",
+  "https://img.gamewith.jp/common_movies/64f89ea966552784f30c3e3a0aebc6f3.mp4",
+  79,
+  8.98,
+  0
+ ],
+ "e35": [
+  "圓盤投擲",
+  "https://gamewith.jp/eldenring/454141",
+  "https://img.gamewith.jp/common_movies/f8b95306375e7baebb49c2cb48e6d77e.mp4",
+  72,
+  2.59,
+  0
+ ],
+ "e36": [
+  "王朝鐮技",
+  "https://gamewith.jp/eldenring/454170",
+  "https://img.gamewith.jp/common_movies/74a6fb2c3ed1df8856296eb4c48da7fa.mp4",
+  92,
+  7.57,
+  0
+ ],
+ "e37": [
+  "格擋",
+  "https://gamewith.jp/eldenring/321246",
+  "https://img.gamewith.jp/common_movies/d91cc2e23d108e7f09a4f33ff77994ae.mp4",
+  99,
+  5.51,
+  0,
+  {
+   "details": {
+    "fingers": 1
+   }
+  }
+ ],
+ "e38": [
+  "忍耐",
+  "https://gamewith.jp/eldenring/321288",
+  "https://img.gamewith.jp/common_movies/607ff0a73b9e9bc51e9cd7d2db394706.mp4",
+  67,
+  9.42,
+  0
+ ],
+ "e39": [
+  "碎步",
+  "https://gamewith.jp/eldenring/321279",
+  "https://img.gamewith.jp/common_movies/fdfc21d1d1e36f9bf70b37169a141517.mp4",
+  92,
+  2.5,
+  0
+ ],
+ "m56_0": [
+  "拔刀斬",
+  "https://gamewith.jp/mhwilds/461256",
+  "https://img.gamewith.jp/common_movies/e5c286d20e09af7104540f995f7ec572.mp4",
+  16,
+  3.87,
+  0
+ ],
+ "m56_2": [
+  "大劍防禦",
+  "https://gamewith.jp/mhwilds/461256",
+  "https://img.gamewith.jp/common_movies/c4491167260395039bea37f9dba08b9a.mp4",
+  45,
+  2.64,
+  1
+ ],
+ "m56_7": [
+  "蓄力斬",
+  "https://gamewith.jp/mhwilds/461256",
+  "https://img.gamewith.jp/common_movies/1e2b4f23b2bd33577632cfa5871eb5bd.mp4",
+  66,
+  14.5,
+  0
+ ],
+ "m56_8": [
+  "肩撞",
+  "https://gamewith.jp/mhwilds/461256",
+  "https://img.gamewith.jp/common_movies/4b259b1ffc8c5254152ed1f894702947.mp4",
+  34,
+  4.47,
+  0
+ ],
+ "m56_10": [
+  "抵銷上撈斬",
+  "https://gamewith.jp/mhwilds/461256",
+  "https://img.gamewith.jp/common_movies/918c90576a71c67ed61bc2e5ff15aa60.mp4",
+  30,
+  5.34,
+  0
+ ],
+ "m56_12": [
+  "真蓄力斬",
+  "https://gamewith.jp/mhwilds/461256",
+  "https://img.gamewith.jp/common_movies/ed1d8ff6771d6a437e8259c9d7a65184.mp4",
+  72,
+  8.84,
+  0
+ ],
+ "m57_6": [
+  "居合拔刀",
+  "https://gamewith.jp/mhwilds/461257",
+  "https://img.gamewith.jp/common_movies/35c58ed3e149616436a185be0bb9f6d4.mp4",
+  28,
+  3.97,
+  0
+ ],
+ "m57_12": [
+  "大迴旋斬",
+  "https://gamewith.jp/mhwilds/461257",
+  "https://img.gamewith.jp/common_movies/7ad24d42ebac09908480198aea755829.mp4",
+  27,
+  2.94,
+  0
+ ],
+ "m57_15": [
+  "進步斬",
+  "https://gamewith.jp/mhwilds/461257",
+  "https://img.gamewith.jp/common_movies/59026f04e5cb2de2d375cea28ec3efd3.mp4",
+  19,
+  6.84,
+  0
+ ],
+ "m57_23": [
+  "逆袈裟斬",
+  "https://gamewith.jp/mhwilds/461257",
+  "https://img.gamewith.jp/common_movies/4e3d3b36e8dac7a5ddde482c82fb8432.mp4",
+  5,
+  7.26,
+  0
+ ],
+ "m58_1": [
+  "後撤步",
+  "https://gamewith.jp/mhwilds/461258",
+  "https://img.gamewith.jp/common_movies/c83048eb5f54f1d9eb5fc9cb26bb8efc.mp4",
+  19,
+  3.55,
+  0
+ ],
+ "m58_3": [
+  "精準防禦反擊",
+  "https://gamewith.jp/mhwilds/461258",
+  "https://img.gamewith.jp/common_movies/2a192eb2d45f258dd4dad1987b3d8096.mp4",
+  11,
+  2.52,
+  0
+ ],
+ "m58_4": [
+  "滑步斬",
+  "https://gamewith.jp/mhwilds/461258",
+  "https://img.gamewith.jp/common_movies/24cc23b65d2abdeca6c77f2c712a5562.mp4",
+  33,
+  3.04,
+  0
+ ],
+ "m58_7": [
+  "精準突擊",
+  "https://gamewith.jp/mhwilds/461258",
+  "https://img.gamewith.jp/common_movies/27f9b18beda2a57daf8258bb38bfb6ab.mp4",
+  9,
+  8.93,
+  0
+ ],
+ "m58_8": [
+  "盾擊下墜",
+  "https://gamewith.jp/mhwilds/461258",
+  "https://img.gamewith.jp/common_movies/3c90f48954154a505faccfe8b8dc2c66.mp4",
+  35,
+  4.9,
+  0
+ ],
+ "m58_10": [
+  "旋斬連段",
+  "https://gamewith.jp/mhwilds/461258",
+  "https://img.gamewith.jp/common_movies/ffb8b3c44067bf41a7ecb08cf4fe3cb3.mp4",
+  22,
+  4.29,
+  0
+ ],
+ "m58_13": [
+  "片手劍連斬",
+  "https://gamewith.jp/mhwilds/461258",
+  "https://img.gamewith.jp/common_movies/b0d5c261a40d5c464a538b8134e007b0.mp4",
+  42,
+  4.74,
+  0
+ ],
+ "m59_2": [
+  "亂舞",
+  "https://gamewith.jp/mhwilds/461259",
+  "https://img.gamewith.jp/common_movies/96a4160834153a2ee9f7be34d21a555a.mp4",
+  61,
+  8.98,
+  0
+ ],
+ "m59_3": [
+  "鬼人連斬",
+  "https://gamewith.jp/mhwilds/461259",
+  "https://img.gamewith.jp/common_movies/85ebfa26c1ce0c75ca633c876c27677e.mp4",
+  56,
+  9.24,
+  0
+ ],
+ "m59_4": [
+  "鬼人迴避",
+  "https://gamewith.jp/mhwilds/461259",
+  "https://img.gamewith.jp/common_movies/3ed57499f8dcf9f8e7bf0707eb9d9c9e.mp4",
+  58,
+  6.52,
+  0
+ ],
+ "m59_5": [
+  "集中亂舞",
+  "https://gamewith.jp/mhwilds/461259",
+  "https://img.gamewith.jp/common_movies/7b4d6249e632977334a8bea3ab89b0a7.mp4",
+  65,
+  6.27,
+  0
+ ],
+ "m59_6": [
+  "空中迴旋亂舞",
+  "https://gamewith.jp/mhwilds/461259",
+  "https://img.gamewith.jp/common_movies/e9a14544287af3f2f0ce314df34350fa.mp4",
+  2,
+  7.06,
+  0,
+  {
+   "game": "魔物獵人 荒野",
+   "note": "舊版常誤追魔物，已排除全畫面偵測。僅供時機比較。",
+   "window": [
+    0.85,
+    3.13
+   ],
+   "hits": [
+    2,
+    34
+   ],
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "m59_9": [
+  "雙刀連擊",
+  "https://gamewith.jp/mhwilds/461259",
+  "https://img.gamewith.jp/common_movies/d615e473f57226034fa4f931a785033a.mp4",
+  9,
+  9.11,
+  0
+ ],
+ "m59_11": [
+  "騎乘起跳迴旋亂舞",
+  "https://gamewith.jp/mhwilds/461259",
+  "https://img.gamewith.jp/common_movies/a1153f77a7fe8912b854b954b15730f3.mp4",
+  0,
+  3.59,
+  0,
+  {
+   "game": "魔物獵人 荒野",
+   "note": "舊版常誤追魔物，限定人物範圍後無可讀取樣。",
+   "window": [
+    0.85,
+    3.13
+   ],
+   "hits": [
+    0,
+    34
+   ],
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "m60_4": [
+  "上撈錘",
+  "https://gamewith.jp/mhwilds/461260",
+  "https://img.gamewith.jp/common_movies/75020963d5a8f2cb26017f22920f8511.mp4",
+  36,
+  6.26,
+  0
+ ],
+ "m60_5": [
+  "連續敲打",
+  "https://gamewith.jp/mhwilds/461260",
+  "https://img.gamewith.jp/common_movies/21b225f4cccd045e411fca0b3de74246.mp4",
+  42,
+  7.54,
+  0
+ ],
+ "m60_7": [
+  "蓄力墊步",
+  "https://gamewith.jp/mhwilds/461260",
+  "https://img.gamewith.jp/common_movies/290e9218bfaa1ed857b664333c60b724.mp4",
+  56,
+  6.77,
+  0
+ ],
+ "m60_8": [
+  "全力蓄力錘",
+  "https://gamewith.jp/mhwilds/461260",
+  "https://img.gamewith.jp/common_movies/9fdf60daf800d1a25ae44715cefb98e8.mp4",
+  34,
+  5.44,
+  0
+ ],
+ "m63_0": [
+  "長槍防禦",
+  "https://gamewith.jp/mhwilds/461263",
+  "https://img.gamewith.jp/common_movies/d03fe8ef027a1cd1ae6771de1679d5f4.mp4",
+  43,
+  7.67,
+  0
+ ],
+ "m63_8": [
+  "三段突刺",
+  "https://gamewith.jp/mhwilds/461263",
+  "https://img.gamewith.jp/common_movies/07eff71eb6a24cc8d2bf316d002bfd04.mp4",
+  26,
+  1.23,
+  0
+ ],
+ "m63_9": [
+  "突進轉身",
+  "https://gamewith.jp/mhwilds/461263",
+  "https://img.gamewith.jp/common_movies/a08f0456a92b418376cc8b785cc60aa0.mp4",
+  51,
+  9.48,
+  0
+ ],
+ "m63_10": [
+  "防反突刺",
+  "https://gamewith.jp/mhwilds/461263",
+  "https://img.gamewith.jp/common_movies/533ad3dcaea8d02966f734d98c47a6a1.mp4",
+  21,
+  2.52,
+  0
+ ],
+ "m63_13": [
+  "上刺橫掃",
+  "https://gamewith.jp/mhwilds/461263",
+  "https://img.gamewith.jp/common_movies/1ec30f2c3cdc77ae7f3172e9dd5d2ab4.mp4",
+  38,
+  4.24,
+  0
+ ],
+ "m64_2": [
+  "銃槍裝填",
+  "https://gamewith.jp/mhwilds/461264",
+  "https://img.gamewith.jp/common_movies/3dccf653bcef0f43246e2e2a795067cd.mp4",
+  78,
+  2.14,
+  0
+ ],
+ "m64_6": [
+  "蓄力砲擊",
+  "https://gamewith.jp/mhwilds/461264",
+  "https://img.gamewith.jp/common_movies/ceea38222663b9b49c9dbbe080b201bd.mp4",
+  35,
+  11.91,
+  0
+ ],
+ "m64_7": [
+  "龍擊砲",
+  "https://gamewith.jp/mhwilds/461264",
+  "https://img.gamewith.jp/common_movies/582a72366aa94896dcd8b3b18ce26bb4.mp4",
+  43,
+  10.04,
+  2
+ ],
+ "m65_5": [
+  "斧上撈",
+  "https://gamewith.jp/mhwilds/461265",
+  "https://img.gamewith.jp/common_movies/7d295c054ef7eddf653775a577dbf61c.mp4",
+  10,
+  5.79,
+  0
+ ],
+ "m65_10": [
+  "斧突進斬",
+  "https://gamewith.jp/mhwilds/461265",
+  "https://img.gamewith.jp/common_movies/b5b979e2969a8363fee1f69292a73ca5.mp4",
+  75,
+  5.62,
+  0
+ ],
+ "m65_14": [
+  "強化斧連段",
+  "https://gamewith.jp/mhwilds/461265",
+  "https://img.gamewith.jp/common_movies/5e48992a09a73f1f8de896030405187d.mp4",
+  35,
+  4.7,
+  0
+ ],
+ "m67_7": [
+  "飛天螺旋斬",
+  "https://gamewith.jp/mhwilds/461267",
+  "https://img.gamewith.jp/common_movies/d77adb48075f535a4520cd061001087c.mp4",
+  14,
+  10.29,
+  0
+ ],
+ "m67_11": [
+  "飛圓斬",
+  "https://gamewith.jp/mhwilds/461267",
+  "https://img.gamewith.jp/common_movies/200e2c54e88fa90fef0ceab882b327e5.mp4",
+  94,
+  3.25,
+  0
+ ],
+ "m67_16": [
+  "跳躍突刺",
+  "https://gamewith.jp/mhwilds/461267",
+  "https://img.gamewith.jp/common_movies/6c61a37148b1bcf70d68f5bea911e643.mp4",
+  30,
+  6.09,
+  0
+ ],
+ "m68_0": [
+  "蓄力射擊",
+  "https://gamewith.jp/mhwilds/461268",
+  "https://img.gamewith.jp/common_movies/c01d25374b09ce67744639adb552678e.mp4",
+  6,
+  3.4,
+  0
+ ],
+ "m68_4": [
+  "剛射",
+  "https://gamewith.jp/mhwilds/461268",
+  "https://img.gamewith.jp/common_movies/19cf36dac7eee38304fa00d7bd730d13.mp4",
+  16,
+  3.4,
+  0
+ ],
+ "m68_6": [
+  "飛燕射擊",
+  "https://gamewith.jp/mhwilds/461268",
+  "https://img.gamewith.jp/common_movies/5e2795b914f64dddf2496a4c7e6ee4e9.mp4",
+  32,
+  7.01,
+  0
+ ],
+ "m68_7": [
+  "曲射",
+  "https://gamewith.jp/mhwilds/461268",
+  "https://img.gamewith.jp/common_movies/6f0b5dc14f72811648df38df894f1a00.mp4",
+  52,
+  11.01,
+  0
+ ],
+ "m68_8": [
+  "龍之一矢",
+  "https://gamewith.jp/mhwilds/461268",
+  "https://img.gamewith.jp/common_movies/88e24fbf2389465c5fdd38aa18b6920c.mp4",
+  3,
+  7.51,
+  0
+ ],
+ "m68_11": [
+  "墊步剛射",
+  "https://gamewith.jp/mhwilds/461268",
+  "https://img.gamewith.jp/common_movies/48d8ff57d54bd845c965fa167a93bb16.mp4",
+  14,
+  7.99,
+  0
+ ],
+ "m69_1": [
+  "射擊墊步",
+  "https://gamewith.jp/mhwilds/461269",
+  "https://img.gamewith.jp/common_movies/323d3c3c17beea0233a13ef6bc394b8d.mp4",
+  36,
+  5.52,
+  0
+ ],
+ "m69_7": [
+  "追擊射擊",
+  "https://gamewith.jp/mhwilds/461269",
+  "https://img.gamewith.jp/common_movies/278db48fc6f058d3a0461643cd7824bc.mp4",
+  42,
+  3.3,
+  0
+ ],
+ "m69_9": [
+  "速射追擊",
+  "https://gamewith.jp/mhwilds/461269",
+  "https://img.gamewith.jp/common_movies/90e10450dc42477824a1e8091eccfe01.mp4",
+  40,
+  3.49,
+  0
+ ],
+ "m69_10": [
+  "速射墊步",
+  "https://gamewith.jp/mhwilds/461269",
+  "https://img.gamewith.jp/common_movies/d2b8840fffcfbe38b5899e41d1b603a2.mp4",
+  44,
+  5.09,
+  0
+ ],
+ "m69_12": [
+  "起爆龍彈",
+  "https://gamewith.jp/mhwilds/461269",
+  "https://img.gamewith.jp/common_movies/f40ec65ed7a36e86f6a05799f4c4b3ad.mp4",
+  57,
+  7.99,
+  0
+ ],
+ "m70_1": [
+  "重弩機關龍彈",
+  "https://gamewith.jp/mhwilds/461270",
+  "https://img.gamewith.jp/common_movies/f9afff43b55475ad6a24d8f9ada9f5cf.mp4",
+  51,
+  8.21,
+  0
+ ],
+ "m70_5": [
+  "重弩防禦",
+  "https://gamewith.jp/mhwilds/461270",
+  "https://img.gamewith.jp/common_movies/39d45890a4ea6500af70d04b03ad15ac.mp4",
+  16,
+  5.34,
+  0
+ ],
+ "m70_9": [
+  "抵銷彈",
+  "https://gamewith.jp/mhwilds/461270",
+  "https://img.gamewith.jp/common_movies/8c25612b752c282e10f44c6ccbb05865.mp4",
+  7,
+  5.62,
+  0
+ ],
+ "m70_10": [
+  "穿甲彈",
+  "https://gamewith.jp/mhwilds/461270",
+  "https://img.gamewith.jp/common_movies/ac0ba8c7f41a438f8096d73e1cfee986.mp4",
+  64,
+  9.53,
+  0
+ ],
+ "m70_11": [
+  "榴彈",
+  "https://gamewith.jp/mhwilds/461270",
+  "https://img.gamewith.jp/common_movies/e6d9fff2542e1c5f451163715fd82bd6.mp4",
+  41,
+  7.54,
+  0
+ ],
+ "nio0": [
+  "忍雙刀・天裂刀",
+  "https://gamewith.jp/nioh3/542785",
+  "https://img.gamewith.jp/common_movies/22c65acaa268a00b81c974be08b188c0.mp4",
+  84,
+  3.7,
+  1,
+  {
+   "game": "仁王 3",
+   "note": "起跳上撈，最高點出框。",
+   "window": [
+    1,
+    2.05
+   ],
+   "hits": [
+    11,
+    16
+   ]
+  }
+ ],
+ "nio2": [
+  "忍雙刀・引波",
+  "https://gamewith.jp/nioh3/542783",
+  "https://img.gamewith.jp/common_movies/2c29f79e173648b09ac2b5c4dbfc4b90.mp4",
+  84,
+  3.3,
+  1,
+  {
+   "game": "仁王 3",
+   "note": "雙刀騰空轉身，背向落地。近鏡有短暫失追。",
+   "window": [
+    0.7,
+    1.54
+   ],
+   "hits": [
+    9,
+    13
+   ],
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "nio3": [
+  "忍雙刀・卷簧",
+  "https://gamewith.jp/nioh3/542782",
+  "https://img.gamewith.jp/common_movies/640e6fb0720effedaa773a81d86ce57d.mp4",
+  85,
+  4.37,
+  1,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio5": [
+  "忍雙刀・錐獨樂",
+  "https://gamewith.jp/nioh3/542780",
+  "https://img.gamewith.jp/common_movies/da6f234661f22c1be058dd09150790b3.mp4",
+  83,
+  4.27,
+  1,
+  {
+   "game": "仁王 3",
+   "note": "垂直起跳，倒轉鑽落。最高點部分出框。",
+   "window": [
+    0.85,
+    2.38
+   ],
+   "hits": [
+    14,
+    23
+   ],
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "nio7": [
+  "忍雙刀・潛突",
+  "https://gamewith.jp/nioh3/542778",
+  "https://img.gamewith.jp/common_movies/8bc87146864d62c28901f07e5c0ab5f7.mp4",
+  87,
+  4.0,
+  1,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio8": [
+  "忍雙刀・渦龍斬",
+  "https://gamewith.jp/nioh3/542777",
+  "https://img.gamewith.jp/common_movies/70f3d80cc8d1748293cc81a5752096cb.mp4",
+  73,
+  5.4,
+  1,
+  {
+   "game": "仁王 3",
+   "note": "旋斬接上躍，空中出框。",
+   "window": [
+    1.7,
+    3.0
+   ],
+   "hits": [
+    4,
+    19
+   ]
+  }
+ ],
+ "nio11": [
+  "雙刀・飛龍劍",
+  "https://gamewith.jp/nioh3/543023",
+  "https://img.gamewith.jp/common_movies/c3dbf077f337abd299d32ddf0baa5d1e.mp4",
+  84,
+  4.1,
+  1,
+  {
+   "game": "仁王 3",
+   "note": "起跳後向前翻斬，最高點部分出框。",
+   "window": [
+    1.1,
+    2.08
+   ],
+   "hits": [
+    7,
+    15
+   ],
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "nio12": [
+  "雙刀・雙龍",
+  "https://gamewith.jp/nioh3/543017",
+  "https://img.gamewith.jp/common_movies/5513438fb70eb612e7fa89fecc2fb503.mp4",
+  82,
+  3.7,
+  0,
+  {
+   "game": "仁王 3",
+   "note": "適合比較雙刀離地與着地，騰空時上身出框。",
+   "window": [
+    0.9,
+    2.1
+   ],
+   "hits": [
+    11,
+    18
+   ]
+  }
+ ],
+ "nio13": [
+  "雙刀・野分",
+  "https://gamewith.jp/nioh3/543250",
+  "https://img.gamewith.jp/common_movies/3b23defe1557356be28f2faa18b87479.mp4",
+  93,
+  4.67,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio15": [
+  "雙刀・水形劍",
+  "https://gamewith.jp/nioh3/543014",
+  "https://img.gamewith.jp/common_movies/c5014b03652ba826d89b5840c85e316a.mp4",
+  92,
+  6.19,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio17": [
+  "長槍・婆娑羅三段",
+  "https://gamewith.jp/nioh3/542976",
+  "https://img.gamewith.jp/common_movies/ea9577afe6905ee4b601cd5ca61a91b7.mp4",
+  99,
+  5.94,
+  0,
+  {
+   "game": "仁王 3",
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "nio18": [
+  "長槍・風車",
+  "https://gamewith.jp/nioh3/542994",
+  "https://img.gamewith.jp/common_movies/7dbdd49cd41757bfacf782969bd5f089.mp4",
+  99,
+  4.65,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio19": [
+  "長槍・水車",
+  "https://gamewith.jp/nioh3/542982",
+  "https://img.gamewith.jp/common_movies/74f9609c4f4fc6faa65ef4c98beb52ac.mp4",
+  89,
+  4.39,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio20": [
+  "長斧・凶獨樂",
+  "https://gamewith.jp/nioh3/542963",
+  "https://img.gamewith.jp/common_movies/92f6f534c22425899a9544b2fb54899d.mp4",
+  95,
+  7.27,
+  1,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio23": [
+  "長斧・大木倒",
+  "https://gamewith.jp/nioh3/542939",
+  "https://img.gamewith.jp/common_movies/b5c8ceb9cf55828e9f077871ef1d59ed.mp4",
+  99,
+  6.4,
+  1,
+  {
+   "game": "仁王 3",
+   "details": {
+    "fingers": 1
+   }
+  }
+ ],
+ "nio24": [
+  "鎖鐮・荒旋風",
+  "https://gamewith.jp/nioh3/542760",
+  "https://img.gamewith.jp/common_movies/6d84f8f0d1d6333e0ce11255b2fc833f.mp4",
+  97,
+  3.85,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio25": [
+  "鎖鐮・蛇咬",
+  "https://gamewith.jp/nioh3/542761",
+  "https://img.gamewith.jp/common_movies/d3cf654cff7c1d81d811cf59df305742.mp4",
+  97,
+  4.87,
+  0,
+  {
+   "game": "仁王 3",
+   "details": {
+    "fingers": 1
+   }
+  }
+ ],
+ "nio26": [
+  "鎖鐮・刃車",
+  "https://gamewith.jp/nioh3/542739",
+  "https://img.gamewith.jp/common_movies/490dc633f32ff662c4eea67716926684.mp4",
+  72,
+  3.97,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio28": [
+  "鎖鐮・飛獨樂",
+  "https://gamewith.jp/nioh3/542742",
+  "https://img.gamewith.jp/common_movies/ef915a40db496fc38059f3f4605a71f6.mp4",
+  83,
+  4.74,
+  0,
+  {
+   "game": "仁王 3",
+   "note": "有另一名對手，留意目標切換。"
+  }
+ ],
+ "nio30": [
+  "手甲鉤・虎旋風",
+  "https://gamewith.jp/nioh3/542608",
+  "https://img.gamewith.jp/common_movies/de10d7ee51e7413b8cc698c851599018.mp4",
+  74,
+  4.4,
+  1,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio31": [
+  "手甲鉤・亂獨樂",
+  "https://gamewith.jp/nioh3/542611",
+  "https://img.gamewith.jp/common_movies/0c170d32d7f3a1f4def3ed37521a7cd0.mp4",
+  100,
+  3.27,
+  0,
+  {
+   "game": "仁王 3",
+   "note": "近身迴旋。兩人交疊時注意誤追。",
+   "details": {
+    "fingers": 11
+   }
+  }
+ ],
+ "nio32": [
+  "手甲鉤・無間",
+  "https://gamewith.jp/nioh3/542599",
+  "https://img.gamewith.jp/common_movies/c465eeceb409573071c70b726aad4970.mp4",
+  53,
+  8.7,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio33": [
+  "太刀・居合",
+  "https://gamewith.jp/nioh3/543294",
+  "https://img.gamewith.jp/common_movies/504ddf62a6ccfcba14462f8061ccdd3e.mp4",
+  95,
+  2.69,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio34": [
+  "太刀・鞍馬劍舞",
+  "https://gamewith.jp/nioh3/543266",
+  "https://img.gamewith.jp/common_movies/73712642ddfd37fc40674e6a9a7c542b.mp4",
+  100,
+  4.44,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio35": [
+  "太刀・流影斬",
+  "https://gamewith.jp/nioh3/543274",
+  "https://img.gamewith.jp/common_movies/c59622f170234f2eb8eca5a2bf68bb13.mp4",
+  83,
+  2.72,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio37": [
+  "大太刀・破突",
+  "https://gamewith.jp/nioh3/542925",
+  "https://img.gamewith.jp/common_movies/148a35765549433a82d3e07efa9c546b.mp4",
+  94,
+  4.65,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio38": [
+  "大太刀・雪月花",
+  "https://gamewith.jp/nioh3/542922",
+  "https://img.gamewith.jp/common_movies/01ecd70b06e6ad17c6e5459f18d17302.mp4",
+  84,
+  5.67,
+  0,
+  {
+   "game": "仁王 3",
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "nio39": [
+  "長斧・天地",
+  "https://gamewith.jp/nioh3/542961",
+  "https://img.gamewith.jp/common_movies/f594d2152e4aca8c181c4d6d715da06f.mp4",
+  87,
+  5.53,
+  3,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio40": [
+  "長槍・亂擊槍",
+  "https://gamewith.jp/nioh3/542977",
+  "https://img.gamewith.jp/common_movies/1fa140b60bd523a3d5cc11c2ecddac17.mp4",
+  89,
+  3.64,
+  0,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio41": [
+  "雙刀・渦龍斬",
+  "https://gamewith.jp/nioh3/543010",
+  "https://img.gamewith.jp/common_movies/1e01ae9ddf29730e9fb9805456ef9e5f.mp4",
+  72,
+  5.51,
+  0,
+  {
+   "game": "仁王 3",
+   "note": "前衝旋斬，頂點出框且背光。",
+   "window": [
+    1.74,
+    3.08
+   ],
+   "hits": [
+    5,
+    20
+   ]
+  }
+ ],
+ "nio42": [
+  "忍雙刀・落葉劍",
+  "https://gamewith.jp/nioh3/542789",
+  "https://img.gamewith.jp/common_movies/117734350207a827a90979205166acad.mp4",
+  92,
+  3.37,
+  1,
+  {
+   "game": "仁王 3",
+   "note": "雙刀橫向翻轉，身體大致全程在畫面內。落地有動態模糊。",
+   "window": [
+    0.53,
+    1.33
+   ],
+   "hits": [
+    10,
+    12
+   ],
+   "details": {
+    "blades": 16
+   },
+   "trial": "RTMW-l* 384"
+  }
+ ],
+ "nio43": [
+  "忍雙刀・雙頭斬",
+  "https://gamewith.jp/nioh3/542786",
+  "https://img.gamewith.jp/common_movies/1c269cce1046952bd9f471888ffcbcec.mp4",
+  93,
+  4.83,
+  2,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "nio44": [
+  "忍雙刀・水形劍",
+  "https://gamewith.jp/nioh3/542790",
+  "https://img.gamewith.jp/common_movies/57e259c75cd9d284c2ea5178f734a0ed.mp4",
+  97,
+  7.37,
+  1,
+  {
+   "game": "仁王 3"
+  }
+ ],
+ "helm": [
+  "雙匕首・斷頭台",
+  "https://gamewith.jp/dragonsdogma2/445412",
+  "https://img.gamewith.jp/common_movies/812936487c393b2cc710aaa5bcfbd85a.mp4",
+  26,
+  3.75,
+  0,
+  {
+   "game": "龍族教義 2",
+   "note": "前空翻連斬。披風遮住四肢，僅供節奏比較。",
+   "window": [
+    0.4,
+    2.4
+   ],
+   "hits": [
+    4,
+    30
+   ]
+  }
+ ],
+ "dd11": [
+  "弓・扇射",
+  "https://gamewith.jp/dragonsdogma2/445401",
+  "https://img.gamewith.jp/common_movies/5d5b46fd89bf8b2982d19a1a50676fc3.mp4",
+  44,
+  5.1,
+  1,
+  {
+   "game": "龍族教義 2",
+   "note": "過肩視角，只比較開弓與放箭。",
+   "details": {
+    "fingers": 1
+   }
+  }
+ ],
+ "dd12": [
+  "弓・後跳射擊",
+  "https://gamewith.jp/dragonsdogma2/445395",
+  "https://img.gamewith.jp/common_movies/24646fd053f8aa03c9edea42e591ebe2.mp4",
+  35,
+  3.97,
+  1,
+  {
+   "game": "龍族教義 2",
+   "note": "角色後撤，落地較清楚。"
+  }
+ ],
+ "zk8": [
+  "跳躍斬",
+  "https://gamewith.jp/zelda-totk/article/show/397716",
+  "https://img.gamewith.jp/common_movies/e807f4fd575da0cb305515247cb9de24.mp4",
+  92,
+  4.93,
+  0,
+  {
+   "game": "薩爾達 王國之淚",
+   "note": "全身遠景，注意側向移動。",
+   "details": {
+    "fingers": 2
+   }
+  }
+ ],
+ "zk5": [
+  "重錘・跳步迴避",
+  "https://gamewith.jp/zelda-totk/article/show/397716",
+  "https://img.gamewith.jp/common_movies/041ca4fb745bab6e555b63fc03c0660b.mp4",
+  89,
+  2.97,
+  0,
+  {
+   "game": "薩爾達 王國之淚",
+   "note": "角色與重錘可能混淆。"
+  }
+ ],
+ "zr3": [
+  "完美迴避接連擊",
+  "https://gamewith.jp/zelda-totk/article/show/397719",
+  "https://img.gamewith.jp/common_movies/a3aad7e63ea69cb2d38e12fc9d562b70.mp4",
+  82,
+  9.7,
+  0,
+  {
+   "game": "薩爾達 王國之淚",
+   "note": "訓練場，慢動作時注意敵我重疊。"
+  }
+ ],
+ "zb1": [
+  "精準盾反",
+  "https://gamewith.jp/zeldabotw/article/show/262232",
+  "https://img.gamewith.jp/common_movies/86de252d8275c64b0d55fd7fbd5a9580.mp4",
+  25,
+  3.8,
+  0,
+  {
+   "game": "薩爾達 曠野之息",
+   "note": "盾反閃光期間失追，僅供時機比較。"
+  }
+ ],
+ "rise4": [
+  "鬼人空舞接迴旋亂舞",
+  "https://gamewith.jp/mhrize/article/show/245708",
+  "https://img.gamewith.jp/common_movies/787589f8eddcd9568eed191f23363597.mp4",
+  59,
+  5.67,
+  0,
+  {
+   "game": "魔物獵人 崛起",
+   "note": "實戰特效遮擋，可能誤追魔物。",
+   "window": [
+    1.15,
+    3.25
+   ],
+   "hits": [
+    21,
+    31
+   ]
+  }
+ ],
+ "rise6": [
+  "雙刀・鬼人空舞",
+  "https://gamewith.jp/mhrize/article/show/245708",
+  "https://img.gamewith.jp/common_movies/2d7d1bd775f7793caaf34d0cc7156bbe.mp4",
+  39,
+  3.7,
+  0,
+  {
+   "game": "魔物獵人 崛起",
+   "note": "訓練場，攻擊特效遮擋。"
+  }
+ ],
+ "now5": [
+  "空中迴旋亂舞・天",
+  "https://gamewith.jp/monsterhunternow/article/show/426769",
+  "https://img.gamewith.jp/common_movies/2eeee3e12ae9dbefc64ef028deae3d47.mp4",
+  29,
+  7.3,
+  0,
+  {
+   "game": "魔物獵人 Now",
+   "note": "直幅實戰，鏡頭快速移動且容易誤追。",
+   "window": [
+    0.4,
+    5.9
+   ],
+   "hits": [
+    21,
+    83
+   ]
+  }
+ ],
+ "night1": [
+  "執行者・彈反",
+  "https://gamewith.jp/eldenring/496382",
+  "https://img.gamewith.jp/common_movies/bc0c5032b387c04d251c9dd5dd5431c3.mp4",
+  72,
+  10.09,
+  1,
+  {
+   "game": "艾爾登法環 黑夜君臨",
+   "note": "實戰雙人近身，可能誤追敵方。",
+   "details": {
+    "fingers": 1
+   }
+  }
+ ],
+ "blade": [
+  "劍刃狂擊",
+  "https://gamewith.jp/stellarblade/447509",
+  "https://img.gamewith.jp/common_movies/c40d8fb36570ebfaa0b015fc93fc6d9c.mp4",
+  85,
+  1.72,
+  0,
+  {
+   "game": "劍星",
+   "note": "突進特效很強，接觸時注意敵我重疊。"
+  }
+ ],
+ "refn1": [
+  "大太刀・低掃迴身上撈",
+  "https://gamewith.jp/nioh3/542901",
+  "https://img.gamewith.jp/common_movies/3957bcbfb87c048b67126dea970f75b4.mp4",
+  91,
+  5.284,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_sword_2h_whirlwind",
+   "reviewRange": [
+    1.1,
+    3.1
+   ],
+   "coverage": 90,
+   "note": "雙手持長刃旋轉一周後上撈，僅作旋轉參考，不是連續多圈。"
+  }
+ ],
+ "refn39": [
+  "刀・前衝拔刀橫切",
+  "https://gamewith.jp/nioh3/543277",
+  "https://img.gamewith.jp/common_movies/028d300e75a75ab12da39f33baf94326.mp4",
+  89,
+  3.587,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_sword_1h_dash",
+   "reviewRange": [
+    0.73,
+    2.8
+   ],
+   "coverage": 81,
+   "note": "前衝後橫向拔刀，留意起手有刀鞘。"
+  }
+ ],
+ "refn44": [
+  "雙刀・十文字交斬",
+  "https://gamewith.jp/nioh3/543252",
+  "https://img.gamewith.jp/common_movies/cbf9e51b292bec6d178f09d01553b736.mp4",
+  81,
+  3.437,
+  1,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_dual_cross",
+   "reviewRange": [
+    0.73,
+    2.2
+   ],
+   "coverage": 73,
+   "note": "雙刀同時拔出交斬，出招瞬間有動態模糊。"
+  }
+ ],
+ "refn53": [
+  "長槍・持槍突進",
+  "https://gamewith.jp/nioh3/542975",
+  "https://img.gamewith.jp/common_movies/5177d21916bfc5b6de60868f932993ce.mp4",
+  80,
+  3.554,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_spear_2h_dash",
+   "reviewRange": [
+    0.45,
+    2.25
+   ],
+   "coverage": 70,
+   "note": "雙手平持長槍向前推進，槍尖朝前。"
+  }
+ ],
+ "refn58": [
+  "大太刀・拔刀橫掃",
+  "https://gamewith.jp/nioh3/542926",
+  "https://img.gamewith.jp/common_movies/38089ba4dbb9cd6030f1100daa577271.mp4",
+  82,
+  4.851,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_sword_2h_sweep",
+   "reviewRange": [
+    0.8,
+    2.8
+   ],
+   "coverage": 65,
+   "note": "長刃橫向出鞘，動作快，部分關節短暫失追。"
+  }
+ ],
+ "refn59": [
+  "大太刀・正面下劈",
+  "https://gamewith.jp/nioh3/542919",
+  "https://img.gamewith.jp/common_movies/ec3d5349e2c13b7e96f21d133b931fd7.mp4",
+  92,
+  4.017,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_sword_2h_front",
+   "reviewRange": [
+    0.4,
+    2
+   ],
+   "coverage": 92,
+   "note": "長刃從高位向下劈落，雙手握持。"
+  }
+ ],
+ "refn61": [
+  "大太刀・跳起砸地",
+  "https://gamewith.jp/nioh3/542924",
+  "https://img.gamewith.jp/common_movies/d198dcc815f1293af08028b9ca881676.mp4",
+  85,
+  4.417,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_sword_2h_jump",
+   "reviewRange": [
+    0.44,
+    2.18
+   ],
+   "coverage": 85,
+   "note": "起跳後以長刃向地面重擊，騰空時上身短暫出框。"
+  }
+ ],
+ "refn65": [
+  "薙刀鐮・原地輪轉",
+  "https://gamewith.jp/nioh3/542882",
+  "https://img.gamewith.jp/common_movies/fa16894fa347d54ce24923393070d0ab.mp4",
+  86,
+  4.805,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_scythe_whirlwind",
+   "reviewRange": [
+    1.42,
+    3.5
+   ],
+   "coverage": 87,
+   "note": "鐮形長兵器連續輪轉，僅參考長柄鐮形態。"
+  }
+ ],
+ "refn72": [
+  "鎖鐮・甩鏈投出回收",
+  "https://gamewith.jp/nioh3/542745",
+  "https://img.gamewith.jp/common_movies/99a43affc5b9d5a35da3b632ffa02543.mp4",
+  91,
+  6.34,
+  0,
+  {
+   "game": "仁王 3",
+   "reviewAction": "chr_atk_sickle_chain_throw",
+   "reviewRange": [
+    0.8,
+    3.7
+   ],
+   "coverage": 91,
+   "note": "甩動鏈條後向前投出並收回，未驗證左右手分工。"
+  }
+ ]
+}

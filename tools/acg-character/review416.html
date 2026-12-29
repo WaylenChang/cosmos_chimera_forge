@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨森 · 動態布料比較</title>
+<style>
+:root{color-scheme:dark;--ink:#f6eee3;--muted:#b4bac6;--line:#333844;--accent:#ffc285}
+*{box-sizing:border-box}body{margin:0 auto;background:#13151b;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft JhengHei",sans-serif;max-width:1220px;padding:26px clamp(12px,3vw,40px) 60px}
+header,.bar,figure,footer,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}a{color:var(--accent);text-underline-offset:4px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(24px,4vw,35px);letter-spacing:.06em}h2{font-size:19px;margin:30px 0 10px}
+p,footer{color:var(--muted);font-size:14px;margin:8px 0} small{font:600 12px/1.5 Consolas,monospace;letter-spacing:.2em;color:var(--accent)}
+.bar{margin:19px 0 12px;gap:16px}label{gap:8px}
+select,button{height:35px;min-width:36px;padding:0 9px;border:1px solid #494e5a;border-radius:6px;background:#21252e;color:var(--ink);font-size:14px;cursor:pointer}
+button{font-size:18px}button:hover,select:hover{border-color:var(--accent)}[disabled]{opacity:.5}
+:focus-visible{outline:2px solid var(--accent)}
+figure{border:1px solid #292d37;border-radius:9px;overflow:hidden;background:#000;position:relative;touch-action:none;cursor:grab}
+canvas{display:block;width:100%;aspect-ratio:3.22}figure:active{cursor:grabbing}
+figcaption{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);top:0;width:100%;font-size:clamp(11px,1.25vw,16px);color:#f5f7fa;background:#050608c0;pointer-events:none}
+figcaption span{text-align:center;padding:6px 0}figcaption span:nth-child(2){color:#a4cff6}figcaption span:nth-child(3){color:var(--accent)}
+.scroll{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line)}th{color:#bfc9db;font-weight:500;background:#1b1e26;font-size:14px}th:first-child,td:first-child{text-align:left}
+td em{font-size:12px;color:var(--muted);font-style:normal;margin-left:6px}
+#cloth td:last-child{color:var(--accent);background:#ffc28507}#cloth td:nth-child(3){color:#a4cff6}
+.fail{color:#ff998f}.ok{color:#86e3c6}output{font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);padding-top:14px;margin-top:30px}#status{margin-left:auto;color:#aebace}
+@media(max-width:700px){.bar{gap:8px}canvas{aspect-ratio:2.45}td,th{padding:7px}body{font-size:14px}figcaption span{padding:3px 0}}
+</style>
+<header><div><small>AMEMORI  /  414 · 415 · 416</small><h1>雨森的動態布料</h1></div><a id="open" href="http://127.0.0.1:19226/">開啟 416 試衣間 ↗</a></header>
+<div class="bar">
+<label>動作<select id="motion"></select></label>
+<label>姿勢<select id="pose"><option value="native">配對原圖</option></select></label>
+<label id="angles">視角<select id="angle"><option>正面</option><option>側面</option><option>後斜面</option></select></label>
+<button id="out" aria-label="縮小" title="縮小">−</button><output id="zoom">100%</output><button id="plus" aria-label="放大" title="放大">＋</button><button id="reset" title="重設縮放與位置" aria-label="重設縮放與位置">↺</button>
+<span id="status" role="status"></span></div>
+<figure title="滾輪同步縮放，拖曳平移，雙擊重設" tabindex="0" aria-label="三版配對畫面。使用加減鍵縮放，方向鍵平移，Home 重設。">
+<canvas></canvas><figcaption><span>414　美術參照</span><span>415　即時基準</span><span>416　布料試作</span></figcaption></figure>
+<p>三圖同步縮放與平移。配對原圖來自播放器的固定步測試，其餘視角取自穿戴測量圖，各自保留原有動作歷史。</p>
+<h2 id="caption"></h2>
+<div class="scroll"><table id="cloth"><thead><tr><th>動作全段<th>414<th>415<th>416</thead><tbody></tbody></table></div>
+<p>袖臂按蒙皮後的取樣點、裙腿按相交三角形記錄，同一處穿插可對應多筆。灰字顯示有相交的姿勢數或極值所在步號。翻面警示含內外層朝向相反，未扣除同一面的重複警示。</p>
+<h2>原裝與背包 · 1× 即時播放</h2>
+<div class="scroll"><table id="speed"><thead><tr><th>動作<th>時長 s<th>幀數<th>FPS<th>物理 Hz<th>P95 ms<th>最慢 ms<th>積欠起 → 迄 ms<th>最高積欠 ms<th>30 Hz</thead><tbody></tbody></table></div>
+<p>每次繪製對應一個新姿勢。量測保留啟動積欠，自然暖機後計時至少 20 秒。達標需要兩端積欠均小於一步、增量不超過 1 ms。個別長幀仍可造成停頓。</p>
+<footer><span>局部試作　·　原模型與動作　·　未變更 Release</span><a href="http://127.0.0.1:19225/">415 基準 ↗</a><a href="http://127.0.0.1:19224/">414 參照 ↗</a></footer>
+<script>
+const data=__RECEIPTS__;
+const $=s=>document.querySelector(s), motion=$('#motion'),pose=$('#pose'),angle=$('#angle'),frame=$('figure'),canvas=$('canvas');
+const ctx=canvas.getContext('2d'), key=()=>motion.value;
+let images=[],scale=1,x=0,y=0,ticket=0;
+for(const [k,label] of Object.entries(data.labels))motion.add(new Option(label,k));
+const cell=(v,n)=>v+'<em>'+n+'</em>';
+const peak=i=>r=>cell(r.peaks[i][0].toFixed(1),'#'+r.peaks[i][1]);
+function table(){
+ const clips=data.versions.map(v=>v.clips[key()]);
+ $('#caption').textContent=data.labels[key()]+'　·　'+clips[0].count+' 個姿勢';
+ const rows=[['袖臂相交總筆數',r=>cell(r.arm,r.armFrames+' 幀')],['裙腿相交總筆數',r=>cell(r.leg,r.legFrames+' 幀')],
+ ['袖布橫向最大伸長 mm',peak(7)],['袖布縱向最大長度誤差 mm',r=>cell(r.sleevePath[0].toFixed(1),'#'+r.sleevePath[1])],
+ ['袖布面積最小變化',r=>cell(r.area[0].toFixed(1)+'%','#'+r.area[1])],['裙布縱向最大伸長 mm',peak(3)],['裙布縱向最大縮短 mm',peak(4)],
+ ['外層與飾帶橫向最大伸長 mm',peak(5)],['裙布單幀翻面警示峰值',peak(2)],['袖布翻面警示總數',r=>r.wall]];
+ $('#cloth tbody').innerHTML=rows.map(([name,fn])=>'<tr><td>'+name+clips.map(r=>'<td>'+fn(r)).join('')).join('');
+ if(['chr_climb_move','chr_mine_pick'].includes(key()))$('#open').href='http://127.0.0.1:19226/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait='+key().slice(4);
+ else $('#open').href='http://127.0.0.1:19226/';
+}
+$('#speed tbody').innerHTML=data.times.map(r=>'<tr><td>'+r.label+'<td>'+r.seconds.toFixed(2)+'<td>'+r.frames+'<td>'+r.fps.toFixed(2)+'<td>'+r.hz.toFixed(2)+'<td>'+r.p95.toFixed(1)+'<td>'+r.worst.toFixed(1)+'<td>'+(r.start*1000).toFixed(1)+' → '+(r.end*1000).toFixed(1)+'<td>'+(r.peak*1000).toFixed(1)+'<td class="'+(r.passed?'ok">達標':'fail">未達')+'</td>').join('');
+function draw(){
+ const ratio=devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight,col=w/3;
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+ ctx.scale(ratio,ratio);$('#zoom').value=Math.round(scale*100)+'%';
+ const native=pose.value==='native';
+ images.forEach((img,i)=>{
+  const side=native?img.width:img.width/5,unit=native?Math.min(col/side,h/img.height)*1.05:Math.min(col,h)/side;
+  ctx.save();ctx.beginPath();ctx.rect(i*col,0,col,h);ctx.clip();
+  ctx.translate((i+.5)*col+x,h*.53+y);ctx.scale(unit*scale,unit*scale);
+  if(native)ctx.drawImage(img,-side/2,-img.height/2);
+  else ctx.drawImage(img,+pose.value*side,angle.selectedIndex*side,side,side,-side/2,-side/2,side,side);
+  ctx.restore();
+  ctx.fillStyle='#252933';ctx.fillRect(i*col,0,1,h);
+ });
+}
+function reset(){scale=1;x=y=0;draw()}
+async function show(){
+ const id=++ticket,full=pose.value==='native';
+ angle.disabled=full;$('#angles').title=full?'配對原圖使用固定相機，選擇動作步號即可切換視角':'';
+ $('#status').textContent='載入中';
+ try{
+  const loaded=await Promise.all(data.versions.map(async v=>{
+   const img=new Image();img.src=v.clips[key()][full?'native':'image'];await img.decode();return img;
+  }));
+  if(id!==ticket)return;
+  images=loaded;$('#status').textContent=full?'固定相機':'穿戴測量';draw();
+ }catch(e){if(id===ticket){images=[];draw();$('#status').textContent='找不到配對圖檔'}}
+}
+function change(){
+ const r=data.versions[0].clips[key()];
+ pose.options.length=0;
+ if(r.native)pose.add(new Option('配對原圖 · #'+r.frame,'native'));
+ for(let j=0;j<5;j++)pose.add(new Option('第 '+Math.round((r.count-1)*j/4)+' 步',j));
+ pose.value=r.native?'native':'2';images=[];table();reset();show();
+}
+motion.onchange=change;pose.onchange=show;angle.onchange=draw;
+const zoomBy=t=>{scale=Math.max(.65,Math.min(5,scale*t));draw()};
+$('#plus').onclick=()=>zoomBy(1.2);$('#out').onclick=()=>zoomBy(1/1.2);$('#reset').onclick=frame.ondblclick=reset;
+frame.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.001))};
+frame.onpointerdown=e=>frame.setPointerCapture(e.pointerId);
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId)){x+=e.movementX;y+=e.movementY;draw()}};
+frame.onkeydown=e=>{
+ const move={ArrowUp:[0,-12],ArrowDown:[0,12],ArrowLeft:[-12,0],ArrowRight:[12,0]}[e.key];
+ if(move){x+=move[0];y+=move[1];draw()}else if(e.key==='Home')reset();else if('+-='.includes(e.key))zoomBy(e.key==='-'?1/1.2:1.2);else return;
+ e.preventDefault();
+};
+new ResizeObserver(draw).observe(frame);
+change();
+</script></html>

@@ -1,0 +1,70 @@
+"""Opposing views of the held sword and shield, in the frame of each grip."""
+
+import numpy as np
+from PIL import Image, ImageDraw
+from motion553_check import (
+    sk,
+    read,
+    SRC,
+    skin_mesh,
+    pose,
+    fk,
+    geometry,
+    FRONT,
+    DASH,
+    OUT,
+)
+
+
+def run():
+    _, doc, arr = read(SRC)
+    data = skin_mesh(doc, arr)
+    draw = sk.renderer()
+    sk.W = sk.H = 212
+    meshes = geometry()
+    sheet = Image.new("RGB", (sk.W * 6, sk.H * 4))
+    for row, (clip, n, i) in enumerate(
+        [(FRONT, 93, 0), (FRONT, 93, 40), (DASH, 101, 44), (DASH, 101, 68)]
+    ):
+        q = dict(np.load(OUT / "body" / (clip + f"_{n}.npz")))
+        m, d = fk(doc, arr, q)
+        v, nrm, col, f = pose(q, d, data, i)
+        for idx, (name, side, prefix) in enumerate(
+            [("sword", "Right", ""), ("shield", "Left", "left_")]
+        ):
+            grip = m[side + "Hand"][i] @ q[prefix + "mount"]
+            x = (v - grip[:3, 3]) @ grip[:3, :3]
+            nx = nrm @ grip[:3, :3]
+            ix = f[(np.linalg.norm(x[f], axis=2) < 0.116).any(axis=1)]
+            tool, c, t = meshes[name]
+            normals = np.zeros_like(tool)
+            a, b, e = tool[t].transpose(1, 0, 2)
+            np.add.at(normals, t, np.cross(b - a, e - a)[:, None, :])
+            for k, (hor, eye) in enumerate(
+                [
+                    ([0, 0, -1], [1, 0.18, -0.12]),
+                    ([0, 0, 1], [-1, 0.18, -0.12]),
+                    ([-1, 0, 0], [0, 0.68, -1]),
+                ]
+            ):
+                tri = np.ascontiguousarray(np.vstack((ix, t + len(x))), np.int32)
+                pic = sk.tile(
+                    draw,
+                    np.vstack([x, tool]),
+                    np.vstack([nx, sk.unit(normals)]),
+                    (None, tri, np.vstack([col, c * 255])),
+                    hor,
+                    eye,
+                    [0, 0, 0],
+                    0.157,
+                )
+                if not k:
+                    ImageDraw.Draw(pic).text(
+                        (5, 5), f"{clip.split('_')[-1]} {i / 4:g} {side}", fill="white"
+                    )
+                sheet.paste(pic, ((idx * 3 + k) * sk.W, row * sk.H))
+    sheet.save(OUT / "grips.jpg", quality=96)
+
+
+if __name__ == "__main__":
+    run()

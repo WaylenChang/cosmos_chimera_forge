@@ -1,15 +1,16 @@
 ---
 name: blender-anime-character
-description: Coordinate isolated character art, integrate sealed studies or build, repair and review Blender characters for GLB and Unity.
+description: Coordinate isolated character art, integrate sealed studies or build and review layered clothing, painted markings, modular hair, crown flow, buns and Blender characters for GLB and Unity.
 ---
 
 # Character workflow
 
 ## Handoff
 
-Choose one path before inspecting assets.
+Choose one path before inspecting assets. For a multi-role production queue the coordinator uses [character studio batch](../character-studio-batch/SKILL.md) separately from each artist.
 
 - **Independent study** — Follow [isolation and sealing](../../../docs/pipeline/characters/static-fitting.md#independent-art). Stop here for static art. Give the artist only the task and approved design sheets.
+- **Requested revision** — Resolve the requested feature per role in [MEMORY.md](../../../MEMORY.md). For latest work, check newer handoffs before using a Release. Separate the clothing source from a donor technique. Preserve its model, player corrections and controls outside the requested change. Verify its sources and rebuild unchanged in a fresh sibling before editing. Match the animated GLB and any generated player independently. Keep the reviewed version intact.
 - **Fitting prototype** — Use the [Astra audit](../astra-fitting-audit/SKILL.md) on sealed derivatives. Test each uncovered body before transferring techniques. Preserve design, scale and facial controls. Resolve the pose-specific control in [MEMORY.md](../../../MEMORY.md). Track the approved feature independently of the remaining silhouette and contacts.
 - **Existing production asset** — [Resolve matching Drive inputs](../../../docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Keep review inputs read-only. Use approved designs and specifications. Exclude key art and its derivatives.
 
@@ -30,24 +31,28 @@ Read only the references relevant to the change. Choose the implementation freel
 
 ## Visual reference checks
 
-For [hair and insignia](references/targeted-repairs.md#hair-and-insignia) compare the original sheets with matched front, oblique, profile, rear and overhead renders. Distinguish observed design from inferred hidden surfaces. Keep the character-specific silhouette, part, accent colors and accessories.
+For [hair and insignia](references/targeted-repairs.md#hair-and-insignia), trace approved views first. Label inferred surfaces. Review silhouette, root flow and layer order before refining individual tips. Check both profiles and the exposed inner layer after every silhouette change. Use [room review](../character-room-review/SKILL.md#matched-hair-views) for repeat captures.
 
 ## Skin and wardrobe
 
-Before fitting, trace the sheet from neckline to waist. Record which edges meet, where they separate, which layer shows through and where each stripe ends. Distinguish exposed skin from an underlayer. Recheck the same landmarks in the final camera. Use [garment openings and harnesses](../astra-fitting-audit/SKILL.md#visible-surfaces) for topology and support.
+Trace the approved front from throat to waist before fitting. Mark the overlying edge, concealed end, exposed skin or insert, trim stops and landmarks above and below the harness. Confirm depth on the oblique sheet. A diagonal closure can look symmetric where the strap hides it. Check [layered revisions](../astra-fitting-audit/SKILL.md#layered-revisions) in the same front pose with and without equipment.
 
 For [Astra outfit changes](../astra-fitting-audit/SKILL.md#distinguish-skeleton-skin-and-equipment), preserve the approved body and motion. Separate visibility, grip and garment deformation. Compare the same frame with the pack off, then on. For collapsing joints follow [knee volume](../astra-fitting-audit/SKILL.md#knee-volume). For displaced hems and trim verify bind cross-sections and the actual moving owner before editing weights.
 
-Fit the uncovered proportions before moving a collar, headset or hood. Check surface landmarks separately from joint lengths and edge strain. Trace the visible mesh after clothing changes. See [fitting failures](../../../docs/pipeline/characters/astra40b-lessons.md#separate-geometry-from-animation).
+Compare uncovered landmarks and garment edges separately. For [collars and plackets](../astra-fitting-audit/SKILL.md#layered-revisions), isolate rest shape, skinning and occlusion before moving the rig. Check the drawn surface after every change. See [fitting failures](../../../docs/pipeline/characters/astra40b-lessons.md#separate-geometry-from-animation).
 
 - For seamless anatomy, reconstruct the join before triangulation. Reopen the export and check connectivity, winding, normals and morph extremes. Inspect the jaw, neck and shoulders in motion. A closed surface can still fold.
 - For a multi-angle clothing review use the [ordered fitting checks](../astra-fitting-audit/SKILL.md#clothing-review-order). Match each worn style before transferring anchors. Preserve accepted motion while correcting volume or attachment.
 - Assign one owner to each trim piece using source groups, material and bind position. Names alone can confuse skin with gloves or hair bows with shoe ties. Move fasteners and trim with their owner in both styles.
-- Fit rigid hardware, draped panels and stretch fabric separately. For [openings, continuous collars, thin hoods and pack interfaces](../astra-fitting-audit/SKILL.md#visible-surfaces), inspect cross-sections, sewing paths, lining and trim before editing weights. Check hidden skin, dressed visibility and changes in both skin and layer intersections. Preserve material coordinates through each pose. Use [gravity review](../gravity-drape-review/SKILL.md) for loose sleeve motion.
+- Fit rigid hardware, draped panels and stretch fabric separately. For [openings, continuous collars, thin hoods and pack interfaces](../astra-fitting-audit/SKILL.md#visible-surfaces), inspect cross-sections, sewing paths, lining and trim before editing weights. Check hidden skin, dressed visibility and changes in both skin and layer intersections. Preserve material coordinates through each pose. Use [cut response](../gravity-drape-review/SKILL.md#cut-response) for attachments, [deep flexion](../gravity-drape-review/SKILL.md#deep-flexion-and-thigh-contact) for thigh support and [gravity review](../gravity-drape-review/SKILL.md) for loose sleeves.
+
+After changing topology, remap every morph stream for each wardrobe variant. Check attribute counts, seam correspondence and animation sampler bytes. A static Blender reopen cannot validate the animated GLB or room overlays. See [garment repairs](references/targeted-repairs.md#garment-contact).
 
 ## Motion acceptance
 
-Use the [body policy](references/human-deformation.md#body-overlap) and [held-object rules](references/motion-source-coverage.md#held-objects-and-transitions) separately. Verify anatomy before rebaking clothing. Prioritize cloth dynamics and document minor harmless overlap.
+For loose items and fabric use [moving supports](../blender-game-motion-extended/SKILL.md#moving-supports). Trace authored overrides through the [mounted player](../character-room-review/SKILL.md#runtime-overlays). Check [raised arms](../gravity-drape-review/SKILL.md#raised-arm-regression) and [loaded sleeves](../gravity-drape-review/SKILL.md#loaded-sleeves) separately. For [sleeve thickness](../gravity-drape-review/SKILL.md#impact-and-settling), measure paired shell and lining stations after posing. Compare both walls and interior paths with the original cut even when binding length is stable. Taper added loft away from sewn joins. Keep the arm-facing lining, binding and motifs tied to their material stations.
+
+Use the [body policy](references/human-deformation.md#body-overlap) and [held-object rules](references/motion-source-coverage.md#held-objects-and-transitions) separately. Verify anatomy before rebaking clothing. For vigorous motion follow the [body self-contact checks](../blender-game-motion-extended/SKILL.md#body-self-contact) before judging cloth or props.
 
 ## Delivery
 

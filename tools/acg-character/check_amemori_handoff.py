@@ -32,7 +32,7 @@ def main():
             room = import_module(ROOMS[name])
             if name in ("release", "rollback"):
                 room.verify(live=args.live)
-                print(name, room.VERSION, room.URL, room.MANIFEST["inputs"]["studio.js"])
+                print(name, room.VERSION, room.URL, (room.MANIFEST["inputs"] | room.MANIFEST["generated"])["studio.js"])
             else:
                 room.check(live=args.live)
         except Exception as exc:

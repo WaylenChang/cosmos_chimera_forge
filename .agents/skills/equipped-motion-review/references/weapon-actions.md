@@ -4,10 +4,10 @@ These are design targets. Verify them on the requested build. Preserve earlier c
 
 ## Carry and defense
 
-- Define grip stations in weapon space. Use travelling stations for idle, walk, run, jumps, rolls, reactions and guards until an attack deliberately changes them. Check both thumbs, palm contact, finger curl and forearm rotation. Restrict reverse grips to the requested dagger and one-hand wheel exceptions.
-- Lean straight forward from the hips with a long spine. Heavy loads and sprinting with short blades require more lean for different reasons. Keep the arms in a plausible plane beside the torso and let the wrists accommodate a trailing load. Drag the greatsword tip behind. Keep the spear pointed forward and its rear upper arm below shoulder height during thrust.
-- Support heavy long handles near balance with the lead hand. For hammer and axe swings slide it toward the tail under acceleration. Hold both hands there through forward contact and ground impact, then return to balance for lifting. Avoid two permanent end grips. Recheck scythe balance separately.
-- For shieldless blocks center the weapon midpoint at the sternum with its shaft parallel to the chest plane. Check depth, offset, grip and wrist angle independently. Check shield face, rim, forearm and free weapon for shield guards. Distinguish guard entry, block, recoil, ordinary hit and recovery, including unarmed variants.
+- Define stations in weapon space. Retain travel grips for idle, movement, jumps, rolls and reactions unless the action explicitly changes them. Verify finger curl and palm contact. Only daggers and the airborne wheel allow reverse grip.
+- Allow yaw while leaning straight forward from the hips with a long spine. Extend the arms beside the torso without bunching or locking them. Heavy two-handed loads pull the body forward. Short blades sprint at unarmed speed with a finish-line lean. Trail the greatsword tip on the ground through walking, running and sneaking, then lift into action. Point the spear forward and keep its rear upper arm below shoulder height during thrust.
+- For hammer and axe idle and travel, anchor the rear hand at the tail and the front at the nearest graspable station to estimated balance. Measure any offset. Slide the front hand back under swing acceleration, hold through impact and ground load, then regrip near balance before lifting. Recheck scythe balance separately.
+- **Defense exception** — For shieldless guard, block and parry center estimated mass at the sternum with the shaft parallel to the chest plane. Preserve the main grip. The two-handed support hand may advance beyond its travel station. For greatsword defense guide the open palm around the crossguard onto the broad face parallel to the chest. Check palm gap, edge clearance and fingers through release and return. Report unreachable balance separately from midpoint alignment. For shields check face, rim, forearm and free weapon. Distinguish entry, block, recoil, ordinary hit and recovery, including unarmed variants.
 
 ## Impact
 
@@ -15,7 +15,15 @@ These are design targets. Verify them on the requested build. Preserve earlier c
 - **Sweep** — Step forward into a low lunge and finish across the body. Author both directions. Dash uses the weapon sweep except for the spear thrust. Plant the opposing lead foot at impact and brake through the body. Check same-side arm and foot errors.
 - **Vertical strike** — Lunge, except for the hammer and axe horse stance. Slide both feet apart together before sinking and step back up alternately. Pass through the forward target. Heavy strikes reach the ground. Keep the greatsword arc smooth.
 - **Mobile strike** — Front rolls carry rotation into a planted downward strike. Front jumps gain speed in descent with a broad heavy arc and low, one-knee landing. Short weapons need more trunk and arm reach toward the ground. For mixed blades start with the longer reach. Left and right jumps and rolls feed the matching lateral sweep. The 815F backward variants rise. Check each direction without mirroring an asymmetric grip.
-- **Rising strike** — Transfer force from the loaded legs through trunk rotation. Preserve the low moving start and distinguish crouch from sneak. Keep close-range strikes with ranged gear separate from projectile release.
+- **Rising strike** — Cut upward through the target with an arc driven by the loaded legs and trunk rotation. Check transverse edge travel to catch a disguised thrust. Preserve the low moving start and distinguish crouch from sneak. Keep close-range strikes with ranged gear separate from projectile release.
+
+## Two-handed sweeps
+
+Apply to standing, dash and lateral jump or roll sweeps. Keep the spear dash thrust and the separate whirlwind.
+
+1. Lift in a continuous outward arc into a descending parabolic stroke. On a forward sweep keep tangential motion through the crest even when vertical speed reaches zero. For a reverse right sweep turn a full revolution, led by the support foot, then pelvis, then hands. Cast from behind like a shot put and face forward in the striking lunge. For airborne variants retain the hit marker and settle into the lunge on landing. Check unwrapped yaw and the rear path. A torso twist or a spinning prop alone fails.
+2. Measure acceleration over the final approach and braking after the marker. Compare the signed blade edge, hook or hammer face with the path tangent projected across the handle before, at and after contact. Allow axial roll while preserving grip stations and radius. Exclude faceless shafts from the face test.
+3. Finish on the floor, take weight, then lift progressively. Measure the lowest point of the entire weapon separately from the striking point. Check both soles through the approach and lunge, the early dash seam, knee clearance and delayed pickup. Label authored gravity and inertia curves as such.
 
 ## Rotations and other families
 

@@ -24,6 +24,7 @@ Check the [surface artwork](../blender-anime-character/references/targeted-repai
 - Extend the original page, source management, renderer, clock, mixer and control handlers. Keep the compact fitting controls as the default. Reveal the original inspection controls in the same side panel. Route both entries through the same handler. No parallel viewer, duplicate state or per-round UI fork.
 - Inspect the local server routing, enabled marker, script order and template match counts before launch. Keep the base sampler for external sources. Gate fitting IK and role overlays to compatible rigs. Restore temporary transforms before evaluating another frame. Protect archived viewers and their source hooks.
 - Reconnect to one dedicated Chrome session. Use an isolated tab per probe. Check server identity, actual loaded role, LOD, clip, bone count, errors and network failures. A page returning 200 can still have a missing overlay. Resolve the view after every selection. For a remount wait for the new actor. For a [continuous gait change](../blender-game-motion-extended/SKILL.md#gait-transitions) verify the same actor and workers survive.
+- For [cloth comparisons](../gravity-drape-review/SKILL.md#impact-and-settling), verify served player, model, outfit, probe mode, sample indices and control identity. Clear inherited probe flags. Quick views can omit contacts. Serialize heavy probes with timeouts in one Chrome session. Pair stationary views with isolated profiles. Separate clip entry, warmed loops, held actors, recorded comparisons and live throughput.
 - Test both directions between fitting and inspection. Exercise original sources and references, layer and part filters, outfit changes, split resizing, four views, arbitrary clips, orbit, pause, seek, replay and return to a held object. Verify desktop and narrow layouts. Exercise optional Drive or import routes only when available and authorized. Record untested routes.
 - For missing hair movement and loose sleeves use [secondary motion](../blender-anime-character/references/targeted-repairs.md#secondary-motion). Check actual vertex displacement and restoration at a repeated timestamp.
 
@@ -35,12 +36,34 @@ Check the [surface artwork](../blender-anime-character/references/targeted-repai
 - Click icons directly to append, including repeats. Keep presets, the horizontal icon queue, drag reorder, context-click removal, active highlight and scrolling. Test play, loop, pause, step, seek, replay, speed, edit during playback and restored preferences. Exercise whirlwind, wheel, thrust and [loadout changes](../equipped-motion-review/SKILL.md#prove-a-branch) through the live mixer.
 - Keep saved combos selectable across ports by stable clip IDs. Test save, reopen, focus refresh, delete, duplicate import and unavailable clips against a disposable database. Check [the loopback handler](../../../tools/room_combos.py) at `/__local_review__/combos`. A 404 or 501 uses per-origin storage. Reopening the old origin with a compatible server enables import. Serialize import and edits, remove local data only after success and verify from a second port. Never test deletes on user data.
 
+## Combat repeats
+
+- For [828C](../../../docs/pipeline/characters/motion828.md), test repeat on by default, L, a single action, consecutive identical entries and an explicit start → loop → finish queue. Resolve aliases and active arm variants first. Different actions must keep their original branches. Disable repeat during the strike and switch during the return separately.
+- Share one integer tick period across mixer, timeline and queue. Round float durations to the native display grid. Preserve authored timing through recovery, shared entries, release and hit markers. Keep continuous strides and spins at their existing cadence. Add a return only where needed. For an isolated airborne phase include the matching landing or takeoff.
+- Transport horizontal displacement in the translating bone's parent frame through physics history. Check root and hip ownership separately. Keep weapons hand-relative, support wrists outside the handle and fingers clear during return. Inspect world travel with tracking off, feet, projectile respawn and secondary props.
+- Use inverse binds on detached test skeletons. Compare the last steps, both seams, velocities and opening pose at one and two periods. Repeat on a dressed actor with real controls, stepping, seeking, replay, speed changes and live worker counters. Equal endpoints cannot establish smoothness. Run the [saved repeat audit](scripts/check_repeats.py) on paired catalog and seam receipts before interpreting coverage.
+
 ## Expressions and social layers
 
 Use [811](../../../docs/pipeline/characters/motion811.md) for the Amemori study. Pin the actual Live2D HTML registries, ordering, labels, presets, hand menus and durations. Its adjacent JSON and older schema differ. Map IDs to the 3D rig and compare the implemented menus with the source. Preserve projection differences and label room-only overlays.
 
 - Face-only changes keep the current action and clock. A linked preset pairs face and pose and releases explicit arm overrides. Preserve independent speech, gaze, blink and breathing. Check manual arm and finger choices, dominant-side mirroring, directional gestures, reset and interruption. Ordinary playback releases the social body while retaining the face.
 - Verify mesh ownership after remount. Check gloves, sleeves and hands around cheeks and belt in close and full views. For a bow, compare pelvis-relative palm targets against chest-driven drift. Test bow to raised hand to equipped playback with current worker ticks. Separate registry tests from visuals, contact, export and Unity.
+
+## Restore the default outfit
+
+- Check a fresh mount before clicking controls. Inspect the active layer, slot map, render-time visibility filters and final front and rear views. A mounted bag can still be hidden during drawing.
+- Use the character preset. Keep optional Studio layers off when excluded by that preset. Compare first load with remove-all followed by restore. Repeat during motion and verify the hair, headwear, ear pieces, gloves, footwear, pack and straps. Keep isolation available on demand.
+- Verify the model and generated player independently. Compare fast pose checks against [mounted playback](../../../docs/pipeline/characters/body84.md#replay) before reusing results.
+
+## Reference and playback checks
+
+- Open the requested role and version in the existing HTML room. Check its candidate list before opening. Register approved portraits in the server route table before building that list. Verify image bytes, front, oblique, side and back mappings, successful decode and a visible reference beside the model. Exclude unapproved legacy images. Test view switching separately.
+- Wait for the intended overlay by ID. A raw clip count can match before cloth finishes loading. Record the mounted clip, actual mixer time, prior actions and frame order. Pause or restore the same sample for each camera. Recheck bone matrices before claiming a matched pose. Separate bind pose, live idle and visibility-only isolation.
+- For local Amemori rooms use the [reference and evidence checks](../../../docs/pipeline/characters/rain71.md#verify-and-resume). Keep the room URL separate from a static report. Reopen the role URL after a routing fix.
+
+- Match receipts per run. A folder called final can predate the last geometry change. For [Amemori 72 and 73](../../../docs/pipeline/characters/rain73.md#verify-and-resume), check both hashes and the exact catalog before reuse.
+- Capture the held pose and all cameras in one browser evaluation. Freezing the clock alone can allow the player to restore a different pose between calls. Record effective draw ranges, replacement children, morphs and coverage omissions. Verify the mounted script can access every helper it calls.
 
 ## Playback performance
 
@@ -53,7 +76,19 @@ Use [character-playback-audit](../character-playback-audit/SKILL.md) for profili
 - Keep stable topology and skin groups while their owners, indices and weights agree. Rebuild transforms and bounds from the current pose. Keep independent sleeve links resident. Test capacity against the full moving outfit and retain the complete fallback. A running worker can still complete zero jobs.
 - Compare wall time after each change. Include copying, materialization, synchronization and fallback costs. A shorter join may leave frame time unchanged. Preserve failed variants and their receipts.
 
+## Matched hair views
+
+- Verify the occupied port against the served model and viewer hashes before capture. Inspect legacy crown lookups when replacing named meshes. Scope a bypass to the new scalp marker and preserve other roles.
+- Freeze the same pose, head transform, lens, crop, light, shader, outfit and pack state. Record front, both 45-degree views, both profiles, rear oblique, overhead, rear and inner views. Keep a matched reference when adding a wider diagnostic.
+- For the inner view hide outer locks and ornaments. Verify visible mesh identities and restore prior visibility. Check every frame for clipped tips, stale overlays and occluded roots. Script equality alone cannot establish equal scene state.
+- For existing Amemori studies use the [capture and verification procedure](../../../docs/pipeline/characters/hair66.md#verify-and-resume).
+
 ## Runtime overlays
+
+- Match probe bytes, served assets, outfit, time, bones and panel order before comparing captures. Run the read-only recovery check first. A decimated replay can omit the worst step. Inspect the complete trace and keep held poses separate. See [sleeve recovery](../../../docs/pipeline/characters/sleeve-arm.md#recovery).
+
+- Wait for the actual overlay, selected clip, fitted geometry and complete slot map. In [Amemori](../../../docs/pipeline/characters/motion-lessons.md#amemori-secondary-motion) 158 clips preceded the 159th sleeve-cycle entry. Also wait for bend bands and the correct 276-bone rig. Run heavy captures sequentially. On timeout check readiness in the same session and use a fresh output name.
+- Compare identities after fitting installs its replacements. Comparing shoulder geometry to the pre-fit source rebuilt history every frame. Preserve mounted geometry on pack-only visibility changes. Invalidate the affected state when the cut changes. Verify simulation identity across ordinary frames and both remount cycles.
 
 - Trace source node, primitive, parent metadata, material, skeleton and rendered buffer. Multi-material exports can split a named lock into numbered children without the parent's metadata. Verify the actual Three.js skinning path on a moving pose. A decal can stay at bind pose even when its source arm moves.
 - Check geometry identity after each style, slot and role change. Rebind replaced buffers, restore originals before reuse and dispose only owned clones and children. Include overlays excluded from the viewer mesh list in direct probes. Capture after the last reset and visibility pass. Verify the body layer again after wardrobe actions.
@@ -62,7 +97,12 @@ Use [character-playback-audit](../character-playback-audit/SKILL.md) for profili
 
 ## Fitting regressions
 
-- Resolve the pose in [MEMORY.md](../../../MEMORY.md). Check served script and model hashes, then verify the actual role, style and pack. A selector label can survive a build change.
+- For cloth-only revisions compare ordered bone matrices, support loads, opening, seams and material samples at identical clocks including repeated loop visits. Compare RMS speed and the velocity field difference. Actor travel can mask lost cloth motion. Keep solver readings separate from skinned results. See [deep folds](../gravity-drape-review/SKILL.md#deep-folds).
+
+For [collar cutaways](../astra-fitting-audit/SKILL.md#layered-revisions), distinguish actual unloading from hiding equipment during rendering. Save affected visibility and restore it in a finally block. Check parent groups, shared slots and duplicate accessory names. Keep simulation unchanged.
+
+- Resolve the role and feature in [MEMORY.md](../../../MEMORY.md). Match both model and player to independent pins before comparing motion. A release label, port, newer directory or matching rig can hide the wrong outfit. Keep the original study as control and retain fresh player receipts per capture.
+- Wait for async study clips before freezing the catalog. Verify ordered IDs, durations and slot maps. A partial catalog can already play the gait clips. Use [76](../../../docs/pipeline/characters/strap76.md) for the Amemori archive and its exact scope.
 - For [gravity review](../gravity-drape-review/SKILL.md) match player, model, metadata and all clip/style grids. Distinguish clip frames, baked cloth samples and interpolation probes. Verify native selection, seek, paused orbit, wrap and repeated mounted dimensions after remount.
 - Report archived evidence, matching live bytes and fresh capture separately. Reuse a clip's evidence only with matching dependencies and explicit provenance. Require correct clocks, finite paths, separate self-contact and external scopes and unchanged clean controls. Remounts without collision tests add no external coverage.
 - Give each rate, close-up and body probe a fresh output folder with one creator. Keep the served receipt inside each run. Compare expected roles, styles, clip IDs and sample counts. Read worker stderr and separate body results even when the stage checker passes. A watchdog may report a verifier exception as an interruption.
@@ -77,20 +117,32 @@ Use [character-playback-audit](../character-playback-audit/SKILL.md) for profili
 - Separately play full clips at normal speed. Switch without seeking back after entry. Include interruptions, repeated visits and transitions out of held props. Record ordered source, destination, layer, prop, entry step, wrap step, largest in-clip step, frame timing and rendered cloth probes. Report missing probes and sampling stalls.
 - Fail on runtime exceptions even after a successful process exit. Preserve clip and stack. Verify ordered receipts against the ledger and frozen hashes before resuming. Recreate the previous pose and layer history. Count completed rows once. Keep the [failed and successful controls](../../../docs/pipeline/characters/astra22.md#inputs-and-failure-history).
 
+## Restore a selected study
+
+- Check the chosen room and hashes before changing active services. Identify the exact worker, monitor, child captures, dedicated tabs and port owners. Cancel only superseded work. Record cancellation separately from completion and failure. Preserve partial outputs, unrelated rooms, Release and source assets.
+- Reuse the dedicated browser. Verify the served bytes, complete mount, default outfit and selected clip. Update the handoff and mark historical links. For [fabric regressions](../gravity-drape-review/SKILL.md#softness-in-motion) compare the rendered motion against the restored player.
+
 ## Capture recovery
 
+- Verify every sheet cell contains the subject. For travelling motions retain a fixed world view and add matched root-relative views with the same scale and angles. Flag empty or clipped frames for recapture. File size and image decoding alone cannot establish framing.
+- Keep the camera landmark available during isolation. Temporarily change render layers if visibility also controls lookup or physics. Restore masks in a finally block before the dressed draw. Compare identical cameras. The visible body can omit covered skin, so audit the full collision surface separately.
 - Match player and model hashes, outfit, IDs, duration, timestamps, piece sets and topology. Join records by action, step, piece and version. Input rows can be grouped by version. Reject duplicate or missing keys and mixed player builds. Recompute from complete raw records. Report unmatched coverage, signed extension and compression separately.
 
 For a [cloth comparison](../gravity-drape-review/SKILL.md#softness-in-motion), pin the served player and GLB, probe, clip order, wrap and hold history. Check final skinned pins independently of the mixer. Keep every face in the numeric trace. Label replay decimation and omitted holds. A rendered replay cannot certify live timing.
 
 - Verify the served player and model hashes, then the mounted layer, outfit, rig and clip, then the complete ordered results. A served receipt alone can survive a failed mount. Keep motion and contact runs sequential in the same browser with fresh output names and unused flags unset.
 - Resolve report scripts from the repository or script location before launching a watchdog. A wrong parent directory can fail after a successful capture. Check the worker, timeout, status log and failure notification path. If only reporting failed, verify existing inputs and rerun just that stage. Derive draw changes from mounted geometry per clip before revising an assertion. See [423 recovery](../../../docs/pipeline/characters/cloth423.md#completed-review-of-c4bfafe9). Preserve the failure and recovery records.
+- For [Amemori 91–92](../../../docs/pipeline/characters/silk92.md#reproduction) check both pairs offline before live replay. Contact subsets overlap the raw counts. Preserve original ordered rows and reject stale control copies.
+
 ### Bounded captures and cleanup
 
 - For [focused cloth review](../gravity-drape-review/SKILL.md#focused-regression), match the clip ID, zero-based step, time, outfit and player receipt. Keep the fixed camera and add a tracked view when the subject leaves frame. Label the anchor. An attached panel can move relative to the body. Historical quarter-clip sheets are context only unless steps match.
+- Validate the full requested plan against raw rows, images and terminal timing before rendering a report. A live prefix, stale comparison file or shared browser timing cannot establish completion or playback speed.
+
 - Check the current player, model, outfit, measurement script and ordered history. Read only complete records while an archive is growing. Require the terminal receipt, expected names, counts and timestamps before declaring measurement complete. Track numerical screens, inspected images, visual acceptance and live performance separately.
 - Check process creation times and commands against saved IDs. A heartbeat without new records is insufficient. Keep watchdog and failure alerts active. Do not relaunch on a timeout, reuse an occupied output or stop a surviving child without identifying it. Avoid competing full sweeps in one browser.
 - Stage transient runners in scoped temporary directories. After shutdown, remove only owned intermediates. Compare duplicate exports record by record against a verified archive. Retain source cuts, build inputs, scripts, controls, unique images and failure receipts. Treat hard-linked models as immutable. Verify actual free space after cleanup.
+- For [shared Amemori cloth](../../../docs/pipeline/characters/shared-cloth.md), run `python -B tools/acg-character/resume_cloth312.py` before any launch. Its status report is read-only.
 
 ## Compare a revision
 

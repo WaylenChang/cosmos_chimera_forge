@@ -1,0 +1,102 @@
+ // Discrete bending flow with fixed pitches. The three multipliers restore
+ // the end-to-end vector after smoothing the unit tangent field.
+ function tape275(p,cut,u,g,sign){
+  const w=57;
+  const widths0=Array.from({length:41},(_,r)=>{
+   let d=0;
+   for(let i=r*w+1;i<(r+1)*w;i++)d+=p[i].distanceTo(p[i-1])-cut[i].distanceTo(cut[i-1]);
+   return d;
+  });
+  const bound=Math.max(...widths0.map(Math.abs));
+  const peaks=[];
+  for(let r=1;r<40;r++){
+   const i=r*w+56;
+   const cost=1-new V().subVectors(p[i],p[i-w]).normalize().dot(new V().subVectors(p[i+w],p[i]).normalize());
+   if(cost>.03)peaks.push({r,cost});
+  }
+  peaks.sort((x,y)=>y.cost-x.cost);
+  for(const {r} of peaks.slice(0,6)){
+   for(const radius of [4,2,7]){
+    const start=Math.max(0,r-radius),end=Math.min(40,r+radius);
+    if(segment(start,end-start))break;
+   }
+  }
+  function segment(offset,H){
+  const old=Array.from({length:H+1},(_,j)=>p[(offset+j)*w+56].clone());
+  const len=old.slice(1).map((x,i)=>x.distanceTo(old[i]));
+  if(len.some(d=>d<1e-7))return;
+  const t=len.map((d,i)=>old[i+1].clone().sub(old[i]).divideScalar(d));
+  function peak(s){
+   let max=0;
+   for(let i=1;i<H;i++)max=Math.max(max,1-s[i].dot(s[i-1]));
+   return max;
+  }
+  const start=peak(t);
+  if(start<.015)return;
+  const target=old[H].clone().sub(old[0]),err=new V(),lambda=new V();
+  const m=new THREE.Matrix3(),a=new V(),b=new V(),n=new V(),cross=new V();
+  const trial=t.map(x=>x.clone());
+  const widths=old.map((x,r)=>{
+   return widths0[offset+r];
+  });
+  function wall(i,j,k){
+   n.crossVectors(a.subVectors(p[j],p[i]),b.subVectors(p[k],p[i])).normalize();
+   const z=sign*(n.dot(u[i])*g[i]+n.dot(u[j])*g[j]+n.dot(u[k])*g[k])/(g[i]+g[j]+g[k]);
+   a.addScaledVector(u[j],g[j]).addScaledVector(u[i],-g[i]);
+   b.addScaledVector(u[k],g[k]).addScaledVector(u[i],-g[i]);
+   return (z<.5?1:0)|(z<0?2:0)|(cross.crossVectors(a,b).dot(n)<0?4:0);
+  }
+  function flags(r){
+   const i=(r+offset)*w+55;
+   return wall(i,i+1,i+w+1)|(wall(i,i+w+1,i+w)<<3);
+  }
+  const initial=t.map((_,r)=>flags(r));
+  for(let alpha=.32;alpha>.004;alpha*=.5){
+   const smooth=t.map((x,j)=>x.clone().multiplyScalar(1-2*alpha)
+    .addScaledVector(t[Math.max(0,j-1)],alpha).addScaledVector(t[Math.min(H-1,j+1)],alpha));
+   lambda.set(0,0,0);
+   for(let pass=0;pass<9;pass++){
+    err.copy(target);
+    let xx=0,xy=0,xz=0,yy=0,yz=0,zz=0;
+    for(let i=0;i<H;i++){
+     const v=trial[i].addVectors(smooth[i],lambda),d=v.length();
+     if(d<1e-8)return;
+     v.divideScalar(d);err.addScaledVector(v,-len[i]);
+     const k=len[i]/d,{x,y,z}=v;
+     xx+=k*(1-x*x);yy+=k*(1-y*y);zz+=k*(1-z*z);
+     xy-=k*x*y;xz-=k*x*z;yz-=k*y*z;
+    }
+    if(err.lengthSq()<1e-24)break;
+    m.set(xx,xy,xz,xy,yy,yz,xz,yz,zz);
+    if(Math.abs(m.determinant())<1e-13)break;
+    lambda.add(a.copy(err).applyMatrix3(m.invert()));
+   }
+   if(!(err.lengthSq()<1e-24&&peak(trial)<start))continue;
+   let ok=true;
+   for(let r=1;r<H;r++){
+    const i=(r+offset)*w+56;
+    p[i].copy(p[i-w]).addScaledVector(trial[r-1],len[r-1]);
+    const L=cut[i].distanceTo(cut[i-1]),before=old[r].distanceTo(p[i-1]),after=p[i].distanceTo(p[i-1]);
+    if(Math.abs(widths[r]+after-before)>bound+1e-12||Math.abs(after-L)>Math.max(.08*L,Math.abs(before-L))+.00002){ok=false;break;}
+   }
+   if(ok&&!initial.some((mask,r)=>flags(r)&~mask)){
+    let loss=0,cap=0;
+    for(let r=0;r<=H;r++){
+     const i=(offset+r)*w+56;
+     if(i===56||i===40*w+56)continue;
+     const bend=(a,b,c)=>1-new V().subVectors(b,a).normalize().dot(new V().subVectors(c,b).normalize());
+     const before=bend(old[r-1]||p[i-w],old[r],old[r+1]||p[i+w]),after=bend(p[i-w],p[i],p[i+w]);
+     loss+=after-before;cap=Math.max(cap,after);
+    }
+    if(loss<0&&cap<=start+1e-10){
+     for(let r=1;r<H;r++){
+      const i=(offset+r)*w+56;
+      widths0[offset+r]+=p[i].distanceTo(p[i-1])-old[r].distanceTo(p[i-1]);
+     }
+     return true;
+    }
+   }
+   for(let r=1;r<H;r++)p[(offset+r)*w+56].copy(old[r]);
+  }
+ }
+ }

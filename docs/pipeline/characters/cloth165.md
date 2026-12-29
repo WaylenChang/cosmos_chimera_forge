@@ -1,0 +1,21 @@
+# Amemori cloth 164 and 165
+
+[165 room](http://127.0.0.1:18966/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait=mine_pick) · [165 review](../../../Art/_incoming/astraArt18/fitting/rain82cloth165/review.html) · [164 review](../../../Art/_incoming/astraArt18/fitting/rain82cloth164/review.html) · [163](cloth163.md)
+
+Local experiments only. Preserve 155 and Release. From the project root use python -B tools/acg-character/cloth164.py then cloth165.py in the same folder. The --serve option uses ports 18965 and 18966 respectively. Reuse the dedicated browser at 19383. Never rebuild over a live study. The 164 carry player starts with a39bab33 and 165 arc with 53cd5279. Models match 155.
+
+164 integrates one corner bending mode in solveFabric using the same substeps and drag as the material grid. A portion of the pivot translation is carried into the position and its previous value. The remaining relative displacement drives angular inertia. Reset invalidates the previous support planes before integration. round164.js restores waist cord cross sections from the 25 original rings and constrains opposite pairs and longitudinal yarns. The original three-column sample skipped tube diameter. All columns are measured from 164 onward. Diameter does not prove circularity, local twist or garment clearance.
+
+The pendulum and friction trials overshot or collided with the arm. The taper trial increased travel to 189 mm. The moving trial reduced travel to 28 mm. The carry trial gave 41.24 mm against 46.09 mm in 155, 0.112 mm peak rim error, 4.87 and 2.38 mm final lean, and 0.1235 mm or less measured lining difference in the 61-step hold. Ten endpoint probes missed arm contacts and a 239.63 mm length failure in the second running pose.
+
+165 spreads release across a circumference and limits the inside bend by available arm span. The material folder captures eight states from the instrumented 164 control. replay165.py --check reproduces its fine projection within 0.000001 mm. Without --check the script tests the current fine projection on those inputs. This isolates the upper arm reconstruction and does not simulate transitions or contacts in the viewer.
+
+## Reproduction
+
+- Run node tools/acg-character/test_corner164.cjs Art/_incoming/astraArt18/fitting/rain82cloth165/studio.js for a synthetic pivot with identical substep history grouped at 30, 60 and 120 Hz. It does not measure full player parity.
+- From tools/acg-character use stress164.py with a new folder name then 165 as the second argument. Set ROOM_CDP_PORT to 19383 first. Run audit164.py with the same arguments. Existing receipts are continuous in 164 and arc in 165.
+- Run review162.py carry carryHold 164 or review162.py probe hold 165 to verify archived captures and regenerate the local comparison.
+
+The three matched clips include all 78 steps from start to end with the default outfit. Affected steps fell from 11 to 7. Sling whirl retained step 2, pickup cleared step 19, and running retained steps 0, 1, 2, 21, 22 and 23. No new affected step and panel pair. Running step 1 panel 0 increased from 71 to 74 triangle hits. Running longitudinal error peaked at 0.716 mm and transverse error at 86.35 mm. Area deviation reached 17.98%. The sling and pickup peak area deviations increased to 8.10% and 4.07%. Median offline fitFrame costs of 351 to 381 ms under concurrent load preclude live acceptance. Resolve deep elbow contact and continuity before broader validation. Keep unverified transitions, other outfits, local strain, waist clearance and full playback separate.
+
+165 matched hold and probe results. Travel was 41.41 mm, lean was 5.02 and 14.59 mm, rim error was 0.1192 mm and the gap difference was 0.1235 mm or less. The left tip regressed relative to 164. Ten endpoints had zero sampled hits but walking transverse error rose from 23.16 to 37.36 mm. The elbow bunches in the running view. Preserve the shorter release of 164 where the cloth is unsupported. Investigate actual arm clearance along edges in the deep bend and enforce local strain at the contact patch. A constant longer blend across the entire sleeve is insufficient.

@@ -1,0 +1,11 @@
+# Amemori shared sleeve solver 188
+
+Local experiment on the fitted 155 mesh. No Release change. Build with cloth188.py, serve with --serve on 18989, reuse CDP 19383. Use surface166 with version 188, travel185.run on challenge and faces, and challenge182.capture for bowShots steps 10 through 14 with the two other selections empty. Run review188.py. Compare the served player, fitted asset and wardrobe receipts in each folder. Use test_slide188.cjs and the route, clock, corner, transport, coupled, strip and transfer tests listed for 186.
+
+187 anchors the contact winding at the attached end and copies the target joint at a complete step. The change removed the 8.367 mm discrepancy seen between two roll lead-ins at the twelve measured swim poses. Upper-arm relative panel RMS peaked at 44.78 mm versus 118.30 mm for 186. Local jumps remain. Offline reconstruction and browser replay are separate checks.
+
+188 adds slide188.js between material transport and the coupled solve. Excess grain length activates the same correction for every pose. The direction toward the chord uses cumulative cut distance. Remove inward motion at projected contacts and backtrack if length worsens or undershoots. Both sewn ends remain fixed. Local unregularized gradient iterations collapsed a lining basis and were rejected.
+
+Across six browser clips and 162 samples, peak longitudinal error fell from 21.8064 to 0.079992 mm without measured arm hits. Paired gap drift peaked at 0.000249 mm. At bow step 12 the first panel gained 22 thin samples, 6 reversed and 8 opposing triangles. Right shoulder bunching remains visible. Strict replay failed at 0.001745 mm versus 0.00001 mm. Clip median fit time was 354–563 ms. No live performance or all-action acceptance.
+
+Transverse strain remains severe. Swim step 25 panel 1 row 8 was 154.42 mm too long. Bow step 14 panel 0 row 40 was 106.08 mm too long with one edge 60.62 mm over cut length. The current coupled projection fixes both boundary rows. Explore a shared seam degree of freedom with grain retraction and contact checks. Offline tests on 187 inputs with 28 iterations and weft gain 0.08 or 0.18 added a swim contact at step 24. At 20 iterations and 0.12 the 12 swim samples and five bow samples had no hits but transverse peaks remained 137 and 106 mm. These trials are outside the staged 188 player.

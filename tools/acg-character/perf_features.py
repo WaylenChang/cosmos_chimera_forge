@@ -1,0 +1,27 @@
+"""Required diagnostics by player lineage. Never infer coverage from missing counters."""
+ARM_FRAMES={'perf364'}
+RAYS={'perf367'}
+EARLY_ORNAMENT={'perf371','perf394','perf405','perf412','perf413','perf414'}
+STATIC_FIELDS={'perf381','perf385','perf394'}
+FINAL_NORMALS={'perf382'}
+SKIN_BATCH={'perf396','perf397','perf405','perf412','perf413','perf414'}
+WALL_HELPERS={'perf398','perf405','perf412','perf413','perf414'}
+PROPOSALS=WALL_HELPERS|SKIN_BATCH|FINAL_NORMALS|STATIC_FIELDS|{'perf374','perf377','perf380','perf383','perf384','perf387','perf389','perf391','perf392','perf399','perf400','perf401','perf404','perf406','perf393'}
+PRODUCTS=WALL_HELPERS|SKIN_BATCH|FINAL_NORMALS|STATIC_FIELDS|{'perf375','perf377','perf380','perf383','perf384','perf387','perf389','perf391','perf392','perf399','perf400','perf401','perf404','perf406','perf393'}
+RECOVERY=PRODUCTS|PROPOSALS|{'perf372'}
+SWEEP=WALL_HELPERS|SKIN_BATCH|{'perf373','perf387','perf392','perf399','perf400','perf401','perf404','perf406','perf393'}
+THIGH=SWEEP|RECOVERY|EARLY_ORNAMENT|{'perf368','perf370'}
+DUAL_PANEL=WALL_HELPERS|SKIN_BATCH|{'perf369','perf383','perf389','perf391','perf392','perf399','perf400','perf401','perf404','perf406','perf394'}
+ARM_CONTACT=DUAL_PANEL|THIGH|RAYS|{'perf365'}
+CONTACT=ARM_FRAMES|ARM_CONTACT|{'perf362','perf363'}
+WAIST_FRAMES=WALL_HELPERS|SKIN_BATCH|{'perf357','perf384','perf389','perf391','perf392','perf399','perf400','perf401','perf404','perf406','perf394'}
+WAIST=CONTACT|WAIST_FRAMES|{'perf351'}
+CHEST={'perf358','perf385','perf394'}
+RING_WORKER=CONTACT|CHEST|{'perf356','perf357','perf360','perf361'}
+MATERIAL=RING_WORKER|{'perf354'}
+TRIM=MATERIAL|{'perf353'}
+SPLIT_PHASES=WAIST|TRIM|{'perf350'}
+EARLY_SKIN=SPLIT_PHASES|{'perf349'}
+PANEL_STEPS=EARLY_SKIN|{'perf348'}
+UNFOLD=PANEL_STEPS|{'perf347'}
+TWO_SLEEVES=UNFOLD|{'perf337','perf338','perf339','perf340','perf342','perf346'}

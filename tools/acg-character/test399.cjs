@@ -1,0 +1,32 @@
+// Exercise both walls, a post-join edit and a remount with an equal-sized index.
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const src=fs.readFileSync(process.argv[2],'utf8');
+const a=src.indexOf(' const topology399='),b=src.indexOf(' function refit(node)',a);
+assert(a>=0&&b>a);
+const mem=new SharedArrayBuffer(512),stats={built399:0,direct399:0,indices399:0,checks:0,faces:0};
+const leg={memory:{buffer:mem},buf365:i=>i===2?0:256,check365:n=>[
+  ...new Float64Array(mem,0,12),...new Int32Array(mem,256,4*n)]};
+const run=new Function('leg370','stats368','ready368',src.slice(a,b)+';return collisions368')(leg,stats,true);
+const values=Float64Array.from({length:16},(_,i)=>i+1);
+const vec=x=>({x,toArray(arr,i){arr.set([this.x,this.x+1,this.x+2],i)}});
+const slot={values,flag:new Int32Array(new SharedArrayBuffer(4))};
+const index={array:Uint16Array.of(0,1,2,1,3,2),version:0};
+const s={n:2,world:[vec(1),vec(4)],lining:[vec(7),vec(10)],slot339:slot,t:{geo:{index}}};
+assert.deepEqual(run(s,slot),[...values.slice(0,12),0,1,2,0,1,3,2,0]);
+assert.deepEqual(run(s),run(s,slot));
+s.lining[1].x=-1;
+assert.equal(run(s)[9],-1);
+assert.equal(run(s,{} )[9],-1);
+slot.flag[0]=1;
+assert.equal(run(s,slot)[9],-1);
+assert.equal(stats.direct399,2);
+assert.equal(stats.built399,1);
+index.array[0]=2;index.version++;
+assert.equal(run(s)[12],2);
+index.array=Uint16Array.of(3,2,1);
+assert.equal(run(s)[12],3);
+s.t.geo.index={...index};run(s);
+assert.equal(stats.built399,4);
+s.t.geo.index.array=Uint16Array.of(0,1,4);
+assert.throws(()=>run(s),/outside both walls/);
+console.log('399 joined and corrected walls, busy slot, topology and bounds passed');

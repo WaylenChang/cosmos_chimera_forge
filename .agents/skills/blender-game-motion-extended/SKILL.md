@@ -16,7 +16,16 @@ For AGC or ACG playable characters, open the [gameplay motion plan](../../../doc
 - For a new take, check [source mapping](../blender-anime-character/references/motion-source-coverage.md#source-mapping) and compare the reference, baseline and trial at preparation, contact, follow-through and recovery. Use frame-specific notes from actual play. Test both sides of the event, repeat input and interrupt the return. A preview or helper metric alone cannot establish game acceptance.
 - Record evidence and the next bounded task in the [handoff](../../../docs/pipeline/characters/gameplay-motion-plan.md#handoff). Keep planning, local experiments, game integration and adoption separate.
 
+## Biomechanics
+
+1. Review movement mechanics and the reference before posing. Record cadence, step length, trunk lean, support intervals, travel owner and event times per take. Mark non-striding phases separately. Define local joint axes and limits for elbow flexion, wrist bend and deviation before measuring.
+2. Use planted-foot IK with the original knee pole and feasible reach. Recover from hip-driven FK with delayed lower-leg motion. Preserve heel and toe contact, shoe orientation and height. Ease out of stance. Keep genuine flight in running and jumping. Preserve deliberate gaze shifts. Measure horizontal drift against the same support intervals and ground speed in control and candidate.
+3. Counterrotate pelvis and chest, stabilize the head and stagger shoulder, elbow and wrist motion. For fixed grips preserve the complete palm transform. Share correction through the clavicle, elbow swivel and forearm in torso space. Check velocity after filtering. Do not clip natural motion to meet a warning threshold.
+4. Automate slip, joint steps and changes in angular velocity at native keys. Check intervening poses, position and velocity on both sides of wraps, shared prefixes and actual combo joins. Carry the corrected loop into entry and finish. Compare new, resolved and worsened cases by ID and side. Inspect the worst takes at 1×. See [822D](../../../docs/pipeline/characters/motion822.md) and [823F](../../../docs/pipeline/characters/motion823.md) for executable checks.
+
 ## Retargeting evidence
+
+A GLB can open in a posed idle. Convert axes and mesh space, recover rest transforms from the inverse bind matrices and verify them against the editable rig before rebinding. Key neutral channels explicitly when Blender retains the previous action's pose. Reopen both formats, alternate dissimilar actions and compare actual skinned surfaces as well as matrices at keys and between them.
 
 Compare actual exported channel targets, interpolation, key times and values against the donor and each role's own control. Check disabled substitutions, helper tracks, cyclic metadata and the live sampling branch. Distinguish root travel, wrap jumps, camera changes and runtime corrections from changed source motion. See the [Astra source trace](../../../docs/pipeline/characters/astra22.md#inputs-and-failure-history).
 
@@ -38,6 +47,12 @@ Check stance, planted feet, pelvis, torso, shoulder and elbow bend direction fro
 - Distinguish a shared joint crease from one limb entering another region. Bound exclusions to the actual bend. A distal upper arm entering the chest still fails. Inspect borderline faces and fingers visually. Record proxy hits, triangle crossings and measured depth separately.
 - Diagnose at the source. Fix local pinching with weights or corrective shapes. For distant contacts adjust reach in the moving body frame, preserve wrist orientation and recheck timing, grip and both hands. Restore temporary edits before each mixer evaluation. Compare a repeated seek after another pose.
 - Within the requested scope, densify attacks, rolls, jumps, throws, hand exchanges and prior failures. Match a fast scan to full playback at the same clocks using contacts and wrist positions. Check transitions and swept motion separately. See [Body 84](../../../docs/pipeline/characters/body84.md) for a replayable example.
+
+## Paired motion screens
+
+- Join by clip identity and normalized phase. Reject duplicates, missing phases, mismatched matrices and partial workers. Compare actual time, style, equipment, solver history and loop endpoints. Padded bone buffers can exceed joint count.
+- Count affected, newly affected and worsened poses separately for body, self, layers and props. Remeshing changes triangle density. Verify visible depth and persistence before ranking fixes. A sparse catalog sweep does not establish continuous clearance.
+- Use the [paired Amemori screen](../../../docs/pipeline/characters/rain73.md#reproduce-the-73-screen) for an example. Record whether contacts were reconstructed from skinning or measured on final rendered surfaces.
 
 ## Release and contact
 
@@ -70,10 +85,17 @@ Check both triangle directions, closest faces and edge pairs. Compare props off,
 - Align locomotion phase using the actual leg cycles. Blend from the current weights and evaluate cloth once against the blended supports. Keep gait selection in the mixer. Preserve inertial history. Recheck foot slip, pelvis-relative cuff displacement, velocity and acceleration across switches. A stationary input frame alone proves only positional continuity.
 - Compare identical input schedules. After blending begins, poses can legitimately differ from a control that remounts. Check repeatability on a second run of the same build. Test pause, reset, other clips and remount separately. See [427 limits](../../../docs/pipeline/characters/cloth427.md#handoff-verification).
 
+#### Travelling loops
+
+- Separate exact source endpoints from fixed ticks. A floating-point duration slightly longer than an integer tick can create a near-zero extra interval in a survey. Keep the historical schedule for parity. Independently advance the actual clock past wrap and inspect at least two ticks on each side.
+- Compare the world trajectory, parent-transformed root translation, relative joint motion and local cloth deformation. A shared fabric object does not prove that internal solvers retained velocity. Check support rotation, pinned targets, free positions and contact history.
+- For a repeating translation, test moving previous world positions and targets by the same first-minus-last root offset. Preserve velocities and the motion inside the tick. Never apply the offset to both actor and cloth. Exclude seeks, teleports, remounts and clip switches. Verify unaffected clips, rotated parents, both directions and a stationary control. See [the Amemori experiment](../../../docs/pipeline/characters/shared-cloth.md#evidence-and-next-decision).
+
 ### Moving supports
 
 - Preserve immutable cut dimensions before placement. Bind to the visible geometry after cloning. Rebuild stale handles on remount. Apply [attachment constraints](../gravity-drape-review/SKILL.md#cut-response) after swing on both scalar and batched draw paths, including deferred draws. Restore before advancing. Compare a paused redraw, motion and remount for drift.
 
+- For [layered skirts](../gravity-drape-review/SKILL.md#layered-skirts), separate waist transport from thigh support. Check world motion and knee motion relative to the pelvis on both sides of the sampled step. Compare the faster knee with the clip distribution. A slow hold can occur mid-clip. Verify time mapping before using [source speeds](../../../docs/pipeline/characters/cut319.md#phase-check).
 - Resolve contact against the moving support at the same substep. Use the supporting layer's velocity for cloth-on-cloth contact. Limit friction by normal reaction and relative tangential speed. Apply each impulse once to velocity carried into the next step. Keep pins fixed to their moving attachments.
 - Trace the same material row through contact, redistribution, inverse skin write and final deformation. Maxima at different stages may belong to different rows. A change across multiple stages does not identify the faulty operation.
 - Compute neighboring forces from one state before updating velocities. Test matching velocities, opposite slip directions, sticking, release, support switches, zero-time redraw and reset. Check [loss during reconstruction](../gravity-drape-review/SKILL.md#sliding-and-compression) before increasing friction or stiffness.
@@ -81,7 +103,18 @@ Check both triangle directions, closest faces and edge pairs. Compare props off,
 
 - For [turned hems](../gravity-drape-review/SKILL.md#sleeve-roots-and-turned-hems), distinguish a pinned return from a free edge. Reset history on solver changes. Verify an unaffected action with the same sampled vertex history and test switching separately.
 
+- Inventory the actual support, free span and rigid details per side. Sample an immutable bind ring through its weighted bone transforms. Track a second point off the pivot to capture rotation. Use separate regions for free hair with a shared displacement field for highlights. Let a long tail follow a moving intermediate support.
+- In world axes split the attachment into actor translation and a relative vector. Keep rotation in the relative term. Difference each in animation seconds. Divide velocity differences by the interval between their midpoints. Verify the sums against the world trajectory. Never add root travel twice or infer forward motion from in-place gait.
+- Choose one frame. In a translating frame use gravity minus total support acceleration and transport the seam once. In world space move the pins each substep and let constraints transfer the load. Never subtract pin acceleration again. Use cloth velocity relative to the air for drag. Label estimated entrainment and density. Check resets and unequal steps with [88b](../../../docs/pipeline/characters/motion88.md).
+- Trace [final cloth motion](../gravity-drape-review/SKILL.md#softness-in-motion). If keys overwrite dynamics, retain the supported edge and give the free span one solver. Couple faces at the seam and preserve material lengths, shear and local bending. Invert the actual skin blend for world corrections. Restore display geometry before the next sample. Feeding fitted positions back into the support caused paused drift in [Swing 85](../../../docs/pipeline/characters/swing85.md).
+- Exercise translation alone, joint rotation alone, combined motion, sudden stop, settling, pause, loop, seek and teleport at several rates. Check real vertex travel with the added response disabled at the same time. Separate solver state, rendered geometry and collision evidence.
+
+- For [soft cloth](../gravity-drape-review/SKILL.md#softness-in-motion), match clocks, bone matrices and support loads. Measure free-edge motion relative to the wrist through reversal and wrap. Separate local bending from world speed. Inspect shared displacement and late overrides before changing gravity or damping.
+
 ### Attachment checks
+
+- For [loaded webbing](../astra-fitting-audit/SKILL.md#backpack-webbing), follow the moving torso immediately and damp only residual equipment motion. Preserve clothing and arm swing. Reset history after seeks, switches and remount. Compare uninterrupted playback with isolated poses at the same clocks, including wrap and reversal.
+- Replay every frame of walk and run from the same entry history. Track both edges by material station after final deformation in chest space. Report peak adjacent-frame displacement with frame pair and station. Check reversals and support switches against the worn mesh. Chord changes mix bending and stretch. Verify rail length, width, twist and contact separately. Test wrap and interrupted playback explicitly.
 
 - Inventory [hanging assemblies](../../../docs/pipeline/characters/hang61.md) by role, slot and mesh, including generated children, rigid details and retention hardware. Separate intentional joints, free ends, body, garment and adjacent gear. Pivot at the true anchor or taper offsets to zero there. Carry rigid components together. Apply display corrections to a copy of the simulated path to avoid feedback.
 - Compare each pair at matching phases with equipment off and remounted. Check new contacts outside the original target, including wrists, swinging sleeves and neighboring fasteners. Isolate the part that regressed before moving a whole assembly. Verify that a cleared object remains attached.
@@ -96,7 +129,7 @@ Check both triangle directions, closest faces and edge pairs. Compare props off,
 - Preserve material coordinates across folds. If interpolation loses length or reverses a face, refit denser cloth samples at the original clip times. Keep bone tracks and duration unchanged. Check between the new keys with player corrections active. See [gravity review](../gravity-drape-review/SKILL.md) and the [rejected length trial](../../../docs/pipeline/characters/tailor40.md).
 - Simulate free fabric under gravity with stretch, crosswise tension, bending resistance, inertia and damping. Gather folds when the arm drops. Apply support near actual contact and damp outward impulses. Inspect compressed areas and tip spikes. Keep the body motion unchanged.
 - Warm up from the held pose on reset. Substep in seconds, account for changing step size and avoid integrating a repeated timestamp. Compare lift and descent at matched angles, moving tip and middle vertices, then compare first and settled poses. Use interpolation or an exact frame pair. Check more than one frame rate. See the [controlled lift](../../../docs/pipeline/characters/astra33.md#measurements-and-limits).
-- Compare rest, acceleration, reversals and settling. A swinging rigid transform can show large travel. Report actual vertex motion separately from solver states, guide length, edge strain and collisions. Test [state continuity](../blender-anime-character/references/targeted-repairs.md#secondary-motion) across pauses, seeks, wrap and interrupted playback. Preserve natural actions.
+- Compare rest, acceleration, reversals and settling. A swinging rigid transform can show large travel. For [impact holds](../gravity-drape-review/SKILL.md#impact-and-settling), separate arm motion, support drift, simulated travel and reconstructed tip motion. Report actual vertex motion separately from solver states, guide length, edge strain and collisions. Test [state continuity](../blender-anime-character/references/targeted-repairs.md#secondary-motion) across pauses, seeks, wrap and interrupted playback. Preserve natural actions.
 
 ## Review sequence
 

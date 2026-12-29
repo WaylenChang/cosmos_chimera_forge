@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 import json
 import os
 import character_room as room
+import room_combos
 
 art = room.root / 'Art/_incoming/astraArt18'
 release_room = room.root / 'Art/_incoming/release-room'
@@ -45,7 +46,14 @@ class Preview(BaseHTTPRequestHandler):
     def _is_loopback(self):
         return self.client_address[0]=='127.0.0.1'
 
+    def do_POST(self):
+        if self.path == room_combos.ROUTE:
+            return room_combos.respond(self)
+        self.send_error(404)
+
     def do_GET(self):
+        if self.path == room_combos.ROUTE:
+            return room_combos.respond(self)
         path=urlparse(self.path).path
         if path=='/__local_review__/character-candidates':
             items=[]

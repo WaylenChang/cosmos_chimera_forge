@@ -1,0 +1,11 @@
+{
+  "strap75/studio.js": "ab4d23a13b1d292ec6df65b71daed92cb2b635b7eebb826c8e810bb0ecac4199",
+  "strap76/studio.js": "e3217cf84aaee25cf966a6d6fcd07fced68c7891cb174135dcac6cc71af68c62",
+  "strap76/verify.cjs": "9fd96e14ec718ff7049452c1b7851e40b670c2b3465461aea2a42c2cd5b6bae9",
+  "strap76/continuous.cjs": "7f7ee9cad0df81d3293c65da3bacdf0530e5b69f9df8caafb3e98e2b5cb910f5",
+  "strap76/audit.js": "c5cc2f3dc6a7685bc93a977f026ce0a1d01d3a273c69baaabaa7ee7d70f4442d",
+  "strap76/motion.js": "64cd29ff7858148d7450062f3a6af31f70654d8662a892833f0bf83d7258e173",
+  "strap76/control/baseline/rows.jsonl": "4cee595f5e7b48cda2e40e1521606b61b12dc22d6de7f85c3382209deed9450a",
+  "strap76/final/rows.jsonl": "2f5657e92f0752bdf4862f2bfab3697a1b26379a9f87169492ef614e95c15da0",
+  "strap76/motion/rows.jsonl": "ba187986b3637bd26b3ff4b9c87423a3d1552f79891b9b7845315f5ec2779899"
+}

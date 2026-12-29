@@ -1,0 +1,8 @@
+# Unobstructed collar study 81
+
+Use the [unloaded room](http://127.0.0.1:18834/) and the [strap room](http://127.0.0.1:18837/). The wardrobe toggle restores the occluders. Visibility changes are restricted to drawing. The strap ends still attach to the hidden pack. Sources are 78seat1 and 80i, unchanged GLBs. No release or export.
+
+- Baseline seat81base. Reject seat81a for chest and stripe exposure and seat81b for partial chest insignia. Use seat81c. Limit the Roen front reshape to the upper opening above the insignia. Fit the hood, jersey, facing, tape and cords together. Reproject the Yeh double stripe from the deformed sailor panel. Taper the Amemori standing collar and front wrap with the binding before constructing returns.
+- Hide Roen's Monitor and Headband meshes during rendering. Disabling the outer slot also removes the jacket. Yeh's pack shares the Cord name with garment details. Filter by slot before comparing topology. Amemori uses Inner inside the middle slot. The later [82 study](rain82.md) supersedes its collar.
+- The seat81c2pack alternate Yeh pickup had four strap/blouse triangle pairs. In seat81c3pack allow up to 3.5 mm at the medial strap during forward reach. Neither clothing nor bone transforms are driven by the strap.
+- Run python -B tools/acg-character/check_seat81.py --pack for the local gallery under Art/_incoming/astraArt18/fitting/seat81c/review.html. Both styles use idle, pickup at 40 percent and run frame 9. Check contact separately from unsigned edge distance. No continuous gait, second LOD, hidden skin or full hardware acceptance in 81. Restart with python -B tools/acg-character/seat81.py seat81c 18834 --serve or use seat81c3pack on 18837. Preserve existing evidence folders.

@@ -13,8 +13,11 @@ A character can be a reference for one feature and a failure case for another. D
 
 ## Hair and insignia
 
-- Inspect the crown without headgear in head space. Check the roots behind the fringe, temples, nape, tie and bun in profile, overhead and high oblique views. A smooth dome can hide disconnected locks. A radial fan, parallel rolls or added spikes can make the result worse. Trace the part and gathering direction from the available sheets. Label inferred areas. Avoid unsupported similarity percentages.
-- Sweep tapered locks along the scalp. Bury roots and ends, vary width and overlap, and check highlights against the original palette. Preserve authored tips and distinctive accent strands. Restore the untucked shape before fitting a hat. Toggle twice and check the band, pin, bow and silhouette.
+1. Trace the part, fringe gaps, cheek clearance, crown height, nape, tie, accent colors and accessory side on the approved sheets. Establish the large silhouette before subdividing. Keep the scalp narrow enough to avoid a visible dome or straight cutoff.
+2. Separate scalp, fringe, left and right sides, back, knot, flyaways and ornaments. Give each lock independent mesh data, stable identity and layer. Store its root, path, width profile, thickness, taper and fork. Use vertex colors or textures for glints and gradients. Keep the rig fixed.
+3. Stagger roots along a part. Seat the first cross-section against the fitted scalp. Sweep broad faces tangent to the skull, tracking frame continuity around bends. Avoid shared origins, mirrored path templates and equal angular steps. Leave fringe gaps, vary depth order and clear cheeks and eyes.
+4. Build a compact folded core with overlapping wraps. Feed temple and nape sections into the tie at different heights. Check for daylight, pinched transitions and excessive rear projection in both profiles. Hide the wrapping layer to inspect support. Preserve crown volume. Vary exposed ends and split selected tips before they taper. Tuck only returning ends.
+5. Reopen the export. Check independent visibility, normals, closed lock edges, root-cap contact and face intersections separately. A midshaft hit cannot prove attachment. Inspect small forks at display size and check the frame edges. Test headgear off, on and off again, including bow, pin and tuck restoration. Report untested motion separately.
 - Map the correct side, motif, orientation and border to the actual sleeve triangles. Follow their weights, mask the reverse projection and check raised arms. Separate arm patches from similarly named pack, glove and shoe decorations. Check both styles after a fresh mount. See the [role examples](../../../../docs/pipeline/characters/astra28.md#reference-decisions).
 
 ## Surface artwork
@@ -27,6 +30,13 @@ A character can be a reference for one feature and a failure case for another. D
 4. Resolve color by style and material index. Identical names can carry different colors. Use the glTF white default for missing base color, encode linear factors into sRGB artwork and avoid tinting twice. Flag low contrast and approximate redraws.
 5. Trace runtime lookups before dropping overlays. Retire projection and collision passes specific to removed art. Reassign any support anchor to the surviving part and test secondary motion. Remap both wardrobe mesh indices, preserve node and joint IDs, and repack only referenced binary data. Compare indices, positions, normals, weights, morphs and clip inputs and outputs.
 6. Reopen the matching room. Check seams and both faces at rest, during raised arms and settling. Switch styles, remove the pack and restore defaults. Verify actual maps and visible pieces. Separate sampled views, matched replay, performance and adoption. See [Amemori 326](../../../../docs/pipeline/characters/paint326.md) for the failed and corrected passes.
+
+## Garment contact
+
+- Trace intersections back to the body triangle in bind space. A skirt hit may be a fingertip. A shoulder hit may come from a closed cap. Inspect the posed section before expanding a whole garment.
+- For fingerless gloves follow hand normals and weights across the palm, thumb web and separate fingers. Taper ease between digits. Test wristbands and watch hardware in open, closed and loaded grips.
+- Inspect the boot cavity, welt, lugs and sole from below. Recess the footbed while preserving the external profile. Carry the tongue, buckle, shaft and heel grip through the ankle crease. Check ground height and opposite-limb contact.
+- Verify alternate meshes, winding, lining and morph correspondence after each cut. Use the [Amemori trials](../../../../docs/pipeline/characters/rain73.md#what-changed) for failure cases.
 
 ## Secondary motion
 

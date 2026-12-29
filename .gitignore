@@ -36,3 +36,10 @@ crawl_*.py
 *.gltf
 *.mp4
 *.mov
+
+# Local review captures, browser profiles and runtime logs
+/.local/
+/*.log
+/*.err
+/tools/acg-character/*.log
+/tools/acg-character/*.err

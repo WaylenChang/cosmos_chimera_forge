@@ -16,7 +16,9 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDES = ("AGENTS.md", "MEMORY.md", "docs/pipeline/characters/gameplay-motion-plan.md",
-          "docs/pipeline/characters/equipped-lessons.md")
+          "docs/pipeline/characters/equipped-lessons.md",
+          "docs/pipeline/characters/studio-1228.md",
+          ".agents/skills/equipped-motion-review/references/weapon-actions.md")
 LINK = re.compile(r"\[[^\]\n]*\]\(([^\s)]+)\)")
 
 

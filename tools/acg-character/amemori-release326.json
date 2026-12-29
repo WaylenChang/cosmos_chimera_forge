@@ -1,0 +1,29 @@
+{
+  "selection": "326",
+  "role": "amemori_sumiha",
+  "port": 19136,
+  "source": "paint326",
+  "inputs": {
+    "amemori_sumiha.glb": "5867ebc7e16596991ba967f8510413f2dd4940fb8a4c0e0f379be0fa6a5cefe1",
+    "roen.glb": "fca75f49d276a9f3696cfb11105f263299450269d87eb7d07dae9b7eb81b1c50",
+    "studio.js": "87cdb413b90fd30534ae5e59bf8baa157a3e25bd4731d16f690bed875b8fa784",
+    "verify.cjs": "81d8515f23d1ab11252016f43a4a20ef1f5b7b7070750191f53f00b162af15ae",
+    "weave.c": "c4f1977573291cda84df1dae620173bdba3b23c249239de45682cac33924ac6e",
+    "weave.wasm": "e661ba0b51211dbe514b058305e5cc0769252b65efac1a808b9f2c7a022b65e5",
+    "yeh_chengxi.glb": "695df49c330e9fb70433b8a7df1ac4c50032e35ca6838d58376027031795b830",
+    "original.json": "932cad20f04c45a2fa6340951d3cdc780db1c99610088399a5bfb8acaf84fcdd",
+    "original.bin": "927cfc8ad14d9ff0a5ac1ea3a4b4c1f9f0cd2ec4ae3042bd4fe4d759271fdee3",
+    "alternate.bin": "c963f624419e6287f21861abea7d8315c02e0b4aa6c28cbe1be41b855dd14189",
+    "chr_idle-original.bin": "a38d5f8a7edae04a3ea6197d934cc2619d9c487f941fd21d769980fc1d3a3b91",
+    "chr_idle-alternate.bin": "fd577f5f827aae2b8b15774add63cf3cc5a7041ea1f32db1509430c46945257b",
+    "chr_walk-original.bin": "9d878869b1be3e6f8378e22a49d0cbd442be0642cdb6113a265c46fbcd507bcc",
+    "chr_walk-alternate.bin": "bb62663a36b05c9feeb8ca83ca23893cbdb7a1cfab6406605547aedf215182a2",
+    "chr_run-original.bin": "934c9d0c80e811204084e762c446781709205f217a14bdc98d497cd1dcc980aa",
+    "chr_run-alternate.bin": "4aacc040c2e7c0e6ea1df2913b2db85672dae2473b12f64d1ebf67bc2d9240e2"
+  },
+  "generated": {
+    "studio.js": "3ef0a844a158a7a0188a5a0520f89c3bc0c5925db153266962a5b864962985e4",
+    "verify.cjs": "f2d432cd51ed97f5c97b1f150048d8ceb98d46732bb17db06cb21b0fd60d4e82",
+    "stage.json": "0fd0aa74beea0e5f22f2061797b19d1d1acb9fb032e1bacd65127c7967438949"
+  }
+}

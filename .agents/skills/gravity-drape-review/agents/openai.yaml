@@ -1,4 +1,4 @@
 interface:
   display_name: "Gravity Drape Review"
-  short_description: "Check sleeve self-contact, cuff length and fabric area"
-  default_prompt: "Use $gravity-drape-review to verify continuous sleeve drape, self-contact, cuff arcs and whole-pattern area through bends and wrap."
+  short_description: "Review shared cloth, motion coverage and contact"
+  default_prompt: "Use $gravity-drape-review to compare matched cloth surfaces in the requested actions, preserve physics history and report contact migration and cut changes."

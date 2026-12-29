@@ -1,0 +1,226 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨森 428 · 骨架進度｜AGC</title>
+<style>
+:root{--ink:#192842;--muted:#586b81;--line:#dae3ec;--paper:#fff;--accent:#2457ad;--sky:#e9f1ff;--teal:#0e7c70;--amber:#a45012;--shadow:0 3px 12px #1c3a6010}
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft JhengHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main,.bar{max-width:1520px;margin:auto;padding:0 clamp(16px,3.25vw,56px)}
+header{background:#132745;color:#fff}.bar,.line,.tools,.tabs,.pair,.controls,.title,.links,.hero{display:flex;align-items:center;gap:10px}.bar{min-height:56px}.bar strong{letter-spacing:2px}.bar .dim{color:#bfd0e4}.spacer{flex:1}.title{margin:23px 0 17px;justify-content:space-between}.mark{display:grid;place-items:center;border:1px solid #a5c9f268;border-radius:9px;width:33px;height:33px;background:#284c79;color:#b3ebdf}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.2vw,32px);letter-spacing:.035em}h2{font-size:18px}h3{font-size:16px}small,.dim,time{font-size:12px;color:var(--muted)}time{color:#d9e4f2}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select{font:inherit;color:inherit}button,select,.icon{cursor:pointer}.icon{height:33px;width:33px;border:1px solid var(--line);border-radius:8px;display:inline-grid;place-items:center;flex:none;background:white;color:#324e75}
+.icon:hover{background:#e8f0fd;text-decoration:none}.bar .icon{border-color:#ffffff35;background:#ffffff0a;color:white}.bar .icon:hover{background:#ffffff26}.icon:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #5794e3;outline-offset:2px} .pill{font-size:12px;font-weight:600;color:#405571;background:#eef2f7;border-radius:5px;padding:3px 7px;white-space:nowrap}.good{background:#e1f5ee;color:#0d7163}.warn{background:#fff0dd;color:#91440b}.blue{background:#e6effe;color:#224e9b}.hero{flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:var(--paper);border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+.card{padding:15px 18px 14px}.card .line{justify-content:space-between}.card b{font-size:14px}.card .n{font-size:30px;font-weight:700;line-height:1.4;letter-spacing:-.02em}.den{font-size:15px;color:var(--muted);font-weight:500}.track{margin:6px 0 10px;height:6px;display:flex;background:#e8eef5;overflow:hidden;border-radius:9px;gap:2px}.card small{display:block}
+.workspace{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(365px,1fr);align-items:start;gap:16px;margin:18px 0}.panel{overflow:hidden}.panel>.line,.head{padding:15px 18px}.head{border-bottom:1px solid var(--line)}.head .line{align-items:flex-start}.sub{font:12px/1.6 Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}.tools{padding:0 16px 13px;flex-wrap:wrap;gap:8px}.tools label{display:flex;align-items:center;gap:6px;font-size:13px}.search{flex:1;min-width:178px}input[type=search],select{min-width:0;width:100%;height:34px;border:1px solid #cad6e3;border-radius:7px;background:#fcfdff;padding:0 8px}select{width:auto}label span{white-space:nowrap}
+.tabs{gap:0;overflow:auto;padding:0 13px;border-bottom:1px solid var(--line);scrollbar-width:thin}.tabs a{white-space:nowrap;padding:10px 11px;color:var(--muted);border-bottom:3px solid transparent;font-weight:600;font-size:13px}.tabs a.active,.tabs a:hover{text-decoration:none;border-color:#2e62ba;color:#2457ad}.tabs i{font-style:normal;margin-left:5px;font-weight:400}
+.scroll{max-height:clamp(398px,58vh,810px);overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}th{text-align:left;position:sticky;top:0;z-index:1;color:#586d87;background:#f5f8fc;font-size:12px;white-space:nowrap}th,td{padding:10px 9px;border-bottom:1px solid #e8edf4}td:first-child,th:first-child{padding-left:17px}
+td:first-child{width:43%}td:not(:first-child){white-space:nowrap}tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#f6f9ff}tr.selected{background:#eaf2ff!important}tr.selected td:first-child{box-shadow:inset 4px 0 #2c64bc}td b{font-size:14px}td .sub{font-size:11px}td a{color:inherit}td a:hover{text-decoration:none}
+aside .head h2{font-size:20px}.figure{margin:14px 16px 0;position:relative;background:#dce5e8;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:185px}
+#pic{width:100%;height:clamp(195px,25vh,292px);background-repeat:no-repeat;background-size:100% auto;touch-action:none;cursor:grab}#pic:active{cursor:grabbing}.float{position:absolute;top:9px;left:9px;background:#15283fdf;border-radius:6px;color:white;padding:3px 8px;font:12px/1.6 Consolas,monospace}
+#zoomReset{position:absolute;right:8px;top:8px;opacity:.88}.controls{padding:9px 16px;gap:6px}.controls input{flex:1;min-width:40px;accent-color:#2d62ba}.controls .icon{width:29px;height:29px}.controls label{font-size:12px;white-space:nowrap}.controls select{font-size:12px;height:29px}.facts{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);margin:1px 16px;padding:9px 0}.facts span{display:block;font-size:12px;color:var(--muted)}.facts b{font-size:15px}.facts>div+div{border-left:1px solid var(--line);padding-left:14px}
+#notes{padding:13px 17px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}.alert{padding:9px 11px;background:#fff5e7;border-left:3px solid #d08b3b;color:#804619;margin-bottom:10px;border-radius:3px}details{margin-top:10px}summary{font-weight:600;cursor:pointer;color:#2c517e}details p{margin:7px 0;color:#485d78}.links{flex-wrap:wrap;font-size:13px;gap:8px 15px;padding-top:11px}footer{padding:0 2px 25px;color:var(--muted);font-size:12px}.empty{padding:38px 16px;color:var(--muted);text-align:center}
+@media(max-width:1150px){.workspace{grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr)}.grid{gap:9px}.card{padding:12px}.card small{font-size:11px}td,th{padding:9px 5px}td:first-child{padding-left:10px}.tools{padding-inline:12px}.line{gap:7px}.tabs a{padding-inline:8px}}
+@media(max-width:950px){.grid{grid-template-columns:1fr 1fr}.workspace{grid-template-columns:1fr}.scroll{max-height:365px}.wide{display:none}.bar{gap:7px}.hero{gap:6px}#pic{height:275px}.card small{font-size:12px}.title{flex-wrap:wrap}.workspace{gap:12px}.title{margin:14px 0}}
+@media(max-width:570px){.title .dim{font-size:11px}.card small{font-size:11px}.card .n{font-size:25px}.card b{font-size:13px}.card .line svg,.bar .dim,.hide-sm{display:none}.card{padding:10px}.title{gap:6px}.bar time{font-size:11px}.bar strong{font-size:12px}.sub{font-size:11px}.card .den{font-size:13px}.tools label{font-size:12px}.search{flex-basis:100%}td:first-child{width:auto}.pill{font-size:11px;padding:3px 5px}td .sub{max-width:134px}.controls{padding-inline:10px}main,.bar{padding-inline:10px}.controls label{font-size:0}.tabs{padding-left:5px}.panel>.line{padding:12px}.card .line{gap:0}.grid{gap:7px}}
+#skinStatus{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:8px 0 16px;color:#475d78;font-size:13px}#skinStatus button{background:#fff8ed;border:1px solid #ebd4b2;border-radius:6px;padding:5px 10px;color:#8a4a04;cursor:pointer;font:inherit;font-weight:600}#skinStatus button:hover{background:#ffedce}
+#contractLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;flex-basis:100%;padding-top:7px;border-top:1px solid var(--line)}#contractLine button,#contactBtn{color:#295992!important;background:#f2f7ff!important;border-color:#bfd2ef!important}
+</style></head><body><header><div class="bar"><div class="mark" id="logo"></div><strong>AGC</strong><span class="dim">角色動作研究室</span><div class="spacer"></div><time id="stamp"></time><div id="top" class="line"></div></div></header>
+<main><div class="title"><div class="hero"><h1>雨森 428 · 骨架進度</h1><span id="heroVersion" class="pill blue">基準 @PLAY@</span></div><div class="dim" id="summary"></div></div>
+<section class="grid" id="cards" aria-label="進度摘要"></section>
+<details class="panel" style="padding:11px 16px;margin-top:14px" open>
+<summary style="cursor:pointer;font-weight:650">武器姿勢返修　<span id="heldCount" class="pill blue">讀取試播紀錄</span></summary>
+<div style="margin:9px 0;font-size:14px"><span id="libraryCount"></span> <span id="libraryFiles"></span></div>
+<div id="sourceAudit" style="font-size:14px;line-height:1.8;margin:8px 0"></div><div id="heldList" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
+<div id="heldLinks" style="display:flex;flex-wrap:wrap;gap:10px;font-size:14px"></div>
+<div class="dim" style="margin-top:8px;line-height:1.55">點組別查看動作。進度僅計試播已核對骨架、道具與手指的段數。此數字只計本輪返修。不同裝備分支仍須分別驗收。本輪 5 段待你驗收。下方可搜尋全部 218 段，含 5 個新增槍種。</div>
+<div style="font-size:13px;line-height:1.65">直線用手槍、衝鋒槍、步槍、機槍或狙擊槍，扇形用霰彈槍，拋物線用榴彈發射器。肩扛火箭筒與左輪手槍另做動作。未掛載的槍型不計入試播。</div>
+</details>
+<script>
+(()=>{
+const get=id=>document.getElementById(id);
+let selected=784,last='';
+window.heldReview=data=>{
+ window.heldEvidence=data.sources||{};
+ window.heldMap=new Map(data.items.map(row=>[row[1],row]));
+ window.heldVersion=Math.max(...data.items.map(r=>r[0]));
+ window.dispatchEvent(new Event('held-ready'));
+ const extra=data.items.filter(r=>r[0]===755||r[0]===764||r[2]===782).length;
+ get("libraryCount").textContent=extra?'試播共 '+(213+extra)+' 段，含原目錄 213 段與新增 '+extra+' 段。遊戲契約仍對應 158 個 ID。':'';
+ get("libraryFiles").replaceChildren();
+ if(data.pack){
+    get("heroVersion").textContent='試播 '+window.heldVersion+' · 骨架包 '+data.pack;
+    const files='../motion'+data.pack+'/';
+    for(const link of get('top').querySelectorAll('a')){
+        if(link.href.endsWith('.glb'))link.href=files+'Amemori-428-motions.glb';
+        if(link.href.endsWith('README.md'))link.href=files+'README.md';
+    }
+    for(const [name,path] of [['整合說明','README.md'],['骨架 GLB','Amemori-428-motions.glb'],['動作與事件','game-adapter.json'],['武器掛點','weapon-tracks.json'],['道具模型','weapon-meshes.json'],['骨架核對','review.csv']]){
+        const link=document.createElement('a');link.href='../motion'+data.pack+'/'+path;link.textContent=name;link.style.marginRight='12px';link.target='_blank';get("libraryFiles").append(link)
+    }
+ }
+
+ if(last===JSON.stringify(data)+selected)return;
+ last=JSON.stringify(data)+selected;
+ const items=data.items,groups={740:'長槍低肘',741:'大鐮',757:'大錘與大斧',743:'雙持槍械',746:'雙手錘斧架勢與攻擊',731:'雙持近戰',747:'肩扛火箭筒',748:'單手槍械',752:'雙手槍械',763:'瞄具貼合',769:'拔刀與收刀',770:'蹲姿格擋',771:'單手劍下斬',781:'大鐮收割',782:'火箭筒',783:'重錘橫掃',784:'雙手大劍'};
+ get('heldCount').textContent=items.filter(r=>r[3]).length+' / '+items.length+' 已核對骨架 · '+data.when;
+ get('sourceAudit').replaceChildren();
+ const audit=get('sourceAudit'),values=Object.values(window.heldEvidence);
+ if(values.length){
+   const sum=t=>values.filter(v=>v[0]===t).length;
+   const summary=document.createElement('div');
+   summary.textContent='持具影片來源 '+values.length+' 段　同幀可見同側肩肘腕 '+sum('same_side')+'　僅局部 '+sum('partial')+'　同類代用 '+sum('proxy');
+   audit.append(summary);
+   const note=document.createElement('div');note.className='dim';
+   note.textContent='同幀可見只需一幀，完整動作仍須核對。空手 94 段已目視雙手，57 段原始動捕與授權待確認。';
+   audit.append(note);
+   for(const [label,path] of [['逐段影片來源','786/coverage.csv'],['優先補測清單','775/queue.csv'],['空手五指與旋性','768/visual.csv'],['空手連續圖','768/continuity.jpg'],['裝備分支與判定點','776/contracts.json']]){
+     const link=document.createElement('a');link.textContent=label;link.href='../motion'+path;link.target='_blank';link.style.marginRight='14px';audit.append(link);
+   }
+ }
+ get('heldList').replaceChildren();
+ for(const id of [740,741,757,746,743,748,752,763,747,731,769,770,771,784,781,782,783]){
+   const batch=items.filter(r=>r[2]===id);if(!batch.length)continue;
+   const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',id===selected);
+   b.textContent=groups[id]+' '+batch.filter(r=>r[3]).length+' / '+batch.length;
+   if(id===selected){b.style.background='#214b86';b.style.color='white'}
+   b.onclick=()=>{selected=id;window.heldReview(data)};get('heldList').append(b);
+ }
+ get('heldLinks').replaceChildren();
+ const names={dash:'突進',reap:'收割',front:'正前',idle:'待機',block:'格擋',sweep:'橫掃',ranged:'投射',burst:'環掃',line:'手槍',arc:'榴彈',cone:'霰彈'};
+ for(const [tag,k,n,ok] of items.filter(r=>r[2]===selected)){
+   const x=k.split('_'),side={l:'左',r:'右'}[x.at(-1)]||'',label=({chr_atk_sword_2h_front:'大劍下斬',chr_atk_sword_2h_sweep:'大劍橫掃',chr_weapon_draw:'拔刀',chr_weapon_sheathe:'收刀',chr_crouch_block:'蹲姿格擋',chr_atk_sword_1h_front:'持盾下斬',chr_atk_cannon_2h_line:'機槍',chr_wpn_cannon_2h_idle:'機槍待機',chr_atk_cannon_2h_cone:'雙管霰彈槍',chr_atk_cannon_2h_arc:'重型榴彈',chr_atk_ranged_line:'步槍',chr_atk_ranged_cone:'霰彈槍',chr_atk_ranged_arc:'榴彈發射器',chr_atk_burst_target:'定點爆破',chr_atk_dagger_wand_1h_ranged:'手槍',chr_atk_smg_2h_line:'衝鋒槍',chr_atk_sniper_2h_line:'狙擊槍',chr_atk_marksman_2h_line:'精確射手步槍',chr_atk_rocket_launcher_2h_line:'火箭筒',chr_atk_revolver_1h_line:'左輪手槍'})[k]||names[x.at(side?-2:-1)]||k;
+   const div=document.createElement('span'),a=document.createElement('a');
+   a.target='_blank';a.rel='noopener';a.title=k;
+   a.href='http://127.0.0.1:'+(18812+Math.max(...items.map(r=>r[0])))+'/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait='+k.slice(4);
+   a.textContent=(k.includes('axe_hammer')&&n===757?'大斧':n===757?(k.includes('burst')?'大斧':'大錘'):n===746?(k.endsWith('block')?'大斧':'大錘'):'')+side+label+' ↗';div.append(a);
+   if(tag===755&&/sniper|marksman/.test(k))div.append(" · 瞄具待修");
+   if(ok){const img=document.createElement('a');img.href='../motion'+tag+'/views/'+k+'.jpg';img.target='_blank';img.textContent='　檢視圖';div.append(img)}
+   else div.append(' · 待核對');
+   get('heldLinks').append(div);
+ }
+};
+const refresh=()=>{const js=document.createElement('script');js.src='./weapon-review.js?t='+Date.now();js.onload=js.onerror=()=>js.remove();document.head.append(js)};
+refresh();setInterval(refresh,30000);
+})();
+</script>
+<div id="trialStatus" role="status" style="margin-top:12px;font-size:14px;color:#224d79;line-height:1.7"></div><div id="skinStatus"><button id="contactBtn" type="button"></button><span id="candidateSummary"></span><button id="priorityBtn" type="button"></button><button id="axisBtn" type="button"></button><div id="sourceLine" style="flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong id="traceCount"></strong><button type="button" id="chainBtn"></button><button type="button" id="solveBtn"></button><button type="button" id="armBtn"></button><span id="readTrace"></span></div><div id="contractLine"><strong id="gameCount"></strong><button type="button" id="contractBtn"></button><span id="gameNote"></span></div></div><div class="workspace"><section class="panel" id="library"><div class="line"><h2>動作清單</h2><small id="count" aria-live="polite"></small><div class="spacer"></div><a href="index.html">667 比對基準 ↗</a></div>
+<div class="tools"><label class="search"><span>搜尋</span><input type="search" id="q" placeholder="動作、武器或 ID"></label><label><span>批次</span><select id="batch"><option value="">全部</option><option value="428">既有 158</option><option value="add">擴充 55</option></select></label>
+<label><span>篩選</span><select id="filter"><option value="">所有狀態</option><option value="contact">667 交穿修正</option><option value="delta">手臂已寫入</option><option value="pending">仍有交穿</option><option value="checked">新版已複核</option><option value="priority">重點複查</option><option value="noChain">僅有局部量測</option><option value="needsSolve">同類影片代用</option><option value="needsArm">優先補測</option><option value="gap">先前補查 27</option><option value="partial">歷史補查 · 未齊 @partial@</option><option value="one_chain">歷史補查 · 單臂 @one_chain@</option><option value="two_chains">歷史補查 · 雙臂 @two_chains@</option><option value="fold">指根摺疊</option><option value="axis">前臂旋轉複查</option><option value="unbound">擴充接入提案</option><option value="newID">新動作提案</option><option value="variant">替代轉身</option><option value="bound">有遊戲契約</option></select></label><button class="icon" id="reset" title="重設篩選" aria-label="重設篩選"></button></div>
+<nav class="tabs" id="tabs" aria-label="動作類別"></nav><div class="scroll" id="list"><table><thead><tr><th>動作名稱</th><th>骨架</th><th class="hide-sm">取樣圖</th><th>追蹤項目</th><th>契約</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<aside class="panel" id="inspect"></aside></div><footer id="footer"></footer></main>
+<script>
+const D=__PROGRESS_DATA__,R=D.rows,$=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a])),num=n=>n.toLocaleString('en-US');
+const paths={rig:'M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 9l8 2 8-2 M12 11v4l-5 6 M12 15l5 6',down:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',reload:'M20 12a8 8 0 1 1-2-5M20 3v5h-5',reset:'M3 12a9 9 0 1 0 3-6L3 9m0-6v6h6M12 7v5l3 2',book:'M4 3h16v18H4zM8 8h8M8 12h8M8 16h5',eyes:'M2 12Q12 -3 22 12Q12 27 2 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',link:'M10 13l4-4M8 10l-3 3a4 4 0 0 0 6 6l4-4M16 14l3-3a4 4 0 0 0-6-6L9 9',play:'M7 4l12 8-12 8z',expand:'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5',prev:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',photo:'M3 4h18v16H3z M3 16l6-6 4 4 3-3 5 5M15 8h1',pen:'M4 17L17 4l3 3L7 20H4zM13 8l3 3'};
+function icon(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[n]+'"/></svg>'}
+function cmd(n,title,url,id){const tag=url?'a':'button';return '<'+tag+' class="icon" title="'+title+'" aria-label="'+title+'" '+(url?'target="_blank" rel="noopener" href="'+esc(url)+'"':'id="'+id+'"')+'>'+icon(n)+'</'+tag+'>'}
+const a=(u,t)=>'<a target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(t)+' ↗</a>';
+const count=f=>R.filter(f).length, sum=f=>R.reduce((s,r)=>s+f(r),0),bare=count(r=>r.bare),held=R.length-bare,gaps=count(r=>r.extra),bound=count(r=>r.modes),folds=count(r=>r.fold),pack='../motion630/@CURRENT@/',gamePack=pack+D.folder+'/';
+$('logo').innerHTML=icon('rig');$('stamp').textContent='更新 '+D.stamp;$('top').innerHTML=cmd('reload','重新讀取看板',null,'refresh')+cmd('book','骨架使用說明','../motion786/README.md')+cmd('down','下載 53 骨骼 GLB','../motion786/Amemori-428-motions.glb');$('refresh').onclick=()=>location.reload();$('reset').innerHTML=icon('reset');
+$('summary').textContent='53 骨骼　/　'+num(D.tracks)+' 條軌道　/　'+num(sum(r=>r.steps))+' 個播放步驟　/　'+num(sum(r=>r.cols.length))+' 個取樣時刻';
+function card(title,n,total,caption,symbol,segments,color){return '<div class="card"><div class="line"><b>'+title+'</b><span style="color:'+color+'">'+icon(symbol)+'</span></div><div class="n">'+n+' <span class="den">/ '+total+'</span></div><div class="track">'+segments.map(([c,x])=>'<div style="background:'+c+';flex:'+x+'"></div>').join('')+'</div><small>'+caption+'</small></div>'}
+$('cards').innerHTML=card('骨架已匯出',R.length,218,'既有 158 · 擴充 60（含 4 段替代轉向）','rig',[['#2c5eb9',158],['#84a9e9',60]],'#2c5eb9')+card('空手五指已檢查',bare,94,'雙手逐段複核 · '+folds+' 段握拳指根摺疊','eyes',[['#087e72',bare-folds],['#efac4c',folds]],'#087e72')+card('持具已試播',held,124,'同側肩肘腕 '+count(r=>r.evidence==='same_side')+' · 局部 '+count(r=>r.noChain)+' · 代用 '+count(r=>r.needsSolve),'pen',[['#7153ac',count(r=>r.evidence==='same_side')],['#b59cda',count(r=>r.noChain)],['#cb8525',count(r=>r.needsSolve)]],'#7153ac')+card('匯出與試播旋轉比對',count(r=>r.err<0.01),R.length,'最大差 '+Math.max(...R.map(r=>r.err)).toFixed(6)+'° · Unity 待驗','link',[['#3083ad',count(r=>r.err<0.01)],['#e0e6ef',count(r=>r.err>=0.01)]],'#3083ad');
+$('traceCount').textContent='786 影片來源　至少一幀可辨同側肩肘腕 '+count(r=>r.evidence==='same_side')+' / '+held;
+$('chainBtn').textContent='僅有局部量測 '+count(r=>r.noChain)+' ›';
+$('solveBtn').textContent='同類影片代用 '+count(r=>r.needsSolve)+' ›';
+$('armBtn').textContent='優先補測 '+count(r=>r.needsArm)+' ›';
+$('readTrace').innerHTML=a('../motion786/coverage.csv','逐段證據')+'　'+a('../motion775/README.md','判讀方式')+'　優先補測跨類別';
+$('axisBtn').textContent='前臂角度複查 '+count(r=>r.axisReview)+' 段  ›';
+$('priorityBtn').textContent='支撐複查 '+count(r=>r.priority)+' 段  ›';
+$('gameCount').innerHTML=a(D.gameSource,'遊戲契約快照')+'　'+bound+' / '+R.length+' 段 · '+sum(r=>r.modes)+' 分支';
+$('contractBtn').textContent='未列入 '+count(r=>!r.modes)+' 段 · 新增提案 '+count(r=>r.proposal?.kind==='candidate')+'、變體 '+count(r=>r.gate==='variant')+' ›';
+$('gameNote').innerHTML=a('../motion786/game-adapter.json','新版匯入索引')+'　舊索引 '+count(r=>r.adapterModes)+' 段 · '+sum(r=>r.adapterModes)+' 分支。此為遊戲資料快照，試播不會改變數量。';
+$('contactBtn').textContent='交穿已修正 · '+count(r=>r.contact&&!r.candidate)+' 段空手  ›';
+for(const [btn,filter] of [['chainBtn','noChain'],['solveBtn','needsSolve'],['armBtn','needsArm'],['contactBtn','contact'],['contractBtn','unbound'],['priorityBtn','priority'],['axisBtn','axis']])$(btn).onclick=()=>{for(const k of ['q','batch'])$(k).value='';tab='all';$('filter').value=filter;render()};
+$('candidateSummary').innerHTML=D.version+' 版交付，目視待驗。空手沿用 120 Hz 基準， 已檢查 '+count(r=>r.candidate!==null)+' 段空手，九組表面仍有交穿 '+count(r=>r.candidate)+' 段。　'+a('../motion786/Amemori-428-motions.glb','下載骨架 GLB ↓');
+$('footer').innerHTML='772 基準 · '+D.switches+' 次裝備切換，已卸除 '+D.removed+' 個舊物件，未檢出殘留。看板每 30 秒檢查總表更新。交穿檢查只計前臂與手對頭、軀幹、雙腿及另一側手臂的九組表面。輕微摺疊仍需看圖辨識。新版已複核表示有實際播放、抽樣目視與指定接觸檢查。每段至少抽看一種配置。影片補查以至少一幀可辨識的肩、肘、腕統計。影片只提供部分可見關節，深度、遮擋和握持由角色設計補足。服裝細修與遊戲採用另驗。<div class="links">'+a('../motion786/review.csv','目前逐段明細')+a('../motion775/queue.csv','待補影片')+a('register.csv','667 逐段明細')+a('../motion768/visual.csv','空手目視紀錄')+a('../motion645/evidence.csv','持具原始觀測')+a('../motion684/README.md','685 補查基準')+a(gamePack+'hands.csv','730 逐鍵骨架檢查')+a(pack+'room-deltas.csv','667 關節差異')+a(gamePack+'adapter.json','舊版分支索引')+a('../motion700/branches.json','遊戲契約快照')+a('../motion786/review.csv','匯入比對')+a('../motion703/coverage.csv','擴充 55 段')+a(gamePack+'axes.csv','730 逐指旋轉角度')+a('../motion509/@CURRENT@/outside.csv','舊版索引缺項')+a('../motion@SWITCH@/switches.json','物件切換紀錄')+'</div>';
+const tabs=[['all','全部',r=>true],['free','空手',r=>r.bare],['gear','持具',r=>!r.bare]];
+const url=new URLSearchParams(location.hash.slice(1));
+let tab=tabs.some(x=>x[0]==url.get('tab'))?url.get('tab'):'all',selected=url.get('id')||R[0].id,matches=[];
+for(const k of ['batch','filter','q'])$(k).value=url.get(k)||'';
+function persist(){const a=new URLSearchParams({id:selected,tab});for(const k of ['batch','filter','q'])if($(k).value)a.set(k,$(k).value);history.replaceState(null,'','#'+a)}
+function render(scroll=true){
+const q=$('q').value.toLowerCase().trim().split(/\s+/),b=$('batch').value,f=$('filter').value;
+const pool=R.filter(r=>(!b||(b==='428'?r.batch==='428':r.batch!=='428'))&&(!f||({noChain:r.noChain,needsSolve:r.needsSolve,needsArm:r.needsArm,partial:r.tier==='partial',one_chain:r.tier==='one_chain',two_chains:r.tier==='two_chains',contact:r.contact,delta:r.armDiff>.01,pending:r.candidate,checked:r.checked,priority:r.priority,axis:r.axisReview,newID:r.proposal?.kind==='candidate',variant:r.gate==='variant',unbound:!r.modes,bound:r.modes,fold:r.fold,gap:['proxy_xy','aggregate_only'].includes(r.kind)})[f])&&q.every(t=>[r.name,r.id,r.design,r.batch,r.study,r.priority,r.note,r.source].join(' ').toLowerCase().includes(t)));
+$('tabs').innerHTML=tabs.map(([t,name,test])=>'<a data-tab="'+t+'" href="#'+t+'" class="'+(t===tab?'active':'')+'">'+name+'<i>'+pool.filter(test).length+'</i></a>').join('');
+matches=pool.filter(tabs.find(t=>t[0]===tab)[2]);$('count').textContent=matches.length+' / '+R.length+' 段';
+if(!matches.some(r=>r.id===selected))selected=matches[0]?.id||'';
+$('rows').innerHTML=matches.map(r=>'<tr data-id="'+r.id+'" class="'+(r.id===selected?'selected':'')+'"><td><a href="#'+r.id+'"><b>'+esc(r.name)+'</b></a><div class="sub">'+esc(r.id)+'</div></td><td>'+(r.bare?'空手':'持具')+'<div class="sub">'+esc(r.batch)+'</div></td><td class="hide-sm">'+r.cols.length+' 幀</td><td>' + (r.study==='785'?'<span class="pill blue">待你驗收</span>':r.needsSolve?'<span class="pill warn">同類代用</span>':r.noChain?'<span class="pill warn">局部量測</span>':r.candidate?'<span class="pill warn">交穿待修</span>':r.priority?'<span class="pill warn">重點複查</span>':r.axisReview?'<span class="pill warn">前臂複查</span>':r.contact?'<span class="pill good">交穿已修正</span>':r.checked?'<span class="pill good">新版已複核</span>':r.fold?'<span class="pill warn">指根摺疊</span>':r.tier==='partial'?'<span class="pill warn">肩肘腕未齊</span>':r.extra?'<span class="pill blue">影片補查</span>':'<span class="pill good">已抽看</span>')+'</td><td>'+(r.modes?'<span class="dim">'+r.modes+' 分支</span>':'<span class="dim">'+(r.gate==='variant'?'變體':'提案')+'</span>')+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">找不到相符動作，請修改搜尋或重設篩選。</td></tr>';
+if(scroll)$('list').scrollTop=0;
+detail();persist()
+}
+function detail(){
+let r=matches.find(r=>r.id===selected);const el=$('inspect');if(!r){window.onresize=null;el.innerHTML='<div class="empty">沒有可預覽的動作</div>';return}
+const rev=window.heldMap?.get(r.id);
+const replaced=!!rev?.[4]?.length;
+if(replaced){
+ const live=new URL(r.live);live.port=18812+window.heldVersion;
+ const labels={chr_atk_ranged_line:'步槍直射',chr_atk_ranged_cone:'霰彈槍扇射',chr_atk_ranged_arc:'榴彈發射器曲射',chr_atk_burst_target:'定點爆破',chr_wpn_cannon_2h_idle:'機槍待機',chr_atk_cannon_2h_line:'機槍直射',chr_atk_cannon_2h_cone:'雙管霰彈槍',chr_atk_cannon_2h_arc:'重型榴彈發射器',chr_atk_dagger_wand_1h_ranged:'單手槍射擊'};
+ let title=labels[r.id];
+ if(rev[2]===743)title='雙持'+(r.id.endsWith('_l')?'左':'右')+({line:'手槍',cone:'霰彈槍',arc:'榴彈發射器'})[r.id.split('_').at(-2)];
+ r={...r,name:title||r.name,study:rev[0],live:live.href,pic:'../motion'+rev[0]+'/views/'+r.id+'.jpg',cols:rev[4],views:rev[2]===771?6:4};
+}
+const src=r.evidence?[r.evidence]:null;
+const ref=src?({same_side:'有同側肩、肘、腕同幀紀錄，未必覆蓋出力點。',partial:'影片僅有局部關節可辨識。',proxy:'目前採同類參考，仍缺對應影片。'})[src[0]]:r.bare?'空手五指與旋性已複核。'+(r.fold?'局部指根摺疊 '+r.fold+' 步。':'')+(r.bend!==null?'最大腕彎 '+r.bend+'°。':''):({arm_xy:'原影片有部分肩、肘或腕座標。',proxy_xy:'原影片以握區或器具等位置為主。',aggregate_only:'原紀錄僅有動作階段統計。'})[r.kind]+ (r.tier?({partial:'缺同側同幀的肩、肘、腕，需另取得影片。',one_chain:'補查僅一臂可同時定位肩、肘、腕。',two_chains:'補查至少一幀雙臂肩、肘、腕可見。未證明全程可見。'})[r.tier]:'');
+const labels=['正面','側面','左手','右手','左手 2','右手 2'];
+const proposal=r.proposal,gate={equipment:'裝備掛點',controls:'操作與切換',pair:'雙人位置',preview:'僅供預覽',variant:'替代轉身',scene:'場景支撐'};
+const ext=proposal?'<details open><summary>接入提案 · '+gate[r.gate]+'（未採用）</summary><p>'+esc(proposal.variant_of||('建議 '+proposal.modes.length+' 種持具模式'))+'　'+esc(proposal.condition)+'</p><p>'+esc(proposal.direction)+' · '+esc(proposal.limitations)+'</p><p>'+esc(proposal.cues.map(c=>c.name+' @'+c.frame).join(' · '))+'</p>'+(r.batch==='槍械擴充'?a('../motion786/game-adapter.json','槍械提案'):a('../motion703/proposal.json','逐段條件')+'　'+a('../motion703/character-anims.proposal.json','遊戲資料提案'))+'</details>':'';
+const trace=r.armEvidence;
+const sourceLinks=(v,label)=>v.split(" | ").map((path,i)=>a('../'+path,label+(i?' '+(i+1):''))).join('　');
+const sourceInfo=r.currentSource?'<details><summary>786 持具影片量測</summary><p>'+sourceLinks(r.currentSource,'觀測檔')+'</p>'+a('../motion786/coverage.csv','逐段證據')+'</details>':trace?'<details'+(r.needsArm||r.needsSolve?' open':'')+'><summary>723 影片骨架來源'+(r.needsArm?' · 優先補測':'')+(r.needsSolve?' · 補查套用未證實':'')+'</summary><p>肩、肘、腕在同一側可辨識 '+trace.chain+' 個樣本，設計參考中可追溯 '+trace.applied_chain+' 個，最長連號 '+trace.applied_consecutive+' 幀。</p><p>'+sourceLinks(trace.applied,'設計參考')+(trace.applied!==trace.measured?'　'+sourceLinks(trace.measured,'追加量測'):'')+'</p><small>只計同側上肢，不含頭、軀幹、腿部或武器替代點。二維投影無法單獨確認手指與深度。</small></details>':r.fold?'<p>'+a('../motion726/README.md','五段握拳摺痕複核')+'　'+a('../motion726/folds.png','掌面標記')+'</p>':'';
+const axisInfo=r.revision?'':'<details'+(r.axisReview?' open':'')+'><summary>雙手旋轉量測'+(r.axisReview?' · 前臂角度待複查':'')+'</summary>'+r.twists.map((v,i)=>'<p>'+(i?'右':'左')+'手腕軸轉 '+v[0]+'° 至 '+v[1]+'°，前臂相對肘面 '+v[2]+'° 至 '+v[3]+'°</p>').join('')+'<small>120 Hz 取樣。肘彎超過 25° 才計肘面，超過 ±125° 標示複查。跨越 ±180° 會換號，讀值不能單獨判定姿勢。</small></details>';
+el.innerHTML='<div class="head"><div class="line"><div class="spacer"><h2>'+esc(r.name)+'</h2><div class="sub">'+r.id+' · '+r.study+' 版取樣</div></div>'+cmd('photo','開啟完整多視角圖',r.pic)+cmd('play',replaced?'開啟返修試播':'在 @PLAY@ 試播室播放',r.live)+'</div></div><div class="figure"><div id="pic" role="img" aria-label="動作取樣圖" title="滾輪縮放，拖曳平移，雙擊重設"></div><span class="float" id="frame"></span>'+cmd('expand','重設縮放與位置',null,'zoomReset')+'</div><div class="controls"><label for="angle">視角</label><select id="angle" aria-label="視角"><option value="-1">正側面</option><option value="-2">雙手</option>'+labels.slice(0,r.views).map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select>'+cmd('prev','上一個取樣幀',null,'prev')+'<input aria-label="取樣幀" id="scrub" type="range" min="0" max="'+(r.cols.length-1)+'">'+cmd('next','下一個取樣幀',null,'next')+'</div><div class="facts"><div><span>片長</span><b>'+r.duration.toFixed(2)+' 秒</b></div><div><span>骨架時間點</span><b>'+r.keys+'</b></div><div><span>遊戲分支</span><b>'+(r.modes||'未列入')+'</b></div></div><div id="notes">'+(r.contact?'<div style="color:#086c60;margin-bottom:6px">667 原檔有 '+r.contact+' / '+r.skinSteps+' 個取樣點出現交穿。'+(r.candidate!==null?'匯入版以 120 Hz 重測，'+(r.candidate?'仍有 '+r.candidate+' 個取樣點。':'未再測到交穿。'):'')+'</div>':'')+(r.priority?'<div class="alert">'+esc(r.priority)+'</div>':'')+'<p>'+esc(r.note)+'</p>'+ext+sourceInfo+axisInfo+'<p style="margin-top:6px;color:#485d78">'+esc(ref)+'</p><details><summary>來源、限制與遊戲事件</summary><p>匯入版與試播的關節旋轉差異最大 '+r.err+'°。舊版匯入索引 '+r.adapterModes+' 個分支。'+(r.armDiff==null?'':'667 原檔手臂差異 '+r.armDiff+'°。')+''+(r.bare?'667 原檔以 30 Hz 檢查 '+r.skinSteps+' 個時間點，含結尾。':'')+'</p><p>'+esc(r.source)+'</p><p>使用條件　'+esc(r.license==='unresolved'?'待確認':r.license)+'</p><p>'+esc(r.insight)+'</p><p>'+esc(r.events.join(' · ')||(r.modes?'未標註事件':'目前無契約'))+'</p></details><div class="links">'+a(r.live,'@PLAY@ 試播')+a(r.ref,'骨架來源')+(r.bare?a(pack+'crossings/'+r.id+'.json','667 交穿'):'')+(r.candidate!==null?a(r.report,'120 Hz 量測'):'')+(r.independent?a(r.independent,'細部檢查'):'')+(r.test?a(r.test,r.id==='chr_perfect_block'?'雙手握柄':'量測紀錄'):'')+(r.bare?a('../motion768/visual.csv','目視紀錄'):a('../motion786/coverage.csv','來源清冊'))+(r.extra?(r.ref===r.extra.replace('observations.csv','README.md')?'':a(r.extra.replace('observations.csv','README.md'),'補查說明'))+a(r.extra,'關節資料')+a('../motion684/coverage.csv','685 對照'):'')+'</div></div>';
+if(replaced){
+ const badge=document.createElement('div');badge.className='alert';
+ badge.textContent=r.study==='785'?'這批動作已完成骨架與播放核對，等你目視驗收。':'圖像與試播已切換到武器返修版。下方使用 786 版來源清冊。';
+ if(r.id==='chr_atk_axe_hammer_2h_dash')badge.textContent+=' 砸地新標記向角色左側移 20.4 公分、向身體靠近 7.2 公分。舊標記在新斧面之外。骨盆已含前進 86.5 公分。';
+ if(r.id==='chr_atk_dash')badge.textContent+=' 骨盆已含前進 59 公分。';
+ el.querySelector('.head').append(badge);
+}
+if(r.supplement){
+ const note=document.createElement('p');note.style.color='#235788';
+ note.innerHTML=esc(r.supplementText)+'　'+a(r.supplement,'補充核查');
+ el.querySelector('#notes').prepend(note);
+}
+const pic=$('pic'),scrub=$('scrub'),angle=$('angle');scrub.value=Math.floor(r.cols.length/2);let zoom=1,x=0,y=0,drag=null;
+const tile=document.createElement('div');tile.style.cssText='height:100%;max-width:100%;margin:auto;background-repeat:no-repeat;pointer-events:none';tile.style.backgroundImage='url("'+r.pic+'")';const second=tile.cloneNode();pic.style.display='flex';pic.append(tile,second);
+function draw(){
+ const paired=+angle.value<0,first=paired?(+angle.value===-1?0:2):+angle.value;second.hidden=!paired;const i=+scrub.value,h=pic.clientHeight,w=Math.min(pic.clientWidth/(paired?2:1),h*318/294),u=h/294*zoom,dx=Math.max(0,(318*u-w)/2),dy=(294*u-h)/2;
+ x=Math.max(-dx,Math.min(dx,x));y=Math.max(-dy,Math.min(dy,y));
+ for(const [j,tile] of Array.from(pic.children).entries()){tile.style.width=w+'px';tile.style.backgroundSize=318*u*r.cols.length+'px '+328*u*r.views+'px';tile.style.backgroundPosition=(w/2-(318*i+159)*u+x)+'px '+(h/2-(328*(first+j)+170)*u+y)+'px';}
+ $('frame').textContent='F '+r.cols[i]+'  ·  '+(i+1)+' / '+r.cols.length;$('prev').disabled=i===0;$('next').disabled=i===r.cols.length-1
+}
+scrub.oninput=draw;angle.onchange=()=>reset();$('prev').onclick=()=>{scrub.stepDown();draw()};$('next').onclick=()=>{scrub.stepUp();draw()};
+function reset(){zoom=1;x=y=0;draw()}pic.ondblclick=$('zoomReset').onclick=reset;
+pic.onwheel=e=>{e.preventDefault();zoom=Math.min(4,Math.max(1,zoom*Math.exp(-e.deltaY*.0015)));draw()};
+pic.onpointerdown=e=>{pic.setPointerCapture(e.pointerId);drag=[e.clientX-x,e.clientY-y]};pic.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];draw()}};pic.onlostpointercapture=()=>drag=null;
+window.onresize=()=>{if(pic.isConnected)draw()};draw()
+}
+$('rows').onclick=e=>{const tr=e.target.closest('[data-id]');if(!tr)return;e.preventDefault();selected=tr.dataset.id;document.querySelector('#rows .selected')?.classList.remove('selected');tr.classList.add('selected');detail();persist();if(innerWidth<951)$('inspect').scrollIntoView({block:'start'})};
+$('tabs').onclick=e=>{const t=e.target.closest('[data-tab]');if(!t)return;e.preventDefault();tab=t.dataset.tab;render()};
+$('reset').onclick=()=>{for(const k of ['q','batch','filter'])$(k).value='';tab='all';selected=R[0].id;render()};
+$('q').oninput=()=>render();$('filter').onchange=$('batch').onchange=()=>render();render();const active=document.querySelector('#rows .selected');if(active&&active.getBoundingClientRect().bottom>$('list').getBoundingClientRect().bottom)$('list').scrollTop=active.getBoundingClientRect().top-$('list').getBoundingClientRect().top-45;
+window.addEventListener("held-ready",()=>{if(selected&&window.heldMap?.has(selected)&&$('inspect').dataset.rev!==String(window.heldVersion)+selected){$('inspect').dataset.rev=String(window.heldVersion)+selected;detail()}});
+function trialStatus(){
+ const v=window.AGCtrial;
+ if(D.version<715)return;
+ const rec=count(r=>r.revision);
+ let line="持具返修　"+rec+" / "+48+" 段已寫入匯出檔，含相關待機動作。";
+ if(D.version===715&&v){
+  const t=new Date(v.stamp);
+  const state=v.switched?"換裝已驗，待匯出":v.count===v.total?"待換裝驗證":Date.now()-t>120000?"超過兩分鐘沒有新紀錄":"回放與握姿驗證";
+  line+="　716 版 "+state+" "+v.count+" / "+v.total+" 段，最後紀錄 "+t.toLocaleTimeString("zh-TW",{hour12:false})+"。";
+ }else if(D.version>=716)line+="　最後五段待你目視驗收。";
+ $("trialStatus").textContent=line;
+}
+trialStatus();
+function checkRevision(){
+ if(document.hidden)return;
+ const probe=document.createElement('script');probe.src='progress-version.js?'+Date.now();
+ probe.onload=()=>{probe.remove();trialStatus();if(window.AGCrevision&&window.AGCrevision!==D.revision)location.reload()};
+ probe.onerror=()=>{probe.remove();$('stamp').textContent='離線快照 '+D.stamp};
+ document.head.append(probe)
+}
+checkRevision();setInterval(checkRevision,30000);document.addEventListener('visibilitychange',checkRevision);
+</script></body></html>

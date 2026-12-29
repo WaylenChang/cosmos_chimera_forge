@@ -822,6 +822,8 @@ function clearViews() {
       entry.surfaceDraws?.forEach(draw => draw.dispose());
       entry.surfaceMaterial?.dispose();
     }
+    // Shared bindings must be inactive before disposing a multi-clip mixer.
+    view.mixer?.stopAllAction();
     view.mixer?.uncacheRoot(view.clone);
     view.skeletons?.forEach(skeleton => skeleton.dispose());
   }
