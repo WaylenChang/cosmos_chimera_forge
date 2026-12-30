@@ -28,8 +28,6 @@ crawl_*.py
 /characters/
 /creatures/
 /moves/
-/Art/_incoming/
-/Art/_prompts/
 *.glb
 *.blend
 *.fbx
@@ -43,3 +41,21 @@ crawl_*.py
 /*.err
 /tools/acg-character/*.log
 /tools/acg-character/*.err
+
+# Blender backups, model exports and local inference weights
+*.blend[0-9]*
+*.vrm
+*.usdz
+*.onnx
+*.pth
+*.safetensors
+
+# Generated test reports and temporary files
+test-results/
+playwright-report/
+blob-report/
+.coverage
+htmlcov/
+*.tmp
+*.temp
+*.swp
