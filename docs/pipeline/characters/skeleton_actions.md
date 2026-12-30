@@ -1,7 +1,7 @@
 # 角色骨架與動作規格（`characters`）
 
-> 對應資料來源：`catalog.js`（v2.18.0 `ACTIONS.character`、`WEAPON_ANIM_GROUPS`、`SKELETON_SPECS.character`）、`tasks.js`（`character-model-rig` v5.4.0）、`Data/character-anims/character-anims.json`（`cosmimera-character-anim/1`）。  
-> 更新日期：2026-11-28（共 **151** 支動作：新增 **9** 支非常規武器專屬 clip（`weapon_type`，Q-A42）＋新增 **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、`CharacterAnimatorDriver` 參數見第 1 節）。
+> 對應資料來源：`catalog.js`（v2.19.0 `ACTIONS.character`、`WEAPON_ANIM_GROUPS`、`SKELETON_SPECS.character`）、`tasks.js`（`character-model-rig` v5.5.0）、`Data/character-anims/character-anims.json`（`cosmimera-character-anim/1`）。  
+> 更新日期：2026-12-02（共 **158** 支動作：新增 **7** 支四向跳躍與四向翻滾 clip（`jump_forward/backward/left/right`、`roll_dodge_backward/left/right`，保留 `jump`/`roll_dodge` 相容）＋ **9** 支非常規武器專屬 clip（`weapon_type`，Q-A42）＋ **51** 支 10 類武器共用動作組與劍盾格擋同步攻擊＋水中潛行／飛行／攀爬 **6** 支＋蹲下 **4** 支＋主控戰鬥 **31** 支＋既有 **50** 支完整相容；對齊 T-pose、MPFB `game_engine`、`sw_*` 彈簧骨、`Idle_Art`、`CharacterAnimatorDriver` 參數見第 1 節）。
 
 ---
 
@@ -49,12 +49,12 @@
 
 ---
 
-## 2. 動作清單（30 fps · 共 151 支）
+## 2. 動作清單（30 fps · 共 158 支）
 
-> 標記 `[武器組新增]` 為 v2.17 新增之 10 類武器共用動作組與劍盾格擋同步攻擊 **51** 支；`[立體移動新增]` 為 v2.16 新增之潛水／飛行／攀爬 **6** 支；`[主控新增]` 為「玩家主控作戰＋兩隻宙獸追隨／供招」機制擴充的 31 支動作；`[蹲下新增]` 為 v2.15 新增的 4 支蹲下動作；既有 50 支 clip ID 全數保留相容。  
+> 標記 `[四向新增]` 為 v2.19 新增之四向跳躍與四向翻滾 **7** 支；`[武器組新增]` 為 v2.17 新增之 10 類武器共用動作組與劍盾格擋同步攻擊 **51** 支；`[立體移動新增]` 為 v2.16 新增之潛水／飛行／攀爬 **6** 支；`[主控新增]` 為「玩家主控作戰＋兩隻宙獸追隨／供招」機制擴充的 31 支動作；`[蹲下新增]` 為 v2.15 新增的 4 支蹲下動作；既有 50 支 clip ID 全數保留相容。  
 > **蹲下與起身銜接規範**：蹲下狀態僅額外製作 `chr_crouch_move`、`chr_crouch_roll`、`chr_crouch_jump`、`chr_crouch_block` 四支低姿動作；蹲下時發動攻擊（`chr_atk_*`／`chr_sup_*`）、使用道具（`chr_item_use_*`）、投擲或捕獲（`chr_throw_*`）、佈署場地或召喚／指令等動作，**須先經 `StandUp`（120 ms）回歸站姿後再接續對應標準站立 clip**，不另製作獨立蹲下攻擊／道具／投擲／捕獲動畫。
 
-### 2.1 基礎移動與穿越（22 支）
+### 2.1 基礎移動與穿越（29 支）
 
 | clip | 說明 | 幀數 | loop | RM | 事件@幀 | 備註 |
 |---|---|---:|:---:|:---:|---|---|
@@ -68,7 +68,14 @@
 | `chr_crouch_roll` | 蹲下翻滾（低姿翻滾閃避，無敵幀） | 20 | | ✓ | `ev_end_lock@16` | `[蹲下新增]` |
 | `chr_crouch_jump` | 蹲下跳躍（低姿蓄力起跳／滯空／落地） | 30 | | | | `[蹲下新增]` |
 | `chr_roll_dodge` | 翻滾閃避（無敵幀） | 20 | | ✓ | `ev_end_lock@16` | 既有 |
+| `chr_roll_dodge_backward` | 向後翻滾閃避（無敵幀） | 20 | | ✓ | `ev_end_lock@16` | `[四向新增]` |
+| `chr_roll_dodge_left` | 向左翻滾閃避（無敵幀） | 20 | | ✓ | `ev_end_lock@16` | `[四向新增]` |
+| `chr_roll_dodge_right` | 向右翻滾閃避（無敵幀） | 20 | | ✓ | `ev_end_lock@16` | `[四向新增]` |
 | `chr_jump` | 跳躍（起跳／滯空／落地） | 30 | | | | 既有 |
+| `chr_jump_forward` | 向前跳躍（起跳／滯空／落地） | 30 | | | | `[四向新增]` |
+| `chr_jump_backward` | 向後跳躍（起跳／滯空／落地） | 30 | | | | `[四向新增]` |
+| `chr_jump_left` | 向左跳躍（起跳／滯空／落地） | 30 | | | | `[四向新增]` |
+| `chr_jump_right` | 向右跳躍（起跳／滯空／落地） | 30 | | | | `[四向新增]` |
 | `chr_swim_idle` | 水面漂浮待機 | 60 | ✓ | | | 既有 |
 | `chr_swim_move` | 游泳移動 | 36 | ✓ | | | 既有 |
 | `chr_dive_idle` | 潛水懸停待機 | 60 | ✓ | | | `[立體移動新增]` |

@@ -1,7 +1,7 @@
 # 宙獸骨架與動作規格（`creatures`）
 
-> 對應資料來源：`catalog.js`（v2.18.0 `BODY_PLANS`、`SKELETON_SPECS.creature`、`ACTIONS.creature`、`GRIP_MODES`）、`tasks.js`（`creature-model-rig` v5.3.0）、`Data/creature-grip-anims/creature-grip-anims.json`（`cosmimera-creature-grip-anim/1`）。  
-> 更新日期：2026-11-28（共 **69** 支動作：同步 `fist_katar` 武器清單＋攀爬 `climb` **1** 支＋完整 21 類封閉 `body_plan` 表、`Socket_EggCore` 孵化對位、`hatch_emerge` 完整 JSON 規格＋蹲下 4 支＋追隨者／BOSS 主控 **6** 支＋既有相容）。
+> 對應資料來源：`catalog.js`（v2.19.0 `BODY_PLANS`、`SKELETON_SPECS.creature`、`ACTIONS.creature`、`GRIP_MODES`）、`tasks.js`（`creature-model-rig` v5.3.0）、`Data/creature-grip-anims/creature-grip-anims.json`（`cosmimera-creature-grip-anim/1`）。  
+> 更新日期：2026-12-02（共 **69** 支動作，其中 **51** 支為遊戲實裝使用，其餘 **18** 支——蹲下 4 支、跳躍 1 支、舊版 `hatch` 1 支、雙持 `_r`/`_l` 武器交替 12 支——已製作但遊戲中不採用，於 `catalog.js` 標記 `unused: true` 暫不刪除以保留相容）。
 
 ---
 
@@ -45,17 +45,16 @@
 | 持有模式 (`grip_mode`) | 掛點配置 | 對應獨立武器／動作參考（勿繪於本體） | 本體動作節奏 | 過濾規則 |
 |---|---|---|---|---|
 | `two_handed`（雙手武器） | `Socket_Weapon_R`（主手）＋ `Socket_Weapon_L`（雙手輔助）空掛點 | 近戰：雙頭刃／長棍、長槍／戟、雙手大劍、大鐮、巨斧／巨錘、軍旗／戰幡<br>遠程：連弩／獵弓、長弓、法杖、重弩／巨砲杖、魚叉槍 | 重心沉穩，做出重型蓄力、大弧度揮身與射擊後座動作 | 使用通用攻擊 clip（無 `_r`/`_l`） |
-| `dual_wield`（雙持單手） | `Socket_Weapon_R`（主手）＋ `Socket_Weapon_L`（副手）空掛點 | 近戰：匕首／拳爪、拳套／拳劍（`fist_katar`，與空手共用 `unarmed_fist`）、單手劍／彎刀、單手斧、單手錘、連枷、鐮刀／鎖鐮<br>遠程：飛刃／手裡劍、手弩、短杖／魔導銃、投矛、回力鏢／戰輪、投石索、吹箭筒 | 低重心敏捷側身，依 `_r` 與 `_l` 交替左右前探扭轉 | 近戰／突進／遠程改用 `_r` / `_l` 交替 clip |
-| `one_hand_shield`（單手＋盾） | `Socket_Weapon_R`（主手單手武器）＋ `Socket_Weapon_L`（副手盾牌）空掛點 | 近戰／遠程同單手武器；副手盾牌：圓盾、鳶盾、塔盾、木圓盾、符紋盾、長方木盾、棘盾、鏡盾、立盾、魔導書（`shield_type`，書形副手同盾槽） | 左側穩固護前、右側俐落發力或微探後座 | 使用通用攻擊 clip（無 `_r`/`_l`） |
+| `dual_wield`（雙持單手） | `Socket_Weapon_R`（主手）＋ `Socket_Weapon_L`（副手）空掛點 | 近戰：匕首／拳爪、拳套／拳劍（`fist_katar`，與空手共用 `unarmed_fist`）、單手劍／彎刀、單手斧、單手錘、連枷、鐮刀／鎖鐮<br>遠程：飛刃／手裡劍、手弩、短杖／魔導銃、投矛、回力鏢／戰輪、投石索、吹箭筒 | 低重心敏捷側身節奏（不拆 `_r`/`_l` 武器交替） | 共用統一本體攻擊 clip（無 `_r`/`_l`） |
+| `one_hand_shield`（單手＋盾） | `Socket_Weapon_R`（主手單手武器）＋ `Socket_Weapon_L`（副手盾牌）空掛點 | 近戰／遠程同單手武器；副手盾牌：圓盾、鳶盾、塔盾、木圓盾、符紋盾、長方木盾、棘盾、鏡盾、立盾、魔導書（`shield_type`，書形副手同盾槽） | 左側穩固護前、右側俐落發力或微探後座 | 共用統一本體攻擊 clip（無 `_r`/`_l`） |
 
 ---
 
-## 3. 動作清單（30 fps · 共 69 支，clip 命名為 `cr_<stage>_<id>`）
+## 3. 動作清單（30 fps · 共 51 支，clip 命名為 `cr_<stage>_<id>`）
 
-> 標記 `[立體移動新增]` 為 v2.16 新增之 `climb` 攀爬 1 支；`[新增]` 為 v2.11 新增的 19 支；`[雙持新增]` 為 12 支雙持左右交替；`[追隨/BOSS新增]` 為 v2.12 新增之 6 支；`[蹲下新增]` 為 v2.15 新增的 4 支蹲下動作。  
-> **蹲下與起身銜接規範**：蹲下狀態僅額外製作 `crouch_move`、`crouch_roll`、`crouch_jump`、`crouch_block` 四支低姿動作（維持無武器本體與 `Socket_Weapon_R`/`L` 空掛點安全間距）；蹲下時發動攻擊、輔助／場地／生活能力、或與道具／投擲／捕獲等互動動作銜接時，**須先回歸站立姿態後再接續標準站立 clip**，不另製作獨立蹲下攻擊或互動動畫。
+> 宙獸無蹲下與跳躍動作（蹲下為玩家角色專屬），亦不拆 `_r`/`_l` 武器交替動作；已移除舊版 `hatch`，統一使用 `hatch_emerge`。
 
-### 3.1 移動、穿越與騎乘（17 支）
+### 3.1 移動、穿越與騎乘（12 支）
 
 | clip ID | 說明 | 幀數 | loop | RM | 事件@幀 | 備註 |
 |---|---|---:|:---:|:---:|---|---|
@@ -65,10 +64,6 @@
 | `run` | 奔跑 | 20 | ✓ | | `ev_footstep@5` | 既有 |
 | `sneak` | 潛行 | 40 | ✓ | | | 既有 |
 | `climb` | 攀爬／岩壁移動（依 `body_plan` 附著攀登） | 32 | ✓ | | `ev_footstep@5` | `[立體移動新增]` |
-| `crouch_move` | 蹲下移動（低伏潛行移動） | 38 | ✓ | | `ev_footstep@10, ev_footstep@29` | `[蹲下新增]` |
-| `crouch_roll` | 蹲下翻滾（低姿翻滾閃避，無敵幀） | 18 | | ✓ | `ev_end_lock@14` | `[蹲下新增]` |
-| `crouch_jump` | 蹲下跳躍（低伏蓄力起跳／滯空／落地） | 30 | | | | `[蹲下新增]` |
-| `jump` | 跳躍（起跳／滯空／落地） | 30 | | | | `[新增]` |
 | `roll_dodge` | 翻滾閃避（主控無敵幀） | 18 | | ✓ | `ev_end_lock@14` | `[新增]` |
 | `swim` | 游泳／水面移動 | 36 | ✓ | | | `[新增]` |
 | `dive` | 潛水／水下移動 | 36 | ✓ | | | `[新增]` |
@@ -77,12 +72,11 @@
 | `mount_idle` | 被騎乘待機（穩定承載姿態） | 60 | ✓ | | | `[新增]` |
 | `mount_run` | 被騎乘奔跑（高速載騎衝刺） | 22 | ✓ | | `ev_footstep@5` | `[新增]` |
 
-### 3.2 格擋、受擊與 BOSS 狀態（10 支）
+### 3.2 格擋、受擊與 BOSS 狀態（9 支）
 
 | clip ID | 說明 | 幀數 | loop | RM | 事件@幀 | 備註 |
 |---|---|---:|:---:|:---:|---|---|
 | `block` | 格擋 | 30 | | | | 既有 |
-| `crouch_block` | 蹲下格擋（低伏防禦架勢） | 28 | | | | `[蹲下新增]` |
 | `block_hit` | 格擋受擊（防禦震退回饋） | 16 | | | `ev_spawn_fx@2` | `[新增]` |
 | `perfect_block` | 完美格擋（150ms 彈反震擊） | 22 | | | `ev_spawn_fx@4, ev_hit@6, ev_end_lock@16` | `[新增]` |
 | `guard_break` | 破防硬直（架勢條滿崩解 1.5s） | 45 | | | | `[新增]` |
@@ -92,32 +86,20 @@
 | `faint` | 倒下 | 40 | | | | 既有 |
 | `boss_enrage` | BOSS 狂暴（階段轉換威嚇咆哮） | 48 | | | `ev_spawn_fx@18` | `[新增]` |
 
-### 3.3 主動技攻擊與武器持握交替（20 支）
+### 3.3 主動技攻擊（8 支）
 
-| clip ID | 說明 | 幀數 | loop | RM | 事件@幀 | 適用 `grip_mode` / 距離 | 備註 |
+| clip ID | 說明 | 幀數 | loop | RM | 事件@幀 | 適用距離 | 備註 |
 |---|---|---:|:---:|:---:|---|---|---|
-| `atk_melee_front` | 近戰：正前 | 26 | | | `ev_hit@12, ev_end_lock@20` | `two_handed`, `one_hand_shield` / `melee` | 既有 |
-| `atk_melee_front_r` | 雙持近戰（右手）：正前快斬 | 22 | | | `ev_hit@9, ev_end_lock@16` | `dual_wield` / `melee` | `[雙持新增]` |
-| `atk_melee_front_l` | 雙持近戰（左手）：正前快斬 | 22 | | | `ev_hit@9, ev_end_lock@16` | `dual_wield` / `melee` | `[雙持新增]` |
-| `atk_melee_sweep` | 近戰：橫掃 | 30 | | | `ev_hit@14, ev_end_lock@24` | `two_handed`, `one_hand_shield` / `melee` | 既有 |
-| `atk_melee_sweep_r` | 雙持近戰（右手）：橫掃 | 25 | | | `ev_hit@11, ev_end_lock@19` | `dual_wield` / `melee` | `[雙持新增]` |
-| `atk_melee_sweep_l` | 雙持近戰（左手）：橫掃 | 25 | | | `ev_hit@11, ev_end_lock@19` | `dual_wield` / `melee` | `[雙持新增]` |
-| `atk_melee_burst` | 近戰：擴散 | 34 | | | `ev_spawn_fx@16, ev_hit@18` | 全模式 / `melee` | 既有 |
-| `atk_dash` | 突進：直線衝鋒攻擊 | 28 | | ✓ | `ev_hit@12, ev_end_lock@22` | `two_handed`, `one_hand_shield` | `[新增]` |
-| `atk_dash_r` | 雙持突進（右手）：疾風突刺 | 24 | | ✓ | `ev_hit@10, ev_end_lock@18` | `dual_wield` | `[雙持新增]` |
-| `atk_dash_l` | 雙持突進（左手）：疾風突刺 | 24 | | ✓ | `ev_hit@10, ev_end_lock@18` | `dual_wield` | `[雙持新增]` |
-| `atk_ranged_line` | 射擊：直線 | 30 | | | `ev_spawn_fx@14` | `two_handed`, `one_hand_shield` / `ranged` | 既有 |
-| `atk_ranged_line_r` | 雙持遠程（右手）：直線射擊／擲射 | 24 | | | `ev_spawn_fx@11, ev_end_lock@18` | `dual_wield` / `ranged` | `[雙持新增]` |
-| `atk_ranged_line_l` | 雙持遠程（左手）：直線射擊／擲射 | 24 | | | `ev_spawn_fx@11, ev_end_lock@18` | `dual_wield` / `ranged` | `[雙持新增]` |
-| `atk_ranged_cone` | 射擊：扇形 | 30 | | | `ev_spawn_fx@14` | `two_handed`, `one_hand_shield` / `ranged` | 既有 |
-| `atk_ranged_cone_r` | 雙持遠程（右手）：扇形散射 | 26 | | | `ev_spawn_fx@12, ev_end_lock@20` | `dual_wield` / `ranged` | `[雙持新增]` |
-| `atk_ranged_cone_l` | 雙持遠程（左手）：扇形散射 | 26 | | | `ev_spawn_fx@12, ev_end_lock@20` | `dual_wield` / `ranged` | `[雙持新增]` |
-| `atk_ranged_arc` | 射擊：拋物線 | 34 | | | `ev_spawn_fx@18` | `two_handed`, `one_hand_shield` / `ranged` | 既有 |
-| `atk_ranged_arc_r` | 雙持遠程（右手）：拋物線擲射 | 28 | | | `ev_spawn_fx@14, ev_end_lock@22` | `dual_wield` / `ranged` | `[雙持新增]` |
-| `atk_ranged_arc_l` | 雙持遠程（左手）：拋物線擲射 | 28 | | | `ev_spawn_fx@14, ev_end_lock@22` | `dual_wield` / `ranged` | `[雙持新增]` |
-| `atk_burst_target` | 遠程：指定目標點爆破引導 | 34 | | | `ev_spawn_fx@16, ev_hit@18` | 全模式 / `ranged` | `[新增]` |
+| `atk_melee_front` | 近戰：正前 | 26 | | | `ev_hit@12, ev_end_lock@20` | `melee` | 既有 |
+| `atk_melee_sweep` | 近戰：橫掃 | 30 | | | `ev_hit@14, ev_end_lock@24` | `melee` | 既有 |
+| `atk_melee_burst` | 近戰：擴散 | 34 | | | `ev_spawn_fx@16, ev_hit@18` | `melee` | 既有 |
+| `atk_dash` | 突進：直線衝鋒攻擊 | 28 | | ✓ | `ev_hit@12, ev_end_lock@22` | `all` | `[新增]` |
+| `atk_ranged_line` | 射擊：直線 | 30 | | | `ev_spawn_fx@14` | `ranged` | 既有 |
+| `atk_ranged_cone` | 射擊：扇形 | 30 | | | `ev_spawn_fx@14` | `ranged` | 既有 |
+| `atk_ranged_arc` | 射擊：拋物線 | 34 | | | `ev_spawn_fx@18` | `ranged` | 既有 |
+| `atk_burst_target` | 遠程：指定目標點爆破引導 | 34 | | | `ev_spawn_fx@16, ev_hit@18` | `ranged` | `[新增]` |
 
-### 3.4 輔助、場地、生態生活與演出（16 支）
+### 3.4 輔助、場地、生態生活與演出（15 支）
 
 | clip ID | 說明 | 幀數 | loop | RM | 事件@幀 | 備註 |
 |---|---|---:|:---:|:---:|---|---|
@@ -135,7 +117,6 @@
 | `hatch_emerge` | 破蛋而出（自蜷縮 pose 對齊 `Socket_EggCore`） | 210 | | | `ev_spawn_fx@0, ev_spawn_fx@60, ev_end_lock@200` | v2.13 |
 | `overload_enter` | 進入超載 | 60 | | | `ev_spawn_fx@20` | 既有 |
 | `overload_exit` | 超載結束 | 36 | | | | 既有 |
-| `hatch` | 破蛋而出（僅幼年 `juvenile`） | 72 | | | | 既有 |
 | `victory` | 勝利 | 60 | | | | 既有 |
 
 ### 3.5 追隨者作戰、共鳴供招與 BOSS 主控演出（6 支）
