@@ -8,21 +8,23 @@ The lab overlays the shared 810F icon regions from `tools/character-room/room.js
 
 ## Review
 
-The fourth tab derives public actions from the mounted 828C choices. Internal arm variants stay hidden. Attacks use the 623 public `chr_atk_` IDs. Change the type filter to include defense, reactions, locomotion, bow preparation and switches. The reference library is shared across 1,428 entries. Match rules use the mounted weapon, movement and action phase. Confirm handedness, equipment, facing, camera continuity and timing manually. Some clips only illustrate part of an action. The separate YouTube links point to external material without pose data.
+Use the mounted actions and [manual mark workflow](../../../.agents/skills/character-room-review/SKILL.md#animation-lab). A film can have multiple actions with independent ranges. Each action can have several films, one preferred film and a separate skeleton selection. Preserve the browser origin, reclassifications and exclusions across upgrades. Recommendations never select a clip.
 
-Play, scrub, advance by pose sample, change speed, overlay landmarks, zoom and pan both panes together. Brackets mark the selected time range. The star stores one reference per action ID in local storage on this browser origin. Selecting another candidate and pressing the star replaces the choice. A second click on a selected star clears it. Editing the bounds of a selected clip updates the saved range. Export the list with the download icon. No player save, combo, model, animation or release pointer is changed.
+Compare synchronized playback, single steps and orbitable poses. Inspect the actual actor, equipment, timing and continuity. Distinguish video-only references from skeleton candidates. Verify local tracks before enabling equipment and finger controls.
 
 ## Motion selection and trimming
 
 The laboratory clones the mounted controls' SVG and fold paths. It keeps separate fold preferences. Stars in the tree identify saved picks. Hover a star-marked button to see the selected reference and time bounds. Search and progress filters apply to the mounted action IDs.
 
-Intervals are local to one action and source pair. The dropdown shows annotated windows, energy-based proposals and full playback. Drag the two gold endpoints or use the bracket buttons. The reset button beside the dropdown restores the suggested interval. Editing a saved choice updates its exported range. Draft bounds survive switching away or reloading. External YouTube links have no local timeline.
+Intervals are local to one action and source pair. The dropdown shows annotated windows, energy-based proposals and full playback. Drag the two gold endpoints or use the bracket buttons. The reset button beside the dropdown restores the suggested interval. Editing a saved choice updates its exported range. Draft bounds survive switching away or reloading. Only enable a local timeline when a corresponding local clip is available.
 
 Run analyze.py after focus.py to refresh the motion proposals and detail tracks. Energy uses actor-region frame differences and visible joint displacement. Motion peaks do not identify attack semantics. Reviewed windows and phase-specific defaults take precedence. Inspect each suggestion for the correct actor, action and camera continuity.
 
 For the reviewed source frames, equipment.py records visible blade axes and shield spans in image space. These are manual annotations. Hand candidates use MediaPipe Hands near the measured wrist. Only reviewed seeds and short optical-flow tracks passing return and body checks are displayed. Clicking the detail counts seeks to the next annotated frame. Finger results are estimates, especially for curled hands. Treat new crops, edits or frame timing as new sources and review annotations again. Detail availability does not increase the body score.
 
 ## Evidence and recovery
+
+The December 29 local fill completed 143 of 143 sources. The additional download and recognition runs finished 21 of 21 each. Check `.local/pose-lab/detail-fill-1/status.json` and `.local/pose-lab/youtube/{download,recognize,ready}.json`. Verify each usable track and interval. Completion counts do not measure visibility or correctness.
 
 The local analysis cache lives in `.local/pose-lab`. The catalog records the title, GameWith article, instructional video URL, rounded readable percentage, duration and count of large visual changes. Keep the source attribution with the review. The source URL belongs to the article publisher. Do not package the analysis cache with a game build.
 

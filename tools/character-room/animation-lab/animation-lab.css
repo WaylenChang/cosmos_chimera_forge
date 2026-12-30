@@ -346,3 +346,5 @@ body.pose-active #lab:after{content:'雨森澄葉　/　828C';color:#a7e6d6;font
 #poseLab #pl-scrub #pl-seek{top:11px}#pl-scrub #pl-track{top:16px}
 #pl-settings #pl-compare{max-width:100%;overflow:auto}
 @media(max-width:760px){#pl-top{flex-wrap:wrap}#pl-tags{font-size:12px}#poseLab #pl-filmSearch{padding:5px}}
+#poseLab #pl-pair.partialOnly>div:last-child{display:none}
+#poseLab #pl-pair.partialOnly{grid-template-columns:1fr;width:min(100%,calc((100cqh - 36px) * var(--ratio)))}

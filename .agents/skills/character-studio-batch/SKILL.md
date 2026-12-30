@@ -5,7 +5,10 @@ description: Coordinate multi-character Blender studies, prevent duplicate assig
 
 # Character studio batch
 
-For the December 28 cast use the [batch handoff](../../../docs/pipeline/characters/studio-1228.md) and its stop condition. Inspect existing work before any dispatch. A status check does not authorize a restart.
+Resolve the cycle in [MEMORY.md](../../../MEMORY.md). A status request, quota change or handoff authorizes no restart.
+
+- [December 30 review](../../../docs/pipeline/characters/cast-1230.md#current-state) uses three model slots. Check the [stopped review receipts](scripts/audit_cast.py) from the repository root with `python -B .agents/skills/character-studio-batch/scripts/audit_cast.py .local/cast-1230`. It reads local evidence only. A missing cycle means status is unknown. Check workers and current provider state separately.
+- [December 28 rig batch](../../../docs/pipeline/characters/studio-1228.md) has a different roster, donor and [read-only audit](scripts/audit_studio.py). Keep its closure and counts separate.
 
 ## Assign once
 
@@ -14,16 +17,26 @@ For the December 28 cast use the [batch handoff](../../../docs/pipeline/characte
 3. For authorized parallel work isolate artists by role. Send only the task and approved sheets under [independent art](../../../docs/pipeline/characters/static-fitting.md#independent-art). Keep donor files and earlier results with the coordinator. Give each worker one role. Separate the queue, watchdog and alerts from the artist.
 4. Display per-worker events, role progress, latest renders, original views, errors and last update. Check disconnected and stale views, role changes and duplicate claims. Test progress and failure notification before handing off long jobs. Background CLI workers may be absent from the chat agent list.
 
+## Choose the delivery
+
+For a revision, freeze the requested original before analysis. For missing art, isolate the artist and verify the seal before opening old work or a donor. Use the approved inventory path literally, including IDs already ending in `_01`. Work in role-specific local scratch when mounted writes delay sync. Keep the authoritative queue, roster and receipts outside each artist's files.
+
+For a three-version review follow [model delivery](../character-model-delivery/SKILL.md). Preserve the analysis, authorized edits, fresh multiview comparison and optimization in that order. Only apply donor transfer if requested.
+
 ## Seal before transfer
 
-Inspect the front before other views at each appearance stage. For this cast generate a separate reference, reconcile the originals, then review face, hair, proportions and uncovered body, each worn garment for clearance, then each component for fidelity. Preserve the expressive cel-shaded face and body and painterly hair and clothing. Continue with facial controls, unarmed movement, hair and suspended items, cloth and performance. Keep the initial physics pass light. Record minor contact, baked motion and runtime limits.
+Verify contained, distinct paths for each required model and review asset. Inspect the reopened BLEND and GLB with scripts disabled. Seal actual files before opening a donor. For the [December 28 workflow](../../../docs/pipeline/characters/studio-1228.md) keep the separate reference, front-first visual review and light initial physics pass.
 
-Verify distinct, contained paths to editable BLEND, animated GLB, beauty, detail, multiview, generated reference and review. Reopen both models with scripts disabled, inspect poses, portability and facial controls, then seal the actual files. Treat a handoff declaration as a request for verification.
+Fit only a requested donor in a new build. Preserve auxiliary bones, expressions and recipient clips. Apply [retargeting checks](../blender-game-motion-extended/SKILL.md#retargeting-evidence) across switches before changing batch pointers.
 
-Fit the requested donor to each sealed recipient in a new build. Preserve auxiliary bones, skinning, expressions and character-specific clips. Apply [retargeting checks](../blender-game-motion-extended/SKILL.md#retargeting-evidence). Verify the reopened surface against the source across action switches before updating the batch pointer and index. Preserve rejected builds and the original seal. Keep game adoption separate.
+## Finish or stop
+
+- For an authorized quota-limited batch, sample the authenticated meter under the claim lock before every claim and after completion. On read failure hold new claims and preserve pending completion receipts. Use the actual quota policy. In the December 30 cycle the cap is three, one with 5% or less remaining and zero when exhausted. Drain excess occupied lanes naturally. Check the cap inside the claim as well as in the manager.
+- Compare usage with the previous sample and the reset boundary with the first sample. The recorded provider clock can oscillate by one second. Repeated small forward steps must not move the baseline. A usage drop, advance beyond tolerance or expiry closes claims. Preserve the history across manager changes. Never infer a reset from context compaction or a predicted time alone.
+- On a user stop after the round, record a drain under the same lock immediately. Admit no new roles. Complete verification and authorized cleanup for assigned work only. A paused cycle can have a false quota closure flag. Keep the drain sticky and show zero capacity. A monitor awaiting a never-assigned seal should exit as skipped after checking ownership and terminal state. Preserve any original alert. Missing assigned work remains an error.
+- Reconcile manager, watchdog, independent preflights, child processes and terminal receipts by PID and creation time. Check no launch followed the stop marker. Reconcile the local UI, mounted copy and role receipts. Keep running review servers independent from dispatch. Report verified, waiting, in-flight, blocked and unapproved work separately.
 
 ## Recover safely
 
-- A transient read error on a synchronized stage file can occur while art is progressing. Check worker identity, logs, file freshness and seals before retrying a bounded read. Preserve incident evidence. Never start another artist to resolve a monitor error.
-- For a quota-reset stop, read live usage after each completion and before each claim under the same lock. Pause dispatch if unavailable. Persist closure on a usage drop, advanced reset window or expiry. Finish only roles in flight, then close. An exhausted quota can interrupt a role. Resume only its unfinished work when allowed. Never reuse an earlier clock cutoff or automatically reopen a closed queue.
-- Reconcile all lanes, role notes, current model pointers and receipts with [the read-only audit](scripts/audit_studio.py). Report unique roles, outstanding work, transfer failures and technical limits separately from visual approval and remote sync.
+- A synchronized file can change while the producer is active. Check worker identity, logs, file freshness and seals before a bounded retry. Keep failed captures and prior receipts. A monitor error does not authorize another artist.
+- On an explicitly authorized continuation, re-inventory the exact role IDs and pending phases first. Use a fresh run record with the previous evidence linked. Preserve completed roles and resume only missing stages. Reconcile changed assets, duplicated IDs, delayed writes and child exits before a new claim. Leave prior terminal records intact.

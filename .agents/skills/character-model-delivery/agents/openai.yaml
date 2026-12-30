@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character Model Delivery"
+  short_description: "Verify model variants and recoverable review archives"
+  default_prompt: "Use $character-model-delivery to compare the three character variants and verify their review evidence."

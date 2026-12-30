@@ -31,6 +31,14 @@ For the Amemori [time415](../../../tools/acg-character/time415.py) protocol use 
 
 Report **interval**, **pacing** and **repeatability** separately. Give median, p95, worst fresh-frame gap, peak debt, recovery and gaps above two ticks. Preserve first failures alongside repeats. Count zero-time redraws separately for [live gait switches](../blender-game-motion-extended/SKILL.md#gait-transitions). Even when average throughput recovers, report any strict failure, long pause or incomplete blend. These are viewer renders, not display scanout.
 
+## Continuous fitted checks
+
+Use the [empty-hand screen](../../../docs/pipeline/characters/duo1230.md#reading-the-evidence) only on its allowlist. Keep the fitted object stable across ordinary frames and rebuild on actual wardrobe changes. Count replacements, long intervals, history loss and clock drift. A faster isolated fit can still miss the frame budget.
+
+Separate fresh timed runs from geometry probes. Replay from entry through wrap and the next tick. Track occupied endpoints, confirmed intervening intersections and unresolved brackets separately. Linear swept triangles cannot certify a nonlinear trajectory. Inspect the dressed result at the worst frames. Keep skin, hands, clothing, equipment and deliberately overlaid artwork distinct. Never count repeated occupied ticks as independent incidents.
+
+For compact previews use the [draw and restoration checks](../character-model-delivery/SKILL.md#gate-a-render-optimization).
+
 ## Preset recovery
 
 At preset launch reacquire the mounted view after the click. Accept a replacement only with the expected starting clip, skeleton and slot. Fail unexpected replacement during playback, skipped counters, missing wraps, non-finite poses or absent draws. Preserve the interrupted run and revalidate its completed rows against raw records. Resume only the missing slots in a separate directory. Merge by preset identity, ordered clip list and stage, including last-to-first joins. Compare newly flagged and resolved joins separately. See [822D recovery and 823F](../../../docs/pipeline/characters/motion823.md#recovery-of-the-822d-batch).

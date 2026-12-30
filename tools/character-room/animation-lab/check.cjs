@@ -24,6 +24,33 @@ for(const row of rows.filter(row=>row.mounted)){
 }
 assert(attacks>0);
 for(const [key,entry] of Object.entries(library)){
+ const meta=entry[6];
+ const action=meta?.reviewAction||meta?.partialAction;
+ if(action){
+  assert(ids.has(action)&&!(meta.reviewAction&&meta.partialAction),key);
+  const [start,end]=meta.reviewRange;
+  assert(start>=0&&end-start>=.1&&end<=entry[4]+.001,key);
+  const dir=path.dirname(process.argv[2]);
+  const pose=JSON.parse(fs.readFileSync(path.join(dir,key+'.json'),'utf8'));
+  assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir,key+'.mp4'))).digest('hex'),pose.sha256,key);
+  assert(Math.abs(pose.duration-entry[4])<.01,key);
+  if(meta.axisLabel){
+   const depth=pose.pose3d.layers.A;
+   assert.equal(depth.length,pose.frames.length,key);
+   assert(meta.videoOnly||depth.some(Boolean),key);
+   assert.equal(meta.coverage,Math.round(100*pose.valid/pose.frames.length),key);
+   const hands=Object.values(pose.autoDetailsV1).flatMap(x=>x.fingers||[]);
+   assert(hands.length>0,key);
+   for(const [wrist,points] of hands){
+    assert([5,6].includes(wrist)&&points.length===21,key);
+    assert(points.every(p=>p.length===2&&p.every(v=>v>=0&&v<=1)),key);
+   }
+   for(const [i,part] of Object.entries(pose.details)){
+    assert(pose.frames[i]&&part.blades.every(axis=>axis.flat().length===4&&axis.flat().every(n=>n>=0&&n<=1)),key);
+   }
+  }
+  all.add(key);
+ }
  assert(all.has(key),key);
  if(entry[6]?.window){
   const {window:[a,b],hits:[n,total]}=entry[6];

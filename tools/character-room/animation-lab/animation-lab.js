@@ -76,7 +76,7 @@ function createAnimationLab(){
   return {schema:3,videos,skeletons,classification};
  }
  function allowed(rig,key){
-  return !!key&&!(rig&&key.startsWith('@')&&!localYouTube[key])&&classes[rig?'skeletons':'videos'][selected.id]?.[key]!==false;
+  return !!key&&!(rig&&(library[key]?.[6]?.partialAction||library[key]?.[6]?.videoOnly))&&!(rig&&key.startsWith('@')&&!localYouTube[key])&&classes[rig?'skeletons':'videos'][selected.id]?.[key]!==false;
  }
  const storage='cosmos.animationLab.v1';
  const extras={weapons:false,hands:true};
@@ -114,10 +114,11 @@ function createAnimationLab(){
   const d=library[k]?.[6]?.details;
   return d?[d.fingers&&'五指',d.blades&&'刀劍',d.shield&&'盾牌'].filter(Boolean).join('＋'):'';
  }
- const reviewedByAction=new Map();
- function suggestions(id){
+ const reviewedByAction=new Map(),partialByAction=new Map(),batchByAction=new Map();
+ const reviewRoutes=new Map([['#animation-lab/references','suggested'],['#animation-lab/partial','partial'],['#animation-lab/staff-shotgun','batch']]);
+ function suggestions(id,index=reviewedByAction){
   if(picks[id]?.length)return [];
-  return (reviewedByAction.get(id)||[]).filter(item=>classes.videos[id]?.[item.key]!==false);
+  return (index.get(id)||[]).filter(item=>classes.videos[id]?.[item.key]!==false);
  }
  function links(row){
   const {refs,extra}=motionReferences(row);
@@ -128,7 +129,8 @@ function createAnimationLab(){
    return (score(a)<30)-(score(b)<30) || order.indexOf(refs.get(a))-order.indexOf(refs.get(b))
     || Math.floor(score(b)/20)-Math.floor(score(a)/20);
   });
-  return [...suggestions(row.id),...Array.from(ranked,([key,reason])=>({key,reason,title:library[key]?.[0],game:game(key)})),
+    const partial=el('filter').value==='partial'?suggestions(row.id,partialByAction):[];
+  return [...partial,...suggestions(row.id),...Array.from(ranked,([key,reason])=>({key,reason,title:library[key]?.[0],game:game(key)})),
    ...extra.map(x=>({key:'@'+x.code,reason:localYouTube['@'+x.code]?'本機影片':'外部影片',title:x.title,game:'YouTube'}))];
  }
  function report(msg){
@@ -152,7 +154,7 @@ function createAnimationLab(){
  }
  function matches(){
   const q=el('search').value.toLowerCase().trim(), w=el('weapon').value, k=el('kind').value, s=el('filter').value;
-  return rows.filter(r=>(!w||r.weapon===w)&&(!k||r.kind===k)&&(browsing||!s||(s==='suggested'?suggestions(r.id).length>0:!!(s.startsWith('bone')?bones:picks)[r.id]===s.endsWith('picked')))
+  return rows.filter(r=>(!w||r.weapon===w)&&(!k||r.kind===k)&&(browsing||!s||(s==='batch'?suggestions(r.id,batchByAction).length>0:s==='partial'?suggestions(r.id,partialByAction).length>0:s==='suggested'?suggestions(r.id).length>0:!!(s.startsWith('bone')?bones:picks)[r.id]===s.endsWith('picked')))
    && (r.weapon+r.name+r.id).toLowerCase().includes(q));
  }
  const foldsKey=storage+'.folds';
@@ -245,8 +247,11 @@ function createAnimationLab(){
   const rig=el('category').selectedIndex===1;
   const changes=classes[rig?'skeletons':'videos'][row.id]||{};
   const pick=rig?bones[row.id]:picks[row.id]?.[0];
-  const choices=links(row).filter(item=>allowed(rig,item.key));
-  for(const [key,value] of Object.entries(changes)){
+  const filter=el('filter').value;
+  const review=filter==='suggested'||filter==='partial'||filter==='batch';
+  const source=filter==='batch'?suggestions(row.id,batchByAction):review?[...suggestions(row.id),...(filter==='partial'?suggestions(row.id,partialByAction):[])]:links(row);
+  const choices=source.filter(item=>allowed(rig,item.key));
+  if(!review)for(const [key,value] of Object.entries(changes)){
    if(!value)continue;
    const index=choices.findIndex(x=>x.key===key);
    if(index>=0)choices.splice(index,1);
@@ -876,7 +881,7 @@ function createAnimationLab(){
     choices.push({title,a,b});
   }
   // Reviewed landmarks refer to the source movie. Only split phase-specific takes.
-  if(meta?.reviewAction===id)add('核對片段',...meta.reviewRange);
+  if((meta?.reviewAction||meta?.partialAction)===id)add('核對片段',...meta.reviewRange);
   if(meta?.window){
    const [a,b]=meta.window;
    if(id.includes('dual_flurry')){
@@ -1007,7 +1012,8 @@ function createAnimationLab(){
   el('quality').textContent='';el('joints').textContent='';el('time').textContent='—';
   el('track').getContext('2d').clearRect(0,0,1000,8);el('seek').value=0;
   el('source').href=sourceURL(item.key);
-  el('sourceName').textContent=item.game+'　/　'+item.title;
+  const info=library[item.key]?.[6];
+  el('sourceName').textContent=item.game+'　/　'+item.title+(info?.partialAction?' · 僅局部參考　'+info.note:'');
   const message=el('message');
   message.hidden=false;el('pair').hidden=true;
   if(!item.key){message.textContent=item.title;return}
@@ -1044,6 +1050,7 @@ function createAnimationLab(){
    track=data;message.hidden=true;el('pair').hidden=false;
    el('pair').classList.toggle('portrait',aspect<1);
    const meta=library[item.key]?.[6];
+   el('pair').classList.toggle('partialOnly',!!meta?.partialAction);
    const repair=data.focusRepair;
    if(repair?.frames){
     data.frames=repair.frames;
@@ -1139,7 +1146,7 @@ function createAnimationLab(){
      if(!frames.length)continue;
      const button=document.createElement('button');
      const inferred=type==='blades'&&frames.some(i=>data.details[i].estimatedAxis);
-     button.textContent=(type==='blades'&&item.key==='m68_8'?'弓軸':inferred?'武器軸線（含估算）':type==='fingers'&&item.key==='e34'?'五指估算':label)+' '+frames.length+' 格';button.type='button';button.style.color=color;
+     button.textContent=(type==='blades'&&meta?.axisLabel?meta.axisLabel:type==='blades'&&item.key==='m68_8'?'弓軸':inferred?'武器軸線（含估算）':type==='fingers'&&(meta?.axisLabel||item.key==='e34')?'五指估算':label)+' '+frames.length+' 格';button.type='button';button.style.color=color;
      button.title=inferred?'手腕附近的線段估算，可能誤追；跳到下一個取樣':(type==='fingers'?(alternative?body.model+' 手部估計，握拳和遮擋時可能出錯':'手部模型與短程光流估計，局部可見'):(useCT?'CoTracker3 追蹤人工指定端點，僅限非商用':'人工標記可見軸線'))+'，點擊跳到下一個有標記的取樣';
      button.onclick=()=>{
       video.pause();
@@ -1335,7 +1342,7 @@ function createAnimationLab(){
    <label>搜尋<input id="pl-search" type="search" placeholder="舞空輪斬、突刺、ID"></label>
    <label>武器<select id="pl-weapon"><option value="">全部武器</option></select></label>
    <label>類型<select id="pl-kind"><option value="">全部類型</option><option>攻擊</option><option>防禦</option><option>受擊</option><option>移動</option><option>切換</option><option>弓弩準備</option></select></label>
-   <label>進度<select id="pl-filter"><option value="">全部</option><option value="suggested">未標記・有新參考</option><option value="todo">★ 未選影片</option><option value="picked">★ 已選影片</option><option value="bone-todo">◆ 未選骨架</option><option value="bone-picked">◆ 已選骨架</option></select></label>
+   <label>進度<select id="pl-filter"><option value="">全部</option><option value="batch">未標記・法杖、霰彈槍與回力鏢</option><option value="suggested">未標記・有新參考</option><option value="partial">未標記・原局部參考與補片</option><option value="todo">★ 未選影片</option><option value="picked">★ 已選影片</option><option value="bone-todo">◆ 未選骨架</option><option value="bone-picked">◆ 已選骨架</option></select></label>
    <div class="pl-line"><small id="pl-count"></small><button id="pl-collapse" type="button">全部收合</button>${btn('save','save','匯出已選清單 JSON')}</div>
    <small id="pl-empty" hidden>找不到符合的動作</small><div id="pl-rows"></div>`;
   root.innerHTML=`
@@ -1603,7 +1610,9 @@ function createAnimationLab(){
   };
   for(const id of ['weapon','kind','search','filter'])el(id).oninput=()=>{
    list();if(browsing)return;
-   if(el('filter').value==='suggested'&&matches().length){choose(matches()[0]);reveal();return}
+   if(['suggested','partial','batch'].includes(el('filter').value)&&matches().length){
+    el('category').selectedIndex=0;choose(matches()[0]);reveal();return;
+   }
    const found=matches();
    if(found.length&&!found.includes(selected))choose(found[0]);
    if(found.length)reveal();
@@ -1644,15 +1653,31 @@ function createAnimationLab(){
    }
    else if(changed)choose(selected,active?.key);
   });
+  window.addEventListener('hashchange',()=>{
+   if(!reviewRoutes.has(location.hash)||!selected)return;
+   if(!open)document.getElementById('roomTab3')?.click();
+   if(browsing)filmPage(false);
+   for(const id of ['search','weapon','kind'])el(id).value='';
+   el('filter').value=reviewRoutes.get(location.hash);
+   el('filter').oninput();
+  });
   disable(true);
   Promise.all([fetch('/animation-sources.json').then(r=>r.json()),
    fetch('/local-youtube.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
    .then(([data,local])=>{library=data;localYouTube=local;
     for(const [key,[title,,,,,,meta]] of Object.entries(data)){
+     if(meta?.partialAction){
+      partialByAction.set(meta.partialAction,[{key,title,game:meta.game,reason:'僅局部 · '+meta.note}]);
+     }
      if(!meta?.reviewAction)continue;
      const list=reviewedByAction.get(meta.reviewAction)||[];
-     list.push({key,title,game:meta.game,reason:'道場單人 · 片段骨架 '+meta.coverage+'%'});
+     list.push({key,title,game:meta.game,reason:meta.axisLabel?'補片 · '+meta.note:'道場單人 · 片段骨架 '+meta.coverage+'%'});
      reviewedByAction.set(meta.reviewAction,list);
+     if(meta.reviewBatch==='staff-shotgun'){
+      const batch=batchByAction.get(meta.reviewAction)||[];
+      batch.push(list.at(-1));
+      batchByAction.set(meta.reviewAction,batch);
+     }
     }
     refresh()})
    .catch(()=>el('message').textContent='無法讀取候選清單');
@@ -1670,8 +1695,8 @@ function createAnimationLab(){
   w.replaceChildren(option('','全部武器'),...Array.from(new Set(rows.map(r=>r.weapon)),x=>option(x,x)));
   w.value=value;list();
   if(!selected){
-   if(location.hash==='#animation-lab/references'){
-    el('filter').value='suggested';list();
+   if(reviewRoutes.has(location.hash)){
+    el('filter').value=reviewRoutes.get(location.hash);list();
     const pending=matches();
     if(pending.length){choose(pending[0]);reveal();return}
     el('filter').value='';list();report('目前沒有待選的新參考');

@@ -1,0 +1,56 @@
+# Comparing three Astra character workflows with Cosmos
+
+Research review, 29 December 2026. This compares published workflows and source code with local production contracts. The figures below are the authors' observations. No external pipeline was run on a Cosmos character. For the working procedure use the [character skill](../../../.agents/skills/blender-anime-character/SKILL.md#visual-reference-checks) and its [sheet review](../../../.agents/skills/blender-anime-character/references/sheet-review.md).
+
+## What changes in production
+
+| Decision | Existing Cosmos practice | Finding and integration |
+|---|---|---|
+| Reference authority | [Independent art](static-fitting.md#independent-art) uses four approved directions, hashes and a fresh study. | Charakuru creates more views and banipest found an oblique with the wrong yaw. Record visible asymmetry and conflicting evidence. Inspect intermediate rendered views without promoting invented views to design references. |
+| Proportion checks | [Body and wardrobe](../../../.agents/skills/blender-anime-character/references/body-and-wardrobe.md) separates bare height and cranial height from costume volume. | Charakuru checks separate head and body previews before assembly. Compare isolated shapes and their assembled neck, collar, hair and shoulder relationships. Keep the physical scale. Separate inspection requires no mesh split. |
+| Face alignment | [Head controls](../../../.agents/skills/blender-anime-character/references/head-and-expressions.md) already use eye-to-chin alignment, uniform scale and fixed cameras. | Add signed left and right contour differences at repeatable heights. An anchor used for fitting cannot independently validate that same dimension. Keep a full-body comparison for scale. |
+| Silhouette | [Production](../../../.agents/skills/blender-anime-character/references/character-production.md) already compares matched views and a neighboring region. | Add optional registered masks per part and view. Separate missing pixels, excess and newly wrong pixels. Preserve visual evidence for eyes, interior seams, color and expression even at a perfect outer overlap. |
+| Eye shape | [Local face repairs](../../../.agents/skills/blender-anime-character/references/targeted-repairs.md#face) protect adjacent surface and morph data. | Use oblique iris curvature and eyelid occlusion to distinguish a surface problem from a projection or UV problem. Preserve front likeness when fixing the side. A new eye surface needs a separately justified topology change. |
+| Hair construction | [Independent locks](../../../.agents/skills/blender-anime-character/references/targeted-repairs.md#hair-and-insignia) already have roots, sections and tapered paths. | Borrow editable cross-sections where useful. Separate the outer mass from hidden root continuity and terminal branches. In a requested motion audit check a strip of tips as well as the root, especially across recovery. |
+| Garment or anatomy | [Fitting order](../../../.agents/skills/astra-fitting-audit/SKILL.md#clothing-review-order) prioritizes attachment, material response, surface and fidelity. | Use the Zenn occlusion test on the exact failing frame. Toggle the suspected layer before moving a chin or elbow. Check the underlying body, then the worn surface and finally the restored assembly. |
+| Rig and expression | [Sealed transfer](../../../.agents/skills/character-studio-batch/SKILL.md#seal-before-transfer) preserves the recipient. [Room controls](../../../.agents/skills/character-room-review/SKILL.md#expressions-and-social-layers) separate facial and body channels. | Trace each control to geometry, morph, texture or player code. Test intermediate strengths, mixtures and reset. Preserve existing IDs and valid concurrent channels. No replacement rig, required VRM conversion or fixed expression count. |
+| Export and playback | [The local Release check](release828.md#checked-scope) distinguishes replay parity from visual and engine acceptance. | Inspect the actual export independently of the preview. A pretty three.js face, a sampled step cycle or an exported VRM cannot establish combat, sustained live physics, or Unity parity. |
+| Revision history | [Compact review](../../../tools/acg-character/compact_review.py) binds evidence to assets. [Repair rules](../../../.agents/skills/blender-anime-character/references/quality-gate.md#repair-and-release) preserve defect IDs. | Carry one numbered finding from a marked view to the smallest change and its affected checks. Refresh matching technical evidence. Keep the existing review schema and adoption boundary. |
+
+## Zenn study by yy7613
+
+[Character modeling with GPT-6.3 Astra](https://zenn.dev/yy7613/articles/aa6c924fc8c88c), especially sections 3–6, 8 and 9. The wolf-eared guide is useful because the author documents several incorrect first diagnoses and shows repairs from multiple angles.
+
+- **Jaw.** Removing a fur collar revealed a hidden chin. The author then inspected horizontal sections through the cheek, mouth and chin. On a 1,024-pixel-wide reference, the largest reported absolute half-width difference across five heights fell from 6.86 to 0.60 px. The worst location moved from 95% to 85% of the eye-to-chin span. A single bottom measurement would miss it.
+- **Eye.** The iris bowed in profile. The author adjusted the eye surface independently, preserved the frontal appearance, and measured depth relative to a chord through the iris. That 3D measurement is distinct from a 2D mask. For a Cosmos profile, inspect the upper and lower lid, iris centerline and far-eye disappearance with the fringe hidden and restored. Only measure actual depth on the corresponding surface.
+- **Clothing and movement.** The rubbery elbow remained visible with the sleeve hidden. Correcting its support and weights addressed a different cause from the cape opening. For the hair test the author considered the terminal eighth of the lock, since a single endpoint misses adjacent tips. The reported 1,022 cape poses and 3,960 hair-test frames cover specific pairs on one character. Respect the project's [focused regression scope](../../../.agents/skills/gravity-drape-review/SKILL.md#focused-regression). Neither those counts nor the quoted clearances are release criteria.
+
+## banipest procedural chibi study
+
+[Author's comparison](https://banipest.com/posts/deepseek-chan-3d/ja/) and [repository snapshot](https://github.com/banipest/deepseek-chan-3d/tree/37f99bf16377a1a25cc6bcf35662be366e030a56). The author reports front, profile and rear silhouette IoU of 91.08%, 93.77% and 87.92%. Close-ups at 45° and 55° still exposed nose and eye discrepancies. The correction used larger face references and separate eye comparisons. The write-up describes the overlay iteration. The public repository does not provide a complete reproducible reference-to-score dataset.
+
+- [Geometry source](https://github.com/banipest/deepseek-chan-3d/blob/37f99bf16377a1a25cc6bcf35662be366e030a56/scripts/sculpt.py#L33-L68) builds quad grids over interpolated sections with separate depth and width. [Eye edits](https://github.com/banipest/deepseek-chan-3d/blob/37f99bf16377a1a25cc6bcf35662be366e030a56/scripts/eyes_shape.py#L10-L65) depend on particular groups and ring offsets. Reuse the idea of editable sections. Copying offsets or chibi proportions would break correspondence on other meshes.
+- [Motion checks](https://github.com/banipest/deepseek-chan-3d/blob/37f99bf16377a1a25cc6bcf35662be366e030a56/scripts/build_locomotion.py#L161-L198) sample evaluated vertices at half-frame intervals, assert closure and ground bounds and print hair stretch. They do not measure planted foot slip or dynamic cloth contact. Keep the Cosmos [playback and physics checks](../../../.agents/skills/character-playback-audit/SKILL.md).
+- The [builder](https://github.com/banipest/deepseek-chan-3d/blob/37f99bf16377a1a25cc6bcf35662be366e030a56/scripts/build_locomotion.py#L254-L260) embeds face images via extras. The [viewer](https://github.com/banipest/deepseek-chan-3d/blob/37f99bf16377a1a25cc6bcf35662be366e030a56/docs/app.js#L757-L760) swaps maps and suppresses blink and gaze during an emote. The [Amemori expression study](motion811.md#controls) has its own local layer behavior. Preserve the distinction between a viewer effect and portable controls.
+
+## Charakuru
+
+[Seven stages](https://github.com/nanocle/Charakuru/tree/a031cf8c5f4ff8823d84e3df6e768ed25d2fcf36) and [operator tutorial](https://github.com/nanocle/Charakuru/blob/a031cf8c5f4ff8823d84e3df6e768ed25d2fcf36/docs/tutorial.md). The kit uses Tripo and supports multiple agents. The review sequence transfers independently of the generator. The observations below come from the kit documentation. Its performance with Astra remains unmeasured here.
+
+| Charakuru decision | Cosmos equivalent |
+|---|---|
+| Source features | Coordinator records anchors and design cues from approved inputs. |
+| Eight generated head and body views | Check available approved directions and label inferred detail. Never fill missing evidence silently. |
+| Separate mesh candidates | Inspect wireframe, gaps and assembly. Limit retries to the affected component when possible. |
+| Head and body placement | Compare physical landmarks and dressed silhouettes separately. Reopen the assembled export. |
+| Rig and secondary movement | After sealing, test authorized derivatives on the local rig with the existing solver and natural range. |
+| Facial authoring | Map controls to owners and compare neutral, mixtures and transitions on the same full model. |
+| Motion and save | Verify the same candidate in model and room checks. Preserve the prior working build and keep selection explicit. |
+
+The [expression guide](https://github.com/nanocle/Charakuru/blob/a031cf8c5f4ff8823d84e3df6e768ed25d2fcf36/docs/expression-authoring.ja.md) distinguishes lids and lashes, upper and lower mouth rims and brows. The [integration notes](https://github.com/nanocle/Charakuru/blob/a031cf8c5f4ff8823d84e3df6e768ed25d2fcf36/docs/vrm-expression-integration.md) map 26 authored keys to 31 entries, including composites. They describe checks for stale source data and duplicate control ownership. In Cosmos a face-only edit should preserve speech, gaze and body time where independently authored. Check the actual active channels before changing any mixing rule.
+
+## Worked review cases
+
+- **Static submission with one profile.** Seal the delivered files. Review that profile and the approved oblique. Show the opposite render as an inference. Leave unmatched measurements open. Do not supply old renders to the artist or transfer a rig.
+- **Front improves but the jaw drifts.** The [synthetic regression test](../../../tools/acg-character/test_compare_sheet_masks.py) fixes five pixels and introduces two new ones. The affected row moves outward on image left and inward on image right, preserving its total width. Inspect the overlay, oblique depth and expression before making a decision. An unchanged width or higher IoU alone hides the shift.
+- **Blink works only in the room.** Reopen the matching GLB without the viewer. Identify the morph or shader binding and inspect automatic blink with a half smile and speech. Record a room-only result if the effect depends on the player. Do not claim engine parity.

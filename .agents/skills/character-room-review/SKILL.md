@@ -36,6 +36,17 @@ Check the [surface artwork](../blender-anime-character/references/targeted-repai
 - Click icons directly to append, including repeats. Keep presets, the horizontal icon queue, drag reorder, context-click removal, active highlight and scrolling. Test play, loop, pause, step, seek, replay, speed, edit during playback and restored preferences. Exercise whirlwind, wheel, thrust and [loadout changes](../equipped-motion-review/SKILL.md#prove-a-branch) through the live mixer.
 - Keep saved combos selectable across ports by stable clip IDs. Test save, reopen, focus refresh, delete, duplicate import and unavailable clips against a disposable database. Check [the loopback handler](../../../tools/room_combos.py) at `/__local_review__/combos`. A 404 or 501 uses per-origin storage. Reopening the old origin with a compatible server enables import. Serialize import and edits, remove local data only after success and verify from a second port. Never test deletes on user data.
 
+## Animation Lab
+
+Use the [19829 lab and test methods](../../../tools/character-room/animation-lab/README.md) for video selection and skeleton comparison. Keep the pinned Release separate. Verify which origin and browser profile hold the user's data before any fitting HTML change.
+
+1. Preserve the current `cosmos.animationLab.v3` state. Back up before migration. Merge missing v1/v2 marks even if v3 exists, once per recovery receipt. Keep current choices, existing ranges, skeleton variant, explicit exclusions and reclassifications. Never restore a deliberately removed choice on refresh. A new port, host spelling or headless profile cannot recover user storage by itself.
+2. Keep video and skeleton assignments independent. Reclassification removes the wrong association even from default candidates and persists its replacement. Allow multiple videos per action and distinct ranges for the same film on different actions. Only one marked video can be preferred for an action. A recommendation never sets a user mark.
+3. Preserve the vertical film list, synchronized film and orbitable skeleton, action icons on the right and full-width timeline with large handles below. Keep list and by-action modes. A click focuses a marked interval and a long press removes it. Keep camera reset, weapon and hand toggles close to the skeleton. Put infrequent settings in the menu.
+4. Run [disposable migration tests](../../../tools/character-room/animation-lab/test_marks.cjs) with `node --test tools/character-room/animation-lab/test_marks.cjs`. In a test profile verify trim, loop, reload, reclassification, preferred pick replacement and a second tab. Check the first real mount without modifying user choices. Verify listener ownership, active clients and dependencies before stopping superseded servers.
+
+For source review follow [combat reference checks](../../../docs/pipeline/characters/handoff-1230.md#combat-references).
+
 ## Combat repeats
 
 - For [828C](../../../docs/pipeline/characters/motion828.md), test repeat on by default, L, a single action, consecutive identical entries and an explicit start → loop → finish queue. Resolve aliases and active arm variants first. Different actions must keep their original branches. Disable repeat during the strike and switch during the return separately.
@@ -145,6 +156,8 @@ For a [cloth comparison](../gravity-drape-review/SKILL.md#softness-in-motion), p
 - For [shared Amemori cloth](../../../docs/pipeline/characters/shared-cloth.md), run `python -B tools/acg-character/resume_cloth312.py` before any launch. Its status report is read-only.
 
 ## Compare a revision
+
+Check effective defaults after each mount. An unset slot can inherit a preset. A remount can add a viewer-only clip. Compare the exported catalog independently. If one capture used the wrong outfit, preserve the failed trial and replace only that matched case after reproducing the same mount sequence and verifying role, pose, pack, palette and hashes. Check content width against the layout viewport separately from the requested window width.
 
 - For the [59–63 fitting series](../../../docs/pipeline/characters/fit63.md), validate archived evidence before live checks. A combined viewer may have different last-tested revisions per role. Record actual outfit maps, independent time samples and repeated holds. A pack removal is not a remount. Pair contact keys by mesh, side, action, phase and pack state before aggregating. Report new samples even when totals fall.
 - Syntax-check generated scripts and smoke-test each changed runtime branch. Verify catalog additions after asynchronous loads. Use UTF-8 for capture ledgers. Confirm a progress row, worker exit handling and alert delivery separately. A mocked notification only tests the handler.

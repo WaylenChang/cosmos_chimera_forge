@@ -1,6 +1,6 @@
 ---
 name: blender-anime-character
-description: Coordinate isolated character art, integrate sealed studies or build and review layered clothing, painted markings, modular hair, crown flow, buns and Blender characters for GLB and Unity.
+description: Coordinate isolated anime character art, compare Blender models with approved design sheets, integrate sealed studies and review faces, layered clothing, painted markings, modular hair, crown flow and buns for GLB and Unity.
 ---
 
 # Character workflow
@@ -9,7 +9,7 @@ description: Coordinate isolated character art, integrate sealed studies or buil
 
 Choose one path before inspecting assets. For a multi-role production queue the coordinator uses [character studio batch](../character-studio-batch/SKILL.md) separately from each artist.
 
-- **Independent study** — Follow [isolation and sealing](../../../docs/pipeline/characters/static-fitting.md#independent-art). Stop here for static art. Give the artist only the task and approved design sheets.
+- **Independent study** — Follow [isolation and sealing](../../../docs/pipeline/characters/static-fitting.md#independent-art). Give the artist only the task and approved design sheets. After sealing, the coordinator uses the [sheet review](references/sheet-review.md) against those sheets. Stop there for static art.
 - **Requested revision** — Resolve the requested feature per role in [MEMORY.md](../../../MEMORY.md). For latest work, check newer handoffs before using a Release. Separate the clothing source from a donor technique. Preserve its model, player corrections and controls outside the requested change. Verify its sources and rebuild unchanged in a fresh sibling before editing. Match the animated GLB and any generated player independently. Keep the reviewed version intact.
 - **Fitting prototype** — Use the [Astra audit](../astra-fitting-audit/SKILL.md) on sealed derivatives. Test each uncovered body before transferring techniques. Preserve design, scale and facial controls. Resolve the pose-specific control in [MEMORY.md](../../../MEMORY.md). Track the approved feature independently of the remaining silhouette and contacts.
 - **Existing production asset** — [Resolve matching Drive inputs](../../../docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Keep review inputs read-only. Use approved designs and specifications. Exclude key art and its derivatives.
@@ -30,6 +30,8 @@ Read only the references relevant to the change. Choose the implementation freel
 - Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For integrated playback use [room review](../character-room-review/SKILL.md).
 
 ## Visual reference checks
+
+For scoped modeling and revisions use the [sheet review](references/sheet-review.md) to identify protected features and choose the construction change. Lock each view before comparing, isolate the first mismatch and recheck adjacent features in the full assembly. Use [mask measurements](references/sheet-review.md#optional-mask-measurements) only for registered views. Keep expression and motion checks tied to the same [reopened candidate](references/sheet-review.md#repair-and-handoff).
 
 For [hair and insignia](references/targeted-repairs.md#hair-and-insignia), trace approved views first. Label inferred surfaces. Review silhouette, root flow and layer order before refining individual tips. Check both profiles and the exposed inner layer after every silhouette change. Use [room review](../character-room-review/SKILL.md#matched-hair-views) for repeat captures.
 
@@ -55,5 +57,7 @@ For loose items and fabric use [moving supports](../blender-game-motion-extended
 Use the [body policy](references/human-deformation.md#body-overlap) and [held-object rules](references/motion-source-coverage.md#held-objects-and-transitions) separately. Verify anatomy before rebaking clothing. For vigorous motion follow the [body self-contact checks](../blender-game-motion-extended/SKILL.md#body-self-contact) before judging cloth or props.
 
 ## Delivery
+
+For staged work apply the [revision order and registration checks](references/sheet-review.md#revision-order). For three retained versions, GLB optimization or cloud verification use [model delivery](../character-model-delivery/SKILL.md). Keep a report-only request separate from later edits.
 
 Check the reopened export at [full speed](references/motion-preview.md) and apply the [review gate](references/quality-gate.md). Report failures and gaps per character. Publish only when authorized.

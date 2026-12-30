@@ -6,6 +6,8 @@ The coordinator locates original front, three-quarter, side and back sheets thro
 
 Prioritize static fidelity. Inspect the face, expression, hair silhouette, garment construction, materials and accessories from multiple angles. Leave implementation choices open. Reopen the GLB, inspect geometry and record editable BLEND, GLB, beauty, detail and multi-angle outputs. Seal at least the BLEND, GLB and beauty image with SHA-256 before accessing the old version. Never overwrite a sealed study to rebuild it.
 
+Before assignment, the coordinator records identifying cues and uncertainties from the approved sheets in the review notes. After sealing, use the [sheet review](../../../.agents/skills/blender-anime-character/references/sheet-review.md) to compare this delivery with those sheets. Keep diagnostics outside the seal. Keep the research examples, tooling and measurements out of independent briefs. A static review grants no authority to open a previous version or begin rig transfer.
+
 When comparison is authorized, verify the adopted main GLB against its Drive pointer. Compare normalized full height, rest pose, camera, light and exposure. Separate studio effects from portable materials. Keep the comparison read-only. Record tradeoffs per character. A successful study alone cannot establish the cause of an improvement.
 
 ## Local studies

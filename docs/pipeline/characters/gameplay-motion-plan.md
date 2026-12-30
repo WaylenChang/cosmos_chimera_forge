@@ -6,6 +6,8 @@ After the December 28 cleanup, consult the [retained playback controls](release8
 
 Use the [equipped motion workflow](../../../.agents/skills/equipped-motion-review/SKILL.md) and [regressions, controls and next checks](equipped-lessons.md). Preserve source evidence and unresolved issues when changing the active room.
 
+For shared edits use [19857 tracks](shared-motion.md) → [19858 sole IK](shared-support.md) → [19859 horizontal support](stance-xz.md) → [19860 shape and 19861 recalibrated support](body-profile-1229.md). Apply [measured-body checks](../../../.agents/skills/blender-game-motion-extended/SKILL.md#measured-body-and-shoe-support) after each physical change. Both IK audits and the 19861 ground, contact and playback checks finished. All three roles missed sustained 30 FPS. Keep the [29-action unarmed baseline](duo1230.md#terminal-results) separate from combat and the [later art stages](../../../MEMORY.md#current-review).
+
 **Amemori 828C** · [Combat repeats](motion828.md) · [Room](http://127.0.0.1:19747/) · [827B control](motion827.md). Use this local sibling for combat loops. Preserve the authored strike and shared entries. Inspect dash contact at ticks 18–19, travelling wraps and projectile resets. The user selected [local Release 828C](release828.md). Keep 326 as rollback. Sustained playback, dressed contact, visual approval and Unity remain open.
 
 ### December 28 controls

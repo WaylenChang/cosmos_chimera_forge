@@ -72,6 +72,8 @@ Evaluate the current sleeve fit before the strap solve. A small load applied to 
 4. Move only equipment. Solve both rails over the interval between rows. Change probe direction at the rib turn. Blend around raised sleeves by arm reach. Carry piping by seam station, pads with straps and buckles rigidly. The [pressure study](../../../docs/pipeline/characters/strap60.md) moves clothing and is unsuitable for fixed outfits.
 5. Compare off/on/off/on at matched clocks. Require unchanged garment positions and bone matrices, then deterministic recovery and remount. Pair by slot, owner and side. Measure both edge gaps, section minima and triangle crossings separately. Inspect peaks and jumps through [continuous gait](../blender-game-motion-extended/SKILL.md#soft-attachments), bends and settling. Report new hits even when totals fall.
 
+For [moving strap probes](../../../docs/pipeline/characters/roen1230.md), cull only outside the finite ray segment. Rebuild conservative candidates on the current fitted triangles. Preserve hit ordering and the narrow-phase solve. Compare both edge traces and every strap and pad buffer across palettes. Inspect pockets, zipper, lining and printed overlays separately. On [puffed sleeves](../../../docs/pipeline/characters/yeh1230.md) distinguish the artwork subset from its support. Recheck exposed skin and both sides of the forearm after any compression.
+
 ## Free sleeves
 
 - Verify the [sleeve root](../gravity-drape-review/SKILL.md#sleeve-roots-and-turned-hems) against the actual moving shoulder cover. Check both sides at maximum flexion. Record the cover topology and stitch ownership before transferring a fit.

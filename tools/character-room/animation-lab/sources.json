@@ -1,4 +1,235 @@
 {
+ "takeTrap": [
+  "霰彈槍・踏入射位轉向擊發",
+  "https://www.youtube.com/watch?v=OwXHRkdDhG4&t=56s",
+  "https://www.youtube.com/watch?v=OwXHRkdDhG4",
+  100,
+  2.5,
+  0,
+  {
+   "game": "IPSC 英國賽",
+   "reviewAction": "chr_atk_ranged_cone",
+   "reviewRange": [
+    0,
+    2.5
+   ],
+   "sourceStart": 56.02,
+   "coverage": 100,
+   "note": "側拍全身，能看見抬槍、肩托與移步。門柱短暫遮住後腳。",
+   "axisLabel": "槍軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takePort": [
+  "霰彈槍・側身連續擊發",
+  "https://www.youtube.com/watch?v=S63eaKEbI0M&t=6s",
+  "https://www.youtube.com/watch?v=S63eaKEbI0M",
+  100,
+  2.833,
+  0,
+  {
+   "game": "IPSC 實拍",
+   "reviewAction": "chr_atk_ranged_cone",
+   "reviewRange": [
+    0,
+    2.833
+   ],
+   "sourceStart": 6.78,
+   "coverage": 100,
+   "note": "全身，射擊後有煙霧。逆光已提亮，手部輪廓偏暗。",
+   "axisLabel": "槍軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeShard": [
+  "雙手法杖・抬杖前射冰晶",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc&t=203s",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc",
+  100,
+  1.033,
+  0,
+  {
+   "game": "Skyrim 模組",
+   "reviewAction": "chr_atk_staff_2h_line",
+   "reviewRange": [
+    0,
+    1.033
+   ],
+   "sourceStart": 203.77,
+   "coverage": 100,
+   "note": "全身，雙手分握杖身後向前送出冰晶，出手時杖身有透視縮短。",
+   "axisLabel": "杖軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeBolt": [
+  "雙手法杖・轉身放電",
+  "https://www.youtube.com/watch?v=5n5KmS96c6E&t=16s",
+  "https://www.youtube.com/watch?v=5n5KmS96c6E",
+  95,
+  1.433,
+  0,
+  {
+   "game": "ESO",
+   "reviewAction": "chr_atk_staff_2h_line",
+   "reviewRange": [
+    0,
+    1.433
+   ],
+   "sourceStart": 16.18,
+   "coverage": 95,
+   "note": "放電時兩手分握可見。腳底、杖端偶爾出框，畫面下緣有遊戲介面，背景有敵人局部。",
+   "axisLabel": "杖軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeFrost": [
+  "雙手法杖・轉身橫揮冰弧",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc&t=204s",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc",
+  100,
+  1.0,
+  0,
+  {
+   "game": "Skyrim 模組",
+   "reviewAction": "chr_atk_staff_2h_cone",
+   "reviewRange": [
+    0,
+    1.0
+   ],
+   "sourceStart": 204.84,
+   "coverage": 100,
+   "note": "雙手帶杖橫揮，全身入鏡。可見扇形揮動軌跡與冰晶，無法確認命中範圍。",
+   "axisLabel": "杖軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeGuard": [
+  "雙手法杖・防守待機",
+  "https://www.youtube.com/watch?v=7q9uPKNClSE&t=139s",
+  "https://www.youtube.com/watch?v=7q9uPKNClSE",
+  100,
+  1.6,
+  0,
+  {
+   "game": "Simple Magic Staff",
+   "reviewAction": "chr_wpn_staff_2h_idle",
+   "reviewRange": [
+    0,
+    1.6
+   ],
+   "sourceStart": 139.94,
+   "coverage": 100,
+   "note": "全身正面，兩手在胸前交握。偏防守姿勢，邊緣偶有鄰近示範的杖尖。",
+   "axisLabel": "杖軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeSweep": [
+  "雙手法杖・轉身斜掃",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc&t=190s",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc",
+  83,
+  1.533,
+  0,
+  {
+   "game": "Skyrim 模組",
+   "reviewAction": "chr_atk_staff_2h_sweep",
+   "reviewRange": [
+    0,
+    1.533
+   ],
+   "sourceStart": 190.29,
+   "coverage": 83,
+   "note": "起手雙手分握，跨步迴轉後斜向下掃。低身時杖端短暫出框。",
+   "axisLabel": "杖軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeJump": [
+  "法杖・跳轉揮擊落地",
+  "https://www.youtube.com/watch?v=7q9uPKNClSE&t=80s",
+  "https://www.youtube.com/watch?v=7q9uPKNClSE",
+  100,
+  1.633,
+  0,
+  {
+   "game": "Simple Magic Staff",
+   "reviewAction": "chr_atk_staff_2h_jump",
+   "reviewRange": [
+    0,
+    1.633
+   ],
+   "sourceStart": 80.67,
+   "coverage": 100,
+   "note": "全身騰空、轉身與落地。單手揮杖，僅供跳轉節奏參考。上緣有其他示範的腳部。",
+   "axisLabel": "杖軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeSprint": [
+  "霰彈槍・低持槍跑位",
+  "https://www.youtube.com/watch?v=S63eaKEbI0M&t=4s",
+  "https://www.youtube.com/watch?v=S63eaKEbI0M",
+  93,
+  1.933,
+  2,
+  {
+   "game": "IPSC 實拍",
+   "reviewAction": "chr_adv_ranged_cone_run",
+   "reviewRange": [
+    0,
+    1.933
+   ],
+   "sourceStart": 4.9,
+   "coverage": 93,
+   "note": "持槍跑步轉場，收尾抬槍，沒有開火。部分步伐被立柱遮擋。",
+   "axisLabel": "槍軸",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeBoom": [
+  "回力鏢・助步側身投擲",
+  "https://www.youtube.com/watch?v=QCjLXID-QiA&t=7s",
+  "https://www.youtube.com/watch?v=QCjLXID-QiA",
+  100,
+  2.467,
+  0,
+  {
+   "game": "戶外實拍",
+   "reviewAction": "chr_atk_boomerang_throw",
+   "reviewRange": [
+    0,
+    2.467
+   ],
+   "sourceStart": 7.46,
+   "coverage": 100,
+   "note": "全身，右手持彎鏢，從助步到出手。只標出可辨識的鏢臂。",
+   "axisLabel": "鏢臂",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
+ "takeCatch": [
+  "回力鏢・伸手接回",
+  "https://www.youtube.com/watch?v=gKx_0ghNiFc&t=80s",
+  "https://www.youtube.com/watch?v=gKx_0ghNiFc",
+  100,
+  2.133,
+  0,
+  {
+   "game": "戶外實拍",
+   "reviewAction": "chr_atk_boomerang_catch",
+   "reviewRange": [
+    0,
+    2.133
+   ],
+   "sourceStart": 80.31,
+   "coverage": 100,
+   "note": "直幅全身。接觸瞬間鏢身太小，標出接住後可見的綠色鏢臂。",
+   "axisLabel": "鏢臂",
+   "reviewBatch": "staff-shotgun"
+  }
+ ],
  "e0": [
   "連續突刺",
   "https://gamewith.jp/eldenring/321284",
@@ -1633,6 +1864,306 @@
    ],
    "coverage": 91,
    "note": "甩動鏈條後向前投出並收回，未驗證左右手分工。"
+  }
+ ],
+ "refn135": [
+  "弓・平射放箭",
+  "https://gamewith.jp/eldenring/323887",
+  "https://img.gamewith.jp/common_movies/b4df6add78f63f5cefca8c0d5f86ee54.mp4",
+  66,
+  3.504,
+  0,
+  {
+   "game": "艾爾登法環",
+   "partialAction": "chr_atk_bow_line",
+   "reviewRange": [
+    0.45,
+    2.95
+   ],
+   "note": "弓身拉開後朝前方放箭，背面視角，披風遮手。"
+  }
+ ],
+ "refn136": [
+  "弓・高仰角曲射",
+  "https://gamewith.jp/eldenring/322931",
+  "https://img.gamewith.jp/common_movies/97727ee0be98df7c507698f0203e729a.mp4",
+  26,
+  14.848,
+  0,
+  {
+   "game": "艾爾登法環",
+   "partialAction": "chr_atk_bow_arc",
+   "reviewRange": [
+    2.25,
+    7.95
+   ],
+   "note": "下蹲後向上拉弓放箭，只參考仰射姿勢，非一般箭道。"
+  }
+ ],
+ "refn117": [
+  "法杖・橫向展開",
+  "https://gamewith.jp/eldenring/320727",
+  "https://img.gamewith.jp/common_movies/df51313ad4a35b62b1d257118d37a244.mp4",
+  42,
+  6.106,
+  0,
+  {
+   "game": "艾爾登法環",
+   "partialAction": "chr_atk_staff_2h_cone",
+   "reviewRange": [
+    1.4,
+    4.65
+   ],
+   "note": "橫揮法杖施放擴散弧光，僅參考施法方向，不符合雙手握持。"
+  }
+ ],
+ "refn118": [
+  "法杖・直線施放",
+  "https://gamewith.jp/eldenring/320733",
+  "https://img.gamewith.jp/common_movies/8e638f547bf0762cc5ae884dadd89c50.mp4",
+  59,
+  6.039,
+  0,
+  {
+   "game": "艾爾登法環",
+   "partialAction": "chr_atk_staff_2h_line",
+   "reviewRange": [
+    1.7,
+    4.65
+   ],
+   "note": "向前發射單發魔法，僅參考法杖方向，單手施法。"
+  }
+ ],
+ "refn141": [
+  "手槍・靶場射擊",
+  "https://gamewith.jp/biohazard-re4/article/show/393398",
+  "https://img.gamewith.jp/common_movies/d490e348eb9fa8d54a8687cd3e41843b.mp4",
+  1,
+  19.887,
+  0,
+  {
+   "game": "惡靈古堡 4",
+   "partialAction": "chr_atk_dagger_wand_1h_ranged",
+   "reviewRange": [
+    1,
+    5.6
+   ],
+   "note": "雙手托握手槍，僅參考槍口與後座，非單手持槍。"
+  }
+ ],
+ "refn142": [
+  "霰彈槍・靶場射擊",
+  "https://gamewith.jp/biohazard-re4/article/show/393398",
+  "https://img.gamewith.jp/common_movies/eb0a3a488d7987f80afe05d2fd6d855f.mp4",
+  0,
+  3.921,
+  0,
+  {
+   "game": "惡靈古堡 4",
+   "partialAction": "chr_atk_ranged_cone",
+   "reviewRange": [
+    0.1,
+    3.7
+   ],
+   "note": "肩射與後座，近距離面向多個靶位，腿部出框。"
+  }
+ ],
+ "refn144": [
+  "衝鋒槍・連續射擊",
+  "https://gamewith.jp/biohazard-re4/article/show/393398",
+  "https://img.gamewith.jp/common_movies/591c29a6245f153f9212b961f235ac9b.mp4",
+  0,
+  7.307,
+  0,
+  {
+   "game": "惡靈古堡 4",
+   "partialAction": "chr_atk_smg_2h_line",
+   "reviewRange": [
+    0.1,
+    3.6
+   ],
+   "note": "肩射連發，參考持握與後座，腿部出框。"
+  }
+ ],
+ "soloBow": [
+  "弓・站姿拉弓放箭",
+  "https://www.youtube.com/watch?v=0_6nmcIB-xI&t=71s",
+  "https://www.youtube.com/watch?v=0_6nmcIB-xI",
+  100,
+  2.633,
+  0,
+  {
+   "game": "Synty",
+   "reviewAction": "chr_atk_bow_line",
+   "reviewRange": [
+    0,
+    2.633
+   ],
+   "coverage": 100,
+   "sourceStart": 71.61,
+   "axisLabel": "弓軸",
+   "note": "全身。示範途中切換弓型，略向上瞄準。"
+  }
+ ],
+ "soloArc": [
+  "弓・踏步仰射",
+  "https://www.youtube.com/watch?v=0Vqzh5DBSKs&t=11s",
+  "https://www.youtube.com/watch?v=0Vqzh5DBSKs",
+  100,
+  3.4,
+  0,
+  {
+   "game": "戶外實拍",
+   "reviewAction": "chr_atk_bow_arc",
+   "reviewRange": [
+    0,
+    3.4
+   ],
+   "coverage": 100,
+   "sourceStart": 11.2,
+   "axisLabel": "弓軸",
+   "note": "全身單箭，參考仰角與放箭後的重心，沒有多箭齊發。"
+  }
+ ],
+ "soloStaff": [
+  "長杖・立杖向前發射",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc&t=186s",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc",
+  100,
+  2.0,
+  0,
+  {
+   "game": "Skyrim 模組",
+   "reviewAction": "chr_atk_staff_2h_line",
+   "reviewRange": [
+    0,
+    2.0
+   ],
+   "coverage": 100,
+   "sourceStart": 186.47,
+   "axisLabel": "杖軸",
+   "note": "全身，發射時有閃光，握杖接觸短暫遮擋，之後單手收杖。"
+  }
+ ],
+ "soloFan": [
+  "長杖・橫向揮出冰弧",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc&t=193s",
+  "https://www.youtube.com/watch?v=04tLDiZVhdc",
+  100,
+  1.967,
+  0,
+  {
+   "game": "Skyrim 模組",
+   "reviewAction": "chr_atk_staff_2h_cone",
+   "reviewRange": [
+    0,
+    1.967
+   ],
+   "coverage": 100,
+   "sourceStart": 193.77,
+   "axisLabel": "杖軸",
+   "note": "全身，參考橫向揮杖與弧光。雙手並非全程握杖，扇形範圍待核對。"
+  }
+ ],
+ "soloSmg": [
+  "衝鋒槍・站姿射擊四段",
+  "https://www.youtube.com/watch?v=1EeZJczRsMo&t=6s",
+  "https://www.youtube.com/watch?v=1EeZJczRsMo",
+  100,
+  7.1,
+  0,
+  {
+   "game": "Drum SMG",
+   "reviewAction": "chr_atk_smg_2h_line",
+   "reviewRange": [
+    0,
+    7.1
+   ],
+   "coverage": 100,
+   "sourceStart": 6.15,
+   "axisLabel": "槍軸",
+   "note": "正面偏側的四次射擊示範，鞋底貼下緣。非持續掃射。"
+  }
+ ],
+ "soloBlast": [
+  "雙管霰彈槍・抬槍擊發",
+  "https://www.youtube.com/watch?v=juCcrfZQS48&t=35s",
+  "https://www.youtube.com/watch?v=juCcrfZQS48",
+  100,
+  1.967,
+  0,
+  {
+   "game": "Fallout 4 模組",
+   "reviewAction": "chr_atk_ranged_cone",
+   "reviewRange": [
+    0,
+    1.967
+   ],
+   "coverage": 100,
+   "sourceStart": 35.85,
+   "axisLabel": "槍軸",
+   "note": "可見槍口煙霧和後座，下腿出框，沒有顯示彈著分布。"
+  }
+ ],
+ "soloShot": [
+  "霰彈槍・托槍轉向",
+  "https://www.youtube.com/watch?v=I9qZEtvYZkY&t=25s",
+  "https://www.youtube.com/watch?v=I9qZEtvYZkY",
+  100,
+  4.133,
+  0,
+  {
+   "game": "靶場實拍",
+   "reviewAction": "chr_atk_ranged_cone",
+   "reviewRange": [
+    0,
+    4.133
+   ],
+   "coverage": 100,
+   "sourceStart": 25.6,
+   "axisLabel": "槍軸",
+   "note": "補充持握及轉向，腳與槍口部分出框，這段沒有擊發。"
+  }
+ ],
+ "soloHip": [
+  "左輪・腰際快拔擊發",
+  "https://www.youtube.com/watch?v=VkmKJ-deFAY&t=10s",
+  "https://www.youtube.com/watch?v=VkmKJ-deFAY",
+  100,
+  1.767,
+  0,
+  {
+   "game": "靶場實拍",
+   "reviewAction": "chr_atk_dagger_wand_1h_ranged",
+   "reviewRange": [
+    0,
+    1.767
+   ],
+   "coverage": 100,
+   "sourceStart": 10.48,
+   "axisLabel": "槍軸",
+   "note": "全身，低解析度裁切放大。煙霧與雙手重疊，五指可信度低，槍軸請對照側拍。"
+  }
+ ],
+ "soloSide": [
+  "單手手槍・側面持握",
+  "https://www.youtube.com/watch?v=9M72U49rA8A&t=365s",
+  "https://www.youtube.com/watch?v=9M72U49rA8A",
+  66,
+  2.5,
+  0,
+  {
+   "game": "靶場實拍",
+   "reviewAction": "chr_atk_dagger_wand_1h_ranged",
+   "reviewRange": [
+    0,
+    2.5
+   ],
+   "coverage": 66,
+   "sourceStart": 365.1,
+   "axisLabel": "槍軸",
+   "note": "補充單手持握與槍軸，沒有擊發，下身出框，僅有 2D。",
+   "videoOnly": true
   }
  ]
 }
