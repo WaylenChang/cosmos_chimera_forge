@@ -348,3 +348,9 @@ body.pose-active #lab:after{content:'雨森澄葉　/　828C';color:#a7e6d6;font
 @media(max-width:760px){#pl-top{flex-wrap:wrap}#pl-tags{font-size:12px}#poseLab #pl-filmSearch{padding:5px}}
 #poseLab #pl-pair.partialOnly>div:last-child{display:none}
 #poseLab #pl-pair.partialOnly{grid-template-columns:1fr;width:min(100%,calc((100cqh - 36px) * var(--ratio)))}
+
+#pl-order{display:flex;gap:4px;flex-wrap:wrap}
+#poseLab #pl-sort{min-width:0;flex:1 1 78px;width:auto;padding:5px 3px;border:1px solid #426473;border-radius:6px;color:white;background:#122937}
+#poseLab #pl-direction{flex:1 0 56px;width:auto;padding:5px 3px;white-space:nowrap;font-size:12px}
+#pl-orderHint{font-size:11px;color:#b2cbd3;line-height:1.35}
+#pl-filmList span[data-detail]:not([data-detail=""])::after{content:attr(data-detail);display:block;font-size:11px;opacity:.83;margin-top:3px}

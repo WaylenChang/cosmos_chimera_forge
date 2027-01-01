@@ -1,6 +1,6 @@
 ---
 name: blender-anime-character
-description: Coordinate isolated anime character art, compare Blender models with approved design sheets, integrate sealed studies and review faces, layered clothing, painted markings, modular hair, crown flow and buns for GLB and Unity.
+description: Coordinate isolated anime character art, choose the next untouched garment across revisions, compare Blender models with approved design sheets, integrate sealed studies and review faces, layered clothing, painted markings, modular hair, crown flow and buns for GLB and Unity.
 ---
 
 # Character workflow
@@ -13,6 +13,17 @@ Choose one path before inspecting assets. For a multi-role production queue the 
 - **Requested revision** — Resolve the requested feature per role in [MEMORY.md](../../../MEMORY.md). For latest work, check newer handoffs before using a Release. Separate the clothing source from a donor technique. Preserve its model, player corrections and controls outside the requested change. Verify its sources and rebuild unchanged in a fresh sibling before editing. Match the animated GLB and any generated player independently. Keep the reviewed version intact.
 - **Fitting prototype** — Use the [Astra audit](../astra-fitting-audit/SKILL.md) on sealed derivatives. Test each uncovered body before transferring techniques. Preserve design, scale and facial controls. Resolve the pose-specific control in [MEMORY.md](../../../MEMORY.md). Track the approved feature independently of the remaining silhouette and contacts.
 - **Existing production asset** — [Resolve matching Drive inputs](../../../docs/pipeline/characters/motion-lessons.md#restore-the-right-inputs). Keep review inputs read-only. Use approved designs and specifications. Exclude key art and its derivatives.
+
+## Choose the next part
+
+1. Separate planning, review and editing. A question about the next stage calls for a recommendation. A named target or repeat from a named base takes priority. Identify the source, visual references, motion baseline and Release independently. Record the parent and SHA-256 for each trial. A higher number, port or timestamp establishes no inheritance.
+2. For an open next step, list completed subjects across branches and what the chosen model actually contains. Treat a bow and its loose tails as one ornament. Keep already reviewed components, unfinished refinements and known contact issues out of the untouched list. A sibling result is a separate option for integration. Do not silently import it.
+3. Choose the largest visible, unreviewed clothing discrepancy supported by the sheets. Preserve completed areas. If none remains, report gaps and distinguish a revisit, integration and full-body review. For [Amemori](../../../docs/pipeline/characters/amemori-portrait-abc.md) consult the study index first.
+4. Start with the uncovered body. [Expose the garment](../astra-fitting-audit/SKILL.md#piece-ownership-and-construction), verify the isolated target is still present, then compare worn, remounted and default views. For a whole-body request review every layer before selecting a change. Record the actual change and residuals against the parent.
+
+## Controlled modeling trials
+
+For a requested [A/B/C portrait study](references/sheet-review.md#controlled-modeling-trials), freeze one control, compare Blender Python, C++ and topology-first builds in order, then review reopened exports independently. Preserve revision scope, protected features and the published selection.
 
 ## Surface artwork
 

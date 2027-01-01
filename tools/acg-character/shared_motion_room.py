@@ -11,7 +11,7 @@ from urllib.request import urlopen
 
 import numpy as np
 
-import amemori_release as release
+import amemori_release828 as release
 import duo1230 as duo
 from human_deformation import read
 from motion429_rig import OUT, require

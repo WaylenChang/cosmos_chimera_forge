@@ -1,15 +1,16 @@
-"""Serve a separate review room with the selected 828C player and a fourth tab."""
+"""Serve the C150 fitting room with AG-03 and the 828C combat player."""
 import json
+import os
 import shutil
 import re
 from urllib.parse import urlsplit
 
-import amemori_release as release
+import amemori_release828 as release
 from stage_astra22 import room
 from verify_fit63 import ROOT
 
 PORT = 19829
-STAGE = release.BASE / 'animation-lab-828C'
+STAGE = release.BASE / 'lab-c150-ag03'
 LAB = ROOT / 'tools/character-room/animation-lab'
 CACHE = ROOT / '.local/pose-lab'
 
@@ -59,13 +60,17 @@ def controls():
    }
   }""",
         "const direction={left:": "const direction={front:'向上撈擊',left:",
-        'const mainTabs=[': """const animationLab=createAnimationLab();
- const mainTabs=[""",
+        'const mainTabs=[': (LAB/'duel.js').read_text(encoding='utf8') + '''
+ const duel=createDuel();
+ const animationLab=createAnimationLab();
+ const mainTabs=[''',
         ' ];\n const sheets815': """  ['動畫測試實驗室','M9 3h6 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3 M8 14h8 M11 17h1'],
+  ['對戰演練','M3 3l4 1 13 14-2 2L4 7z M21 3l-4 1-5 5 3 3 5-5z M9 12l-6 6 2 2 6-6 M14 19l5-5 M5 14l5 5'],
  ];
  const sheets815""",
         'function activate(index){': '''function activate(index){
-  animationLab.toggle(index===3,panels[3]);''',
+  animationLab.toggle(index===3,panels[3]);
+  duel(index);''',
         '  populateSequence(choices,available);': '''  populateSequence(choices,available);
   const combat=[];
   for(const [id,item] of choices){
@@ -100,6 +105,8 @@ def serve():
     sources = json.loads((LAB/'sources.json').read_bytes())
     youtube = {'yt_'+vid for vid in re.findall(r"link\('([a-zA-Z0-9_-]{11})", (LAB/'matches.js').read_text(encoding='utf8'))}
     with room(STAGE) as server:
+        from c150_lab import mount
+        mount(server.room_overrides, LAB, ROOT)
         # A cold room opens several scripts on concurrent browser connections.
         server.socket.listen(64)
         class Lab(server.RequestHandlerClass):
@@ -114,6 +121,26 @@ def serve():
                     self.send_response(302)
                     self.send_header('Location',release.ENTRY + {'lab':'#animation-lab','wheel':'#animation-lab/chr_atk_dual_flurry'}.get(urlsplit(self.path).query,''))
                     self.end_headers()
+                    return
+                if path == '/film-dates.json':
+                    dates = {}
+                    for key in set(sources) | youtube:
+                        try:
+                            info = (CACHE / (key + '.mp4')).stat()
+                        except FileNotFoundError:
+                            continue
+                        created = getattr(info, 'st_birthtime', None)
+                        if created is None and os.name == 'nt':
+                            created = info.st_ctime
+                        if created is not None:
+                            dates[key] = round(created * 1000)
+                    payload = json.dumps(dates).encode()
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Length', str(len(payload)))
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    self.wfile.write(payload)
                     return
                 if path == '/local-youtube.json':
                     index = CACHE/'youtube'/'ready.json'

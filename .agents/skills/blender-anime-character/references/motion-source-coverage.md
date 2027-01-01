@@ -4,6 +4,41 @@
 
 When full-body human reconstruction or isolation is required, follow [input isolation](full-body-mocap.md). Use [shared retargeting](mocap-retarget.md) only for approved sources. For new actions see [performance](motion-and-clearance.md). For repairs identify missing, frozen or mistimed regions and protect unrelated curves, endpoints and events.
 
+For new gameplay motion, including armed and unarmed combat, build a playable prototype with Method A before refining it with Method B. Work per action, loadout, side and entry variant. Preserve existing approved takes outside the request. These stages are independent of the [Animation Lab](../../character-room-review/SKILL.md#animation-lab) pose estimation methods A–F. Respect explicit source requests, saved ranges, exclusions and preferred videos without changing user marks. A preferred reference can guide intent even when it fails the extraction checks.
+
+### Method A prototype
+
+Use the first suitable source below for each take. Check the actual action, grip, direction, support and phase coverage. Continue down the list for uncovered actions or phases and document any joins. Keep real operation references for noncombat tools.
+
+1. **Open-source motion pack.** Check existing libraries and published packs. Verify the clip and its license for the intended use. Apply matching skeletal tracks directly, retargeting as needed. Skip video reconstruction for those tracks.
+2. **Virtual mocap actor video.** Find an isolated actor performing the move with the correct prop and grip. Convert the qualifying take to a time-aligned 3D skeleton.
+3. **Gameplay video.** If no suitable actor take exists, find a clean gameplay performance and use the same 3D reconstruction checks. Prefer a clear training area, restrained effects and a stable camera. For otherwise comparable project references prefer Zelda, Genshin Impact, Monster Hunter, then Diablo IV.
+
+**Video eligibility.** For both video sources, review the actual continuous interval from entry through recovery, including fast turns, jumps and landings. The same performer must stay fully in frame from head to both feet throughout. Prefer unobstructed hands and weapon travel. Reject extraction if a cut, camera change, monster, effect, HUD or other obstruction prevents reading the support, grip, strike or recovery. Normal self-occlusion is acceptable only while the action remains legible. A thumbnail, title or tracker score cannot qualify a take. Route complex footage to [actor prompts](#missing-sources-and-actor-prompts) when no clean source qualifies.
+
+For video, check actor identity and left/right labels against consecutive frames. Keep reference-only footage and research tracks separate from production assets. Recover timed 3D joints, separate camera movement from root travel, stabilize bone lengths and support contacts, and solve local rotations on the target rig. Reproject over the footage and inspect the 3D result from another angle. Label estimated depth, fingers, weapon orientation and hidden joints. Keep unresolvable phases open. Preserve source, license, timestamps, camera, facing, target, contacts, occlusions and reconstruction provenance in the [source mapping](#source-mapping) and review notes.
+
+**Ready for B.** Pin the source and save a separate replayable A take on the intended skeleton with the correct loadout. Check [retargeting](../../blender-game-motion-extended/SKILL.md#retargeting-evidence) and play through entry, support changes, contact or release, follow-through and recovery at 1×. Require a readable action without tracking swaps, broken grips or missing phases. Reuse a verified A take when available. A proposed source, 2D overlay or prompt leaves the prototype pending.
+
+### Missing sources and actor prompts
+
+After checking all three sources, list every unresolved action or phase, even if the rest of a combo is covered. Keep a partial take in A. Continue to B independently for complete takes.
+
+| Action ID, loadout, side, entry | Missing phase | Pack, actor and gameplay sources checked and rejection reasons | Viewed clip and time range | Next step or prompt ID |
+|---|---|---|---|---|
+
+For each gap with complex gameplay footage, watch the exact segment at normal speed and step through the action. Record timestamped observations separately from inferred choices and unreadable moments. Distinguish character travel from camera motion and hitstop from physical deceleration. Supply a complete, copy-ready **virtual mocap actor video generation prompt** for that move. Replace each bracket with specific cues from the sequence. If a monster hides the plant, for example, cite the last visible step and next visible stance, then label the proposed supporting foot as inferred in the notes. If no footage can be viewed, list the gap and needed view without claiming observations or inventing a source-based prompt.
+
+> Film one original virtual mocap performer in fitted, contrasting clothing on a plain, evenly lit floor. Use one locked [side or three-quarter view chosen for this motion] shot at real speed for [duration]. Keep the head, hands, both feet, floor contacts and entire [plain prop with dimensions] inside the frame with margin throughout. Begin in [facing, stance, lead foot, hand positions and grip]. At [times], [describe weight transfer, steps, pelvis and chest rotation, elbow direction and wrist roll]. Drive [working edge, tip or limb] along [path, direction, height and acceleration] through [imaginary target and contact beat]. [Specify each follow-up, support change, braking, landing and recovery with timing]. Finish in [stable exit pose]. Keep the same anatomy, prop length and grip except for [intentional releases or slides]. No enemies, VFX, trails, interface, camera moves, cuts, speed ramps or freeze frames.
+
+Adapt the brief to the action and omit irrelevant prop cues. Return the text with the gap list. Screen any generated video again under Method A as a synthetic actor take. Close the gap only when a qualifying source produces a usable prototype.
+
+### Method B refinement
+
+Use short reviewed reference clips and key-pose sketches to direct edits to a copy of A. Map beats to the action clock. Refine stance, anticipation, weight transfer, acceleration, contact, follow-through and recovery with editable controls and curves. Use FK for arcs and IK for planted feet and constrained grips. Check the weapon path, working face, peak speed and elbow direction between keys. Keep game hitstop, effects and camera motion separate from the physical take.
+
+Compare the reference, A and B at matched phases and at 1×. For combat, test the [equipped action](../../blender-game-motion-extended/SKILL.md#equipped-action-review) from its actual entry, repeated, chained and interrupted. Where gameplay is available, check input buffering, cancel windows, swept hits, misses, blocks, hit reactions and return to control. Report measured changes, remaining defects and untested gameplay separately. Keep A available for comparison.
+
 <a id="&#20358;&#28304;&#34920;"></a>
 ## Source mapping
 

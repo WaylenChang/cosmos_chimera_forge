@@ -31,6 +31,13 @@ A character can be a reference for one feature and a failure case for another. D
 5. Trace runtime lookups before dropping overlays. Retire projection and collision passes specific to removed art. Reassign any support anchor to the surviving part and test secondary motion. Remap both wardrobe mesh indices, preserve node and joint IDs, and repack only referenced binary data. Compare indices, positions, normals, weights, morphs and clip inputs and outputs.
 6. Reopen the matching room. Check seams and both faces at rest, during raised arms and settling. Switch styles, remove the pack and restore defaults. Verify actual maps and visible pieces. Separate sampled views, matched replay, performance and adoption. See [Amemori 326](../../../../docs/pipeline/characters/paint326.md) for the failed and corrected passes.
 
+### Protect the moving surface
+
+- Trace the selected node, primitive, palette binding and generated returns. A copied lapel name can belong to an untextured return. Split mirrored UVs for asymmetric folds. Use narrow charts for edge strips. Reserve padding at gameplay resolution and test triangle footprints across seams, hidden returns and the reverse.
+- If one rear triangle steals the print, split just its UV corner. Compare ordered face corners, positions, weights, morphs, normals and posed seams, allowing intentional UV duplication. Check for double drawing or orphaned anchors when retiring raised flat art. Count remaining and retired contacts separately.
+- Keep normals at roots, inner walls and folded returns anchored to their source. Bound local rotation and check winding and shading under motion. Inspect both palms, thumb openings, straps and the accessory side after remount.
+- On Blender reimport, prefix material names with source indices. Verify bindings, actual packed image data and per-corner UVs. Only accept importer numeric suffixes after confirming the indexed source. Check the reopened editable scene separately from runtime-generated parts and actions.
+
 ## Garment contact
 
 - Trace intersections back to the body triangle in bind space. A skirt hit may be a fingertip. A shoulder hit may come from a closed cap. Inspect the posed section before expanding a whole garment.

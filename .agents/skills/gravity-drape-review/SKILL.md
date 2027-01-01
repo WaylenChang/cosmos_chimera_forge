@@ -24,6 +24,10 @@ description: Diagnose garment motion across actions, including sleeve rotation, 
 3. Compare each cut, wall and pose. Record added and removed contact identities by limb and cloth triangle on matching topology. Report newly affected pieces and the worst increases even when totals fall. Match dressed fixed and moving views using [room capture checks](../character-room-review/SKILL.md#bounded-captures-and-cleanup).
 4. Distinguish sample improvements, persistent defects and untested motion. A sparse one-shot replay cannot certify continuous clearance, natural swing, wrap, remount or real-time performance. Keep promotion gates separate.
 
+For a material-only pass, check [body coverage](../astra-fitting-audit/SKILL.md#complete-skin) first. Compare actual skinned positions, connectivity, support, body and garment membership and player hashes across all measured ticks. Sort surfaces by stable owner and primitive ID before hashing. Material load order can change traversal. Preserve ordered corners within each surface. A shared digest on reduced skin proves parity only there. Keep direct switches separate from blends and time the live player independently.
+
+When a sleeve tab appears only on straight binding, trace construction before modifying the solver. Inspect the first stretched interval, stitch spacing, reach and fall before the fold is built. Preserve existing turned tape, both joins and opening rows. Test both arms through lift, crouch jump, reversal and recovery. Reject any local increase even if other pairs clear.
+
 ### Fast turns and resets
 
 At a reported snap, replay from entry and log per-tick seam displacement, support rotations, reset reason, velocity history and worker completion on both sides. Distinguish a real seek or remount from fast continuous travel. In [808B](../../../docs/pipeline/characters/motion808.md) a forward flip crossed the teleport threshold every loop. Compare the unaffected wall, strain and contact before and after a substep change. Preserve history through genuine continuous motion. A reset fix alone cannot establish smooth playback.

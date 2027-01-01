@@ -145,6 +145,12 @@ For a [cloth comparison](../gravity-drape-review/SKILL.md#softness-in-motion), p
 - Resolve report scripts from the repository or script location before launching a watchdog. A wrong parent directory can fail after a successful capture. Check the worker, timeout, status log and failure notification path. If only reporting failed, verify existing inputs and rerun just that stage. Derive draw changes from mounted geometry per clip before revising an assertion. See [423 recovery](../../../docs/pipeline/characters/cloth423.md#completed-review-of-c4bfafe9). Preserve the failure and recovery records.
 - For [Amemori 91–92](../../../docs/pipeline/characters/silk92.md#reproduction) check both pairs offline before live replay. Contact subsets overlap the raw counts. Preserve original ordered rows and reject stale control copies.
 
+### Recover an interrupted sequence
+
+- On a shader or mount failure keep the failed attempt, verify the dedicated session, WebGL context, served hashes and actual loaded role. Release only verified stale automation targets. Serialize heavy captures and Blender work under memory pressure. Retrieve images in smaller batches before changing sampling or resolution.
+- Keep the deterministic tick loop synchronous. Queue hashes and drain them after the sequence. An asynchronous pause can let the room advance or switch clips. Check active clip, prop, phase, scale, equipment and joints at each tick.
+- Before combining partial runs, verify matching controls, player, probe, action plan and complete raw rows. Repeat a complete adjacent action and compare the overlap exactly. Deduplicate by action, visit, outfit and tick. Reconstruct history from entry for any stateful transition. Rerun from the last reproducible boundary on drift. Preserve alerts, label uncertain causes and count repeats outside the comparison.
+
 ### Bounded captures and cleanup
 
 - For [focused cloth review](../gravity-drape-review/SKILL.md#focused-regression), match the clip ID, zero-based step, time, outfit and player receipt. Keep the fixed camera and add a tracked view when the subject leaves frame. Label the anchor. An attached panel can move relative to the body. Historical quarter-clip sheets are context only unless steps match.

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>骨架演練室 · COSMOS</title><link rel="icon" href="data:,"><link rel="stylesheet" href="stage.css"></head>
+<body>
+<header><div class="brand"><i>◈</i> 骨架演練室</div><nav id="modes"><button data-mode="duel" class="on">雙人攻防</button><button data-mode="single">武器分解</button><button data-mode="library" hidden>全身動作</button><button data-mode="video" hidden>動捕對照</button></nav><a href="http://127.0.0.1:19829/?lab" target="_blank" rel="noopener">原動作室 ↗</a></header>
+<section class="options">
+<label id="revision">版本<select id="ver"><option>A</option></select></label>
+<label class="green" id="who">攻方<select id="one"></select></label>
+<button id="swap" title="攻守交換" aria-label="攻守交換">⇄</button>
+<label class="orange" id="opponent">守方<select id="two"></select></label>
+<label id="tactic">應對<select id="policy"><option value="mixed">先擋後閃</option><option value="manual">手動防守</option><option value="steady">連續格擋</option><option value="counter">彈反再擋</option><option value="roll">後翻拉開</option><option value="open">不防守</option></select></label>
+<label id="space">間距<select id="gap"><option value="0">建議距離</option><option value="-.25">貼近 0.25 m</option><option value=".45">拉開 0.45 m</option><option value="1.2">拉開 1.2 m</option></select></label>
+<label id="when">反應<select id="offset"><option value="0">正常</option><option value="-.22">提前 220 ms</option><option value=".42">延遲 420 ms</option><option value=".8">延遲 800 ms</option></select></label>
+<label id="boxing" hidden>拳法<select id="punch"><option value="base">橫掃與衝刺</option><option value="cc0">CC0 刺拳與直拳</option></select></label>
+<div id="manual" hidden><button data-press="block" title="格擋（J）">J</button><button data-press="parry" title="彈反（K）">K</button><button data-press="evade" title="閃避（L）">L</button></div>
+<label id="pick" hidden>動作<select id="take"></select></label>
+</section>
+<main id="floor"><video id="film" muted playsinline preload="auto" hidden></video><div id="view"></div>
+<div id="top"><div><span id="left"></span><span id="right"></span></div><output id="outcome"></output></div>
+<div id="alert" hidden></div>
+<aside><button id="overlay" hidden title="疊合原片與假人（V）" aria-label="疊合原片與假人">◫</button><button id="bones" title="疊加骨架（B）" aria-label="疊加骨架"><svg width="19" height="20" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="10" cy="4" r="2.2"/><path d="M10 6v7M2 7l8 2 8-2M5 20l5-7 5 7"/></svg></button><button id="trace" title="顯示工作端軌跡" aria-label="工作端軌跡">⌁</button><button id="home" title="重置視角（雙擊）" aria-label="重置視角">⌂</button><a id="download" title="下載目前左方假人 GLB" aria-label="下載假人" download>⤓</a></aside>
+<div id="readout"><div id="note"></div><div id="meter"></div></div></main>
+<footer><div id="ruler"></div><input id="slider" type="range" min="0" max="1" value="0" step="0.001" aria-label="拖曳播放時間"><div class="controls"><button id="reset" title="回到起點（Home）">↤</button><button id="prev" title="上一格（←）">◂│</button><button id="play" title="播放或暫停（空白鍵）">▶</button><button id="next" title="下一格（→）">│▸</button><button id="loop" class="on" title="循環播放">↻</button><select id="rate" aria-label="播放速度"><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.5×</option></select><output id="clock"></output><a id="report" href="#report" hidden>影片複核與補拍 ↗</a><a href="/status" target="_blank">作業紀錄 ↗</a></div></footer>
+<dialog id="results">
+<div class="row"><h2>影片複核與補拍</h2><button id="dismiss" title="關閉">×</button></div>
+<div class="row"><input id="find" type="search" placeholder="搜尋武器、動作或片號"><select id="filter"><option value="gap">待補拍</option><option value="weak">低覆蓋</option><option value="use">連續 1 秒</option><option value="all">全部素材</option></select><a href="/review.json" download>JSON ⤓</a></div>
+<p id="count"></p><p>清楚區間來自 2D 頭部與四肢信心值及邊界初篩，時間相對於本機片段。每段仍須確認主角、道具和收勢。提示詞是重新設計的 4 秒演練，未觀測的動作依合理站姿補足。</p><section id="cards"></section>
+</dialog><script src="three.js"></script><script src="loader.js"></script><script src="exchange.js"></script><script src="stage.js"></script></body></html>

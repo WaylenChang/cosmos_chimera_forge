@@ -20,21 +20,27 @@ def instant(value):
     return time
 
 
-def messages(path, since):
+def messages(path, since, boundaries=False, through=None):
     with path.open(encoding="utf-8") as log:
         for line in log:
             event = json.loads(line)
-            if instant(event["timestamp"]) <= since:
+            when = instant(event["timestamp"])
+            if when <= since or (through is not None and when > through):
                 continue
             item = event.get("payload", {})
             if not isinstance(item, dict):
                 continue
+            if boundaries and event["type"] == "event_msg" and item.get("type") == "task_complete":
+                yield "completed", event["timestamp"], str(item.get("turn_id") or "")
             if event["type"] == "event_msg" and item.get("type") == "turn_aborted":
                 yield "interruption", event["timestamp"], ""
             if event["type"] != "response_item" or item.get("type") != "message":
                 continue
             body = "".join(c.get("text", "") for c in item["content"]).strip()
             if item.get("role") == "user":
+                if " ".join(body.split()) == ('<codex_internal_context source="user_goal"> '
+                                              'User cleared the goal. </codex_internal_context>'):
+                    continue
                 if body.startswith(("# AGENTS.md instructions", "<environment_context>",
                                     "<turn_aborted>", "<subagent_notification>",
                                     "Side conversation boundary.", '<codex_internal_context source="goal">')):
@@ -47,7 +53,7 @@ def messages(path, since):
             yield kind, event["timestamp"], body
 
 
-def inventory(home, root, since, excerpts):
+def inventory(home, root, since, excerpts, boundaries=False, through=None):
     db = home / "state_5.sqlite"
     trouble = 0
     counts = Counter()
@@ -68,7 +74,7 @@ def inventory(home, root, since, excerpts):
                 header = json.loads(next(log, "{}"))
             if header.get("type") != "session_meta" or header["payload"].get("id") != ident:
                 raise ValueError("Rollout identity mismatch")
-            events = list(messages(path, since))
+            events = list(messages(path, since, boundaries, through))
         except (OSError, ValueError, KeyError) as exc:
             print(ident, exc, file=sys.stderr)
             trouble += 1
@@ -78,8 +84,10 @@ def inventory(home, root, since, excerpts):
         counts[source] += 1
         print(ident, source, "archived" if archived else "current", events[-1][1],
               dict(Counter(kind for kind, _, _ in events)))
-        if excerpts:
-            for kind, when, body in events:
+        for kind, when, body in events:
+            if kind == "completed":
+                print(" ", when, kind, body)
+            elif excerpts:
                 print(" ", when, kind, " ".join(body.split())[:excerpts])
     print("Threads with activity", dict(counts), "unreadable", trouble)
     return int(trouble > 0 or not rows)
@@ -89,7 +97,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", type=instant, required=True, help="Previous task completion in ISO 8601")
     parser.add_argument("--excerpts", type=int, default=0, help="Show up to N characters per request or answer")
+    parser.add_argument("--boundaries", action="store_true", help="Include task completion times and turn IDs")
+    parser.add_argument("--through", type=instant, help="Inclusive cutoff for a reproducible review window")
     args = parser.parse_args()
+    if args.through is not None and args.through <= args.since:
+        parser.error("--through must be later than --since")
     if args.excerpts < 0:
         parser.error("Excerpt length must be nonnegative")
-    sys.exit(inventory(Path.home() / ".codex", ROOT, args.since, args.excerpts))
+    sys.exit(inventory(Path.home() / ".codex", ROOT, args.since, args.excerpts, args.boundaries, args.through))

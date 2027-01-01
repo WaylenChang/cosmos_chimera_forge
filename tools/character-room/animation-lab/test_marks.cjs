@@ -74,3 +74,32 @@ test('Failure to save a backup preserves the current data', () => {
   assert.deepEqual(JSON.parse(rows.get(key)), current);
   assert.equal(db.getItem(key + '.recovery1'), null);
 });
+
+test('film order keeps unknown dates behind dated picks and ahead of unmarked films', () => {
+  const fragment = code.slice(code.indexOf(' const filmNames='), code.indexOf(' let descending=false;'));
+  const compare = vm.runInNewContext(fragment + '\ncompareFilms');
+  const rows = [
+    {original:0, name:'Clip 10', count:0},
+    {original:1, name:'Clip 2', count:1},
+    {original:2, name:'Clip 3', count:1, marked:10},
+    {original:3, name:'Clip 4', count:1, marked:20}
+  ];
+  const order = (key, reverse) => [...rows].sort((a,b)=>compare(a,b,key,reverse)).map(r=>r.original);
+  assert.deepEqual(order('marked',true),[3,2,1,0]);
+  assert.deepEqual(order('marked',false),[2,3,1,0]);
+  assert.deepEqual(order('name',false),[1,2,3,0]);
+  assert.deepEqual(order('count',true),[1,2,3,0]);
+  assert.deepEqual(order('original',true),[3,2,1,0]);
+});
+
+test('cropped footage stays in storage but is hidden from video and skeleton choices', () => {
+  const fixture = { swing: [{key:'e14',super:true,cutIn:1,cutOut:2},{key:'nio38'}] };
+  const api = vm.runInNewContext(code.replace(hook,
+    'picks=fixture;bones={swing:fixture.swing[0]};return {visiblePicks,visibleRig,snapshot};\n'+hook)
+    +'\ncreateAnimationLab()', {document,fixture});
+  assert.equal(api.visiblePicks('swing').length,1);
+  assert.equal(api.visiblePicks('swing')[0].key,'nio38');
+  assert.equal(api.visibleRig('swing'),undefined);
+  assert.equal(api.snapshot().videos.swing[0].super,true);
+  assert.equal(api.snapshot().skeletons.swing.cutOut,2);
+});

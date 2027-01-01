@@ -2,11 +2,13 @@
 
 [Open Release](http://127.0.0.1:19828/) · [Study](motion828.md) · [Rollback 326](release326.md) · [Roen and Yeh 63c](fit63.md)
 
+[C150](release-C150.md) superseded this selection for fitting on 2027-01-01. Keep 828C for combat and rollback.
+
 On December 28 the user selected the latest Amemori version. The newest verified local room was motion828c on 19747. This selection applies to Amemori in the local viewer. Preserve game assets, external pointers and saves.
 
 ## Recovery
 
-Run `python -B tools/acg-character/amemori_release.py --live` from the repository root. Use `--stage` to restore the missing release-828C directory from motion828c and `--serve` to start the loopback room when 19828 is free. The [manifest](../../../tools/acg-character/amemori-release.json) pins source bytes, generated labels and runner, and the controls after HTTP revision substitution. The original and Release share immutable assets. Always copy into an independent file before editing a shared input.
+Run `python -B tools/acg-character/amemori_release828.py --live` from the repository root. Use `--stage` to restore the missing release-828C directory from motion828c and `--serve` to start the loopback room when 19828 is free. The [manifest](../../../tools/acg-character/amemori-release828.json) pins source bytes, generated labels and runner, and the controls after HTTP revision substitution. The original and Release share immutable assets. Always copy into an independent file before editing a shared input.
 
 ## Checked scope
 

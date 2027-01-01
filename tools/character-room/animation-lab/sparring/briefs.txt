@@ -1,0 +1,116 @@
+e3|greatsword|Dip the blade past the rear hip, step and tuck into a forward turning hop. Drop the tip vertically as the front knee absorbs the landing.
+e6|sword|Lower into a runner's stance, drive past the target with a compact diagonal cut and brake with two staggered steps.
+e9|sword|Turn the chest into a rising cut, plant the crossing step, then unwind through a broad return sweep at shoulder height.
+e10|claw|Compress both knees, bound forward with spread hands and rake down diagonally. Catch the weight on the front leg.
+e11|spear|Carry the shaft by its balance point, draw the throwing elbow back and release over the lead foot. Let the empty palm cross the body.
+e14|spear|Move the tip outside the right knee. Pivot through a flat waist-high sweep and let the rear foot pass before the return.
+e16|sword|Plant a short step and draw the point through a rising circle. Finish with the wrist above the temple and settle the rear heel.
+e17|sword|Raise the hilt across the sternum, trace a small arc above the shoulder, pause, then step through and lower the point.
+e18|greatsword|Raise both hands past one temple, pause overhead and drive a high diagonal swing across the opposite knee.
+e19|staff|Present the shaft in front, roll it through one frontal circle about the grip, brake with the forearm and regrip below the shoulder.
+e23|fist|Slip in, close one fist near the ribs, rotate the pelvis into a short body punch and pull straight back to chin guard.
+e27|shield|Keep the shield face square while taking three compact accelerating steps. Sink onto the front leg and press outward through the shoulder.
+e29|shield|Load the shield by the sternum, drive its upper rim forward over one short step, then retract under the chin.
+e31|banner|Sweep the pole from the right hip into a steep overhead diagonal, spread the hands to arrest its weight and lower it upright.
+e32|sword|Lift one knee, pivot into two crossing cuts during a shallow bound, touch down and finish with a separate level sweep.
+e34|spear|Draw the spear upright beside the chest, lift the butt from the floor, plant it on the front step and hold before release.
+e35|disc|Turn the shoulder away with the disc at the rear hip, step across and release on a level backhand arc. Show the empty hand braking.
+e38|fist|Drop the pelvis and pull both elbows back against the ribs. Brace for an imaginary chest impact, hold the ground and exhale.
+m56_0|greatsword|Reach back with the right hand and bring the blunt blade forward over the shoulder. Catch the lower grip and cut down on the first step.
+m56_2|greatsword|Raise the blade across the chest at a steep diagonal. Brace the flat, flex both knees on impact and let the elbows rebound.
+m56_7|greatsword|Set feet wide, sink into a long hold with the hilt above the rear shoulder, unwind through an overhead chop and let the tip stop low.
+m56_8|greatsword|Keep the tip trailing. Step in low, fold the leading elbow and bump forward with the shoulder, then recoil into a two-hand guard.
+m56_10|greatsword|Lower the tip outside the forward shin, lean back slightly then extend the legs and lift diagonally against an imaginary incoming blow.
+m56_12|greatsword|Make a short initial chop, shift across the lead foot and wheel the blade over the back for a second heavier overhead drop. Show both stops.
+m57_6|sheath|Settle over bent knees, hold the sheath still at the left hip and draw with a short horizontal cut as the right foot advances.
+m57_12|sword|Open the front toe and turn hips, torso and arm in order. Complete one broad level circle and brake with a trailing step.
+m57_15|sword|Slide one long step forward from low guard, sweep diagonally across the ribs and bring the rear foot in under the hips.
+m57_23|sword|Start below the left hip, turn the waist and cut upward toward the opposite shoulder. Keep the lead knee flexed.
+m58_1|shield|Show a compact forward guard, load the lead foot and spring back one stance length, landing rear foot first with the shield still forward.
+m58_3|shield|Meet the implied contact with a short shield rotation, redirect outside, and immediately step into one low diagonal sword counter.
+m58_4|shield|Sink low, slide forward with the shield angled out, then drive the opposite blade across waist height as the feet gather.
+m58_7|shield|Lead with the shield and take a short lunge. Extend the sword along a straight rib-high line and draw back with a bent elbow.
+m58_8|shield|Spring off both feet, tuck the rear knee and bring the shield face down first. Absorb landing through hips and both knees.
+m58_10|shield|Cut across at waist level, pivot through a return cut and close with one turning slash, keeping the shield tight to the ribs.
+m58_13|shield|Step and cut diagonally, reverse at lower height, then present the shield again. Keep distinct elbow stops between strokes.
+m59_2|dual|Split stance. Alternate three short diagonals in place, then open the crossed wrists into an outward finish.
+m59_3|dual|Advance in two quick half steps while alternating low and high cuts, then cross both blades in front and open into guard.
+m59_4|dual|Shift low to one side, skate a short distance diagonally off the line and replant without crossing the blades.
+m59_5|dual|Draw elbows close, press forward through paired short stabs then switch lead foot and finish with a downward crossing cut.
+m59_6|dual|Compress into a short forward jump. Tuck knees during a turning cross-cut, open both arms to stop rotation and land on staggered feet.
+m59_9|dual|Lead with a right diagonal, return with the left, step across for a low double sweep and let the blades separate.
+m59_11|dual|Start in a low straddle on a plain short platform. Push off, turn the torso once, draw both arms through alternating arcs and land clear of the platform.
+m60_4|hammer|Trail the head near the floor, dip the hips, then extend the knees to lead the head upward in front of the shoulder.
+m60_5|hammer|Deliver three descending hammer beats, allowing two small recoil lifts. The final beat has a longer lift and deeper knee flexion.
+m60_7|hammer|Keep the head cocked behind the shoulder while taking a lateral shuffle. Load the outside leg, stop, then swing through the new line.
+m60_8|hammer|Sink and hold the hammer low. Roll it behind the shoulder and rotate the whole body into a delayed heavy downward blow.
+m63_0|lance|Set the shield to the front, rest the shaft beside its rim, lower the hips under one recoil and reset the point.
+m63_8|lance|Make three distinct chest-high thrusts from behind the shield. Draw the elbow back between beats and advance half a foot on the last.
+m63_9|lance|Run three short steps behind the point. Plant the outer foot and turn through a half circle before checking the shaft at chest height.
+m63_10|lance|Receive pressure on the shield, let the front knee yield, then extend the lance straight from the rear hip before pulling it back.
+m63_13|lance|Lift the point above shoulder level for one upward thrust, retract and pivot into a low horizontal sweep.
+m64_2|lance|Bring the shaft nearly vertical beside the shield, make a visible grip reset with the lower hand, then tilt back into guard.
+m64_6|lance|Stop the point at chest height, hold a beat under tension, then show one short recoil along the shaft with a firm planted stance.
+m64_7|lance|Set a wide braced stance with the shaft horizontal. Pause, then let a larger recoil move the hips and rear foot back as a unit.
+m65_5|axe|Let the heavy head sink to the outside ankle, turn from the hips and lift the edge through a broad upward diagonal.
+m65_10|axe|Take two accelerating steps with the head trailing, plant wide and swing forward across the waist, braking with the rear hand.
+m65_14|axe|Rotate into a shoulder-high diagonal, follow the head through a low figure eight and step through a heavier final sweep.
+m67_7|staff|Carry the pole crosswise, take a shallow jump and rotate it around the shoulder line while the knees tuck. Open out into a stable landing.
+m67_16|staff|Raise the pole while springing from the lead foot. Guide the tip down and forward, then land with both elbows flexing.
+m68_0|bow|Set the lead foot, lift the bow from the hip, draw to the cheek, hold, release at eye level and let the drawing elbow travel back.
+m68_4|bow|Start at half draw. Make a compact second pull while sinking, open the string hand sharply and keep the bow arm still for one beat.
+m68_6|bow|Take a light lateral hop, turn the chest toward the original aim line in the air, mime release and land with the bow still presented.
+m68_7|bow|Draw from a wide stance and elevate the entire shoulder line into an upward arc. Release above eye height and hold the bow angle briefly.
+m68_8|bow|Lower one knee near the ground, lean into a long draw at a low angle, hold, then let the rear elbow travel backward on release.
+m68_11|bow|Maintain the bow arm through a side step, plant the outside foot and release immediately as the rear heel settles.
+m69_1|carbine|Show a single recoil, move one stance width sideways under the prop and re-establish the original shoulder line.
+m69_7|carbine|Mime a short impulse, follow the target with a small torso turn, then repeat with one checking step forward.
+m69_9|carbine|Keep a low stance, mime two quick pulses and a later follow-up while the forward elbow tracks across the body.
+m69_10|carbine|Show three compact recoil pulses, step diagonally and catch the weight on the outside leg without dropping the prop.
+m69_12|carbine|Lower the prop across the chest, crouch, tap the floor with the free hand to place an imaginary marker and step clear.
+m70_1|heavy|Brace the prop from below and show a sustained sequence of small shoulder pulses, then gradually settle under its weight.
+m70_5|heavy|Rotate the wide prop across the front as a shield. Let the weight push both elbows inward, lower the center and recover.
+m70_9|heavy|Hold the prop high for one beat against an approaching imaginary target. Recoil through the rear hip and step back once.
+m70_10|heavy|Turn slightly across the target line, show one abrupt impulse, a long settle and a return of the forward elbow to the ribs.
+m70_11|heavy|Raise the front end above horizontal, rock into one delayed pulse and lower the prop slowly as the bent knees extend.
+nio8|dual|Leap forward with knees folded, turn across the center line and alternate a high diagonal and a low sweeping cut on landing.
+nio26|chain|Let the soft cord make one outward wheel, step across and follow with a separate hook-hand sweep. Arrest the cord outside the feet.
+nio30|claw|Draw one hand up past the cheek, turn off the front foot into a rising circular rake and return both fists to chest level.
+nio32|claw|Drive three compact alternating forearm strikes while advancing. Pull the shoulders back between contacts and finish with a longer step.
+nio41|dual|Compress on the front foot and rise into a turning double slash with forearms crossing. Open to check the landing.
+helm|dual|Take one running step and a low jump. Raise both hands and slice down together, landing in a split stance with elbows bent.
+dd11|bow|Hold a compact draw, rotate the bow slightly outward at the wrist and mime one broad release with no actual arrows.
+dd12|bow|Load the front foot, bound slightly backward, hold the imaginary target line and mime release before landing rear foot first.
+zb1|shield|Keep the shield close until one short outward forearm deflection. Shift weight forward, stop the rim sharply, and return to center.
+rise4|dual|Leap into an upward crossing cut, tuck and turn through a descending pair of cuts, then absorb the landing in a staggered stance.
+rise6|dual|Sweep both arms up from low guard on a small forward jump. Separate the wrists near the apex and land with the knees soft.
+now5|dual|Lift from a deep dip, turn the chest over the hips with each arm tracing its own arc. Descend with a low outward finish.
+night1|sword|Receive a high incoming line on an oblique blade. Roll the wrists outward in a short deflection and bring the tip back between the shoulders.
+refn135|bow|Raise smoothly into a horizontal draw, hold the string hand at the cheek, release and keep the front elbow level through the follow-through.
+refn136|bow|Start low, step out, aim diagonally upward and separate the hands. Release overhead and let the shoulders descend naturally.
+refn117|staff|Turn the shaft from near vertical to horizontal across the chest. Widen the stance and open the arms into a long sideward presentation.
+refn118|staff|Raise the shaft beside the shoulder, move one foot forward and guide the working tip straight out. Hold, then draw it back upright.
+refn141|pistol|Bring both hands together in front of the chest. Extend the foam prop, show one small wrist pulse and lower it before stepping back.
+refn142|carbine|Raise the prop from low carry, make a pronounced shoulder recoil, then let the knees compress and settle before returning to low carry.
+refn144|carbine|Keep the elbows tucked and show several small rapid upper-body pulses, then pause and reset the forearms at chest height.
+soloSide|pistol|Start in profile with the free arm clear. Extend the right arm, keep the elbow soft through a small wrist pulse, then return to the hip.
+soloBow|bow|Keep the same bow throughout. Lift, draw the rear elbow to shoulder level, release on a horizontal line, hold briefly and lower to the hip.
+soloSmg|carbine|Show four separate short recoil groups from a standing stance. Include a small weight reset between groups and finish with the prop lowered.
+soloBlast|carbine|Lift from low carry to shoulder height. Mime one strong recoil through the torso, let the rear foot accept the weight and lower again.
+soloShot|carbine|Keep both hands on the prop. Pivot through a quarter turn with a short checking step, settle, show one recoil and recover.
+takeSweep|staff|Turn from the waist, step outward and sweep the staff diagonally past the opposite knee. Let both elbows brake the shaft before standing upright.
+takeBolt|staff|Pivot through a quarter turn, raise the tip past the face, extend the front elbow, then lower to guard after a measured stop.
+takeFrost|staff|Uncoil from a loaded stance into a waist-high outward sweep, lift the far end to shoulder height, and draw it upright again.
+takeSprint|carbine|Carry low across the chest for three clear strides. Brake on staggered feet, raise the prop and settle without another step.
+takeShard|staff|Lift the tip above the shoulder, step forward and extend the shaft toward a single point before the supporting arm pulls it back.
+soloStaff|staff|Set the butt just ahead of the foot, rotate the shaft forward into one short straight presentation and return to upright.
+soloFan|staff|Open the chest into a broad horizontal staff sweep, brake at shoulder height and recover with the leading hand held steady.
+takeCatch|disc|Track a soft disc overhead, take a gathering step, spring lightly and extend the right hand fully overhead. Close at the apex, bend the elbow on descent, land and show the disc at waist height.
+takePort|carbine|Enter in a crouch with one forward step. Keep the support hand visibly under the front of the prop through two shoulder impulses and finish with the prop lowered.
+takeTrap|carbine|Take a lateral entry step, pivot to present the prop, hold both hands apart, mime one shoulder impulse and exit diagonally.
+takeGuard|staff|Cross the forearms at the sternum with the tip above the left shoulder. Hold a wide offset stance with one small weight shift before uncrossing.
+takeJump|staff|Load the front leg and spring into a turn. Lift one knee, open the arms near the apex, sweep the staff down and land in a deep split stance.
+soloArc|bow|Step out of profile into a wide stance, leave both feet planted as the bow rises and the rear elbow draws back, then mime release and lower the bow.
+takeBoom|disc|Take a short approach, rotate the shoulders away from the travel line, cock the disc beside the ear, step through release and let the back foot swing through.
+soloHip|pistol|From a still wide stance, raise the right hand only to the belt line and mime a single small recoil. Show the hand returning to the hip.
+

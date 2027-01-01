@@ -19,6 +19,10 @@ GUIDES = ("AGENTS.md", "MEMORY.md", "docs/pipeline/characters/gameplay-motion-pl
           "docs/pipeline/characters/equipped-lessons.md",
           "docs/pipeline/characters/studio-1228.md",
           "docs/pipeline/characters/handoff-1230.md",
+          "docs/pipeline/characters/handoff-1231.md",
+          "docs/pipeline/characters/amemori-portrait-abc.md",
+          "docs/pipeline/characters/static-fitting.md",
+          ".agents/skills/blender-anime-character/references/targeted-repairs.md",
           "docs/pipeline/characters/cast-1230.md",
           ".agents/skills/blender-anime-character/references/sheet-review.md",
           ".agents/skills/equipped-motion-review/references/weapon-actions.md")

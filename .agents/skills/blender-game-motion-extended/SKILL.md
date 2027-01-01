@@ -1,6 +1,6 @@
 ---
 name: blender-game-motion-extended
-description: Plan and verify playable character animation for social interactions, life skills, traversal and combat. Trace Unity clip selection, retargeting, body self-contact, tool use, interrupted transitions and fixed-step secondary motion for cloth and accessories.
+description: Source, prototype, refine and verify playable character animation for social interactions, life skills, traversal and combat. Trace Unity clip selection, retargeting, body self-contact, tool use, interrupted transitions and fixed-step secondary motion for cloth and accessories.
 ---
 
 # Game motion
@@ -15,6 +15,10 @@ For AGC or ACG playable characters, open the [gameplay motion plan](../../../doc
 - Assign one owner for world travel and heading, each occupied hand, held object and irreversible result. Use a masked gesture only when the underlying stance remains compatible. Reserve full-body motion for weight transfer. Apply reach and gaze corrections from the evaluated pose and release them on interruption.
 - For a new take, check [source mapping](../blender-anime-character/references/motion-source-coverage.md#source-mapping) and compare the reference, baseline and trial at preparation, contact, follow-through and recovery. Use frame-specific notes from actual play. Test both sides of the event, repeat input and interrupt the return. A preview or helper metric alone cannot establish game acceptance.
 - Record evidence and the next bounded task in the [handoff](../../../docs/pipeline/characters/gameplay-motion-plan.md#handoff). Keep planning, local experiments, game integration and adoption separate.
+
+### Source and refine a take
+
+For new or rebuilt actions follow the [motion source workflow](../blender-anime-character/references/motion-source-coverage.md#choose-inputs). In Method A use a matching open-source clip directly. If unavailable, reconstruct a 3D skeleton from full-body virtual mocap actor video, then from full-body gameplay only if needed. For gaps, [list missing takes and write actor prompts](../blender-anime-character/references/motion-source-coverage.md#missing-sources-and-actor-prompts) from reviewed complex footage. Start [Method B](../blender-anime-character/references/motion-source-coverage.md#method-b-refinement) only on a verified prototype. Preserve the A take and compare timing, contacts and control transitions after refinement.
 
 ## Biomechanics
 

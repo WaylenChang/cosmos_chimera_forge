@@ -1,6 +1,6 @@
 ---
 name: character-studio-batch
-description: Coordinate multi-character Blender studies, prevent duplicate assignments, verify sealed art and fitted rigs, or recover a stopped production queue. For coordinators only.
+description: Coordinate multi-character Blender studies, prevent duplicate assignments, audit batch quality and skill adherence, verify sealed art and fitted rigs, or recover a stopped production queue. For coordinators only.
 ---
 
 # Character studio batch
@@ -16,6 +16,12 @@ Resolve the cycle in [MEMORY.md](../../../MEMORY.md). A status request, quota ch
 2. Under a shared lock recheck the stop condition and claim one role. Publish a short status note in the role folder with owner, start time, current stage and eventual delivery links. Keep it outside the sealed art. A duplicate receipt counts once. Conflicting receipts or active owners need investigation.
 3. For authorized parallel work isolate artists by role. Send only the task and approved sheets under [independent art](../../../docs/pipeline/characters/static-fitting.md#independent-art). Keep donor files and earlier results with the coordinator. Give each worker one role. Separate the queue, watchdog and alerts from the artist.
 4. Display per-worker events, role progress, latest renders, original views, errors and last update. Check disconnected and stale views, role changes and duplicate claims. Test progress and failure notification before handing off long jobs. Background CLI workers may be absent from the chat agent list.
+
+## Initial quality and retrospective audits
+
+- In the independent brief request visible milestones using only approved art. Establish the face and expression front first, then oblique and profile, hair volume including the rear, uncovered proportions, garment layers and complete silhouette. Retain stage views. Inspect identity and construction before decoration. Keep previous models, research recipes, measurements and donor references outside the artist context.
+- Record requested expression channels and motions for each role and stage. On sealed exports inspect actual independently working controls, clip coverage, deformation and surface response. A shared blink does not satisfy separate eye controls. Count downstream rig integration separately from initial art. Keep static-only work static.
+- Reconstruct the effective brief and skill text at execution time, including uncommitted revisions where evidenced. Separate availability, assignment, confirmed reads, observed execution and verified output. Treat missing logs as unknown. Match source hashes and role IDs before comparing repairs. Separate new builds, repairs, leads and unassigned roles. Limit aesthetic conclusions to inspected examples. See the [batch review](../../../docs/pipeline/characters/handoff-1231.md#batch-quality).
 
 ## Choose the delivery
 

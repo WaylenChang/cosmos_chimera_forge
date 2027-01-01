@@ -1,6 +1,6 @@
 # Animation test laboratory
 
-Run `python -B tools/acg-character/animation_lab.py` from the repository root. The sibling server binds to loopback on port 19829. Open [the laboratory](http://127.0.0.1:19829/?lab) or [dual flurry](http://127.0.0.1:19829/?wheel). The original 828C room on 19828 remains pinned. The lab needs the local Release and room dependencies listed in [release828](../../../docs/pipeline/characters/release828.md).
+Run `python -B tools/acg-character/animation_lab.py` from the repository root. Use C150 with AG-03 as the base for subsequent Amemori fitting work. Keep the original loopback origin on port 19829. The launcher requires both local Releases, the verified AG-03 R1 Micro archive at `.local/ag03lab/gear.zip` and `.local/ag03lab/package/meshopt_decoder.js`. It rebuilds the derived actor if missing. Preserve the pose cache and browser selections. The sleeve texture uses the C150 artwork and equipment alignment remains provisional. Open [the laboratory](http://127.0.0.1:19829/?lab) or [dual flurry](http://127.0.0.1:19829/?wheel). The original 828C room on 19828 remains pinned. The lab needs the local Release and room dependencies listed in [release828](../../../docs/pipeline/characters/release828.md).
 
 ## Compact action icons
 
@@ -125,3 +125,11 @@ The local packer in `colab/pack.py` writes `.local/pose-lab/Wheel3D.ipynb` and `
 * SAM 3D Body uses the DINOv3 checkpoint and MHR on reviewed, roll-corrected crops. The runner restores the camera axes and exports relative wrist chains. These 3D values and projected bounds are model estimates. Neither model identifies weapons or shields.
 * The model buttons stay disabled until import. Use the Colab GPU row on any study clip in the 19829 room. The JSON is checked for the source digest, exact timestamps, pinned revision, topology and coordinate ranges. The browser stores the results locally at that origin. These structural checks do not authenticate the producer or measure accuracy. Keep the original JSON.
 * Run `node tools/character-room/animation-lab/colab/check_import.cjs` for isolated format tests. Do not count a notebook build, offline clip decode or test fixture as a GPU result.
+
+## Duel practice
+
+Open the crossed-swords tab or [start a duel](http://127.0.0.1:19829/character-skill-demo.html?character=chr_protagonist_amemori_sumiha&version=local:chr_protagonist_amemori_sumiha:astra_fit&gait=atk_sword_2h_sweep_r#duel). The room composes `duel.js` into its staged controls. Rebuild the stage after source changes. Both fighters use independent clones and mixers of the mounted rig with AG-03 sword and shield. The tinted opponent closes distance and alternates attack timing. Fixed timing and stationary practice are available in the mode selector.
+
+Move with WASD and chain J, J, J, K. Space rolls backward or along the movement input. L opens a 220 ms parry. A successful parry allows a J counter for 950 ms. P starts or pauses, R resets and Escape returns. Range, lateral separation and simulation time determine impacts at 120 Hz. Blade trails follow the hand pose. The duel does not validate mesh contact, cloth simulation or production combat balance.
+
+Run `node --test tools/character-room/animation-lab/test_duel.cjs tools/character-room/animation-lab/test_marks.cjs` for regression coverage.

@@ -8,7 +8,7 @@ function createAnimationLab(){
  let rows=[],selected,active,ui,video,track,open=false,epoch=0,zoom=1,dx=0,dy=0;
  let cutIn=0,cutOut=0,movieURL,library={},picks={},noteTimer,callback;
  let bones={},classes={videos:{},skeletons:{}};
- let localYouTube={};
+ let localYouTube={},filmDates={};
  const stateKey='cosmos.animationLab.v3';
  let browsing=false,currentFilm,films;
  function recoverMarks(db){
@@ -63,7 +63,7 @@ function createAnimationLab(){
  }
  function toggleVideo(row,film,range={}){
   const next={...picks},key=film.key,remove=picked(row.id,key);
-  setVideo(next,row.id,key,remove?null:{action:row.name,weapon:row.weapon,key,title:film.title,source:sourceURL(key),cutIn:0,cutOut:0,time:0,...range});
+  setVideo(next,row.id,key,remove?null:{markedAt:Date.now(),action:row.name,weapon:row.weapon,key,title:film.title,source:sourceURL(key),cutIn:0,cutOut:0,time:0,...range});
   const classification={...classes,videos:{...classes.videos}};
   if(!remove)classification.videos[row.id]={...classes.videos[row.id],[key]:{title:film.title}};
   try{localStorage.setItem(stateKey,JSON.stringify(snapshot(next,bones,classification)))}
@@ -75,8 +75,17 @@ function createAnimationLab(){
  function snapshot(videos=picks,skeletons=bones,classification=classes){
   return {schema:3,videos,skeletons,classification};
  }
+ // Reviewed framing exclusions. Keep the original records intact for export and recovery.
+ const croppedFilms=new Set([
+  'refn141','refn142','refn144','soloBlast','soloShot','soloSide',
+  'refn135','refn136','dd11','e7','e14','e31','e34','e35',
+  '@Vn1T2kBkMuI','@kCmtSWA6ARM','@qtJqRAqmZTs'
+ ]);
+ const fullBody=key=>!croppedFilms.has(key);
+ const visiblePicks=id=>(picks[id]||[]).filter(c=>fullBody(c.key));
+ const visibleRig=id=>fullBody(bones[id]?.key)?bones[id]:undefined;
  function allowed(rig,key){
-  return !!key&&!(rig&&(library[key]?.[6]?.partialAction||library[key]?.[6]?.videoOnly))&&!(rig&&key.startsWith('@')&&!localYouTube[key])&&classes[rig?'skeletons':'videos'][selected.id]?.[key]!==false;
+  return !!key&&fullBody(key)&&!(rig&&(library[key]?.[6]?.partialAction||library[key]?.[6]?.videoOnly))&&!(rig&&key.startsWith('@')&&!localYouTube[key])&&classes[rig?'skeletons':'videos'][selected.id]?.[key]!==false;
  }
  const storage='cosmos.animationLab.v1';
  const extras={weapons:false,hands:true};
@@ -117,8 +126,8 @@ function createAnimationLab(){
  const reviewedByAction=new Map(),partialByAction=new Map(),batchByAction=new Map();
  const reviewRoutes=new Map([['#animation-lab/references','suggested'],['#animation-lab/partial','partial'],['#animation-lab/staff-shotgun','batch']]);
  function suggestions(id,index=reviewedByAction){
-  if(picks[id]?.length)return [];
-  return (index.get(id)||[]).filter(item=>classes.videos[id]?.[item.key]!==false);
+  if(visiblePicks(id).length)return [];
+  return (index.get(id)||[]).filter(item=>fullBody(item.key)&&classes.videos[id]?.[item.key]!==false);
  }
  function links(row){
   const {refs,extra}=motionReferences(row);
@@ -142,8 +151,8 @@ function createAnimationLab(){
   catch{report('無法儲存，請匯出清單保留本次選擇')}
  }
  function progress(){
-  const total=rows.filter(r=>picks[r.id]).length;
-  el('progress').textContent=browsing&&!actionMode?'★ '+rows.filter(r=>picked(r.id,currentFilm.key)).length+' 個動作':'★ '+total+'　◆ '+rows.filter(r=>bones[r.id]).length+' / '+rows.length;
+  const total=rows.filter(r=>visiblePicks(r.id).length).length;
+  el('progress').textContent=browsing&&!actionMode?'★ '+rows.filter(r=>picked(r.id,currentFilm.key)).length+' 個動作':'★ '+total+'　◆ '+rows.filter(r=>visibleRig(r.id)).length+' / '+rows.length;
   el('bar').value=total;el('bar').max=rows.length||1;
  }
  function motionSide(row){
@@ -154,7 +163,7 @@ function createAnimationLab(){
  }
  function matches(){
   const q=el('search').value.toLowerCase().trim(), w=el('weapon').value, k=el('kind').value, s=el('filter').value;
-  return rows.filter(r=>(!w||r.weapon===w)&&(!k||r.kind===k)&&(browsing||!s||(s==='batch'?suggestions(r.id,batchByAction).length>0:s==='partial'?suggestions(r.id,partialByAction).length>0:s==='suggested'?suggestions(r.id).length>0:!!(s.startsWith('bone')?bones:picks)[r.id]===s.endsWith('picked')))
+  return rows.filter(r=>(!w||r.weapon===w)&&(!k||r.kind===k)&&(browsing||!s||(s==='batch'?suggestions(r.id,batchByAction).length>0:s==='partial'?suggestions(r.id,partialByAction).length>0:s==='suggested'?suggestions(r.id).length>0:!!(s.startsWith('bone')?visibleRig(r.id):visiblePicks(r.id).length)===s.endsWith('picked')))
    && (r.weapon+r.name+r.id).toLowerCase().includes(q));
  }
  const foldsKey=storage+'.folds';
@@ -217,11 +226,12 @@ function createAnimationLab(){
   el('count').textContent=found.length+' 項';
   for(const [id,b] of buttons){
    b.hidden=!visible.has(id);
-   const pick=browsing&&!actionMode?picked(id,currentFilm.key):picks[id]?.[0];
-   b.classList.toggle('hasBone',!browsing&&!!bones[id]);
+   const pick=browsing&&!actionMode?picked(id,currentFilm.key):visiblePicks(id)[0];
+   const rig=visibleRig(id);
+   b.classList.toggle('hasBone',!browsing&&!!rig);
    b.classList.toggle('chosen',!!pick);
    b.setAttribute('aria-pressed',String(actionMode?id===focusRow?.id:browsing?!!pick:id===selected?.id));
-   const label=browsing?b.dataset.name+(pick?'　已標記':''):b.dataset.name+(bones[id]?'　◆ '+bones[id].title+' '+bones[id].variant:'')+(pick?'　★ 已選 '+pick.title+(pick.cutOut?'　'+pick.cutIn.toFixed(2)+' – '+pick.cutOut.toFixed(2)+' s':''):'');
+   const label=browsing?b.dataset.name+(pick?'　已標記':''):b.dataset.name+(rig?'　◆ '+rig.title+' '+rig.variant:'')+(pick?'　★ 已選 '+pick.title+(pick.cutOut?'　'+pick.cutIn.toFixed(2)+' – '+pick.cutOut.toFixed(2)+' s':''):'');
    b.title=label;b.setAttribute('aria-label',label);
   }
   for(const n of el('rows').querySelectorAll('.weaponRow,details')){
@@ -246,13 +256,13 @@ function createAnimationLab(){
   el('group').textContent=row.weapon+'　/　'+row.kind;
   const rig=el('category').selectedIndex===1;
   const changes=classes[rig?'skeletons':'videos'][row.id]||{};
-  const pick=rig?bones[row.id]:picks[row.id]?.[0];
+  const pick=rig?visibleRig(row.id):visiblePicks(row.id)[0];
   const filter=el('filter').value;
   const review=filter==='suggested'||filter==='partial'||filter==='batch';
   const source=filter==='batch'?suggestions(row.id,batchByAction):review?[...suggestions(row.id),...(filter==='partial'?suggestions(row.id,partialByAction):[])]:links(row);
   const choices=source.filter(item=>allowed(rig,item.key));
   if(!review)for(const [key,value] of Object.entries(changes)){
-   if(!value)continue;
+   if(!value||!fullBody(key))continue;
    const index=choices.findIndex(x=>x.key===key);
    if(index>=0)choices.splice(index,1);
    choices.unshift({key,title:value.title,game:library[key]?game(key):'YouTube',reason:'手動改配'});
@@ -329,8 +339,8 @@ function createAnimationLab(){
   el('bone').disabled=!track||!allowed(true,active.key);
   el('remap').disabled=!active.key;
   el('bone').setAttribute('aria-pressed',String(sameBone()));
-  const rig=bones[selected.id];
-  el('picked').textContent='★ '+(picks[selected.id]?.length?('影片 '+picks[selected.id].length+' 部'):'未選影片')+'　◆ '+(rig?rig.title+' '+rig.variant:'未選骨架');
+  const rig=visibleRig(selected.id),count=visiblePicks(selected.id).length;
+  el('picked').textContent='★ '+(count?('影片 '+count+' 部'):'未選影片')+'　◆ '+(rig?rig.title+' '+rig.variant:'未選骨架');
  }
  function valid(points){return points.filter(p=>p[2]>=.45).length>=8}
  function nearest(ms){
@@ -1183,7 +1193,7 @@ function createAnimationLab(){
  function highlight(){
   const clip=focusedClip();
   for(const [id,b] of buttons)b.classList.toggle('editing',browsing&&!!clip&&id===focusRow.id);
-  el('tags').textContent=clip?focusRow.name:actionMode?'此動作尚無已標記影片':'點動作標記或選取，長按取消';
+  el('tags').textContent=clip?focusRow.name:actionMode?'此動作尚無已標記的全身影片':'點動作標記或選取，長按取消';
   el('super').hidden=!clip;
   el('super').setAttribute('aria-pressed',String(!!clip?.super));
   el('tags').title=el('tags').textContent;
@@ -1262,10 +1272,45 @@ function createAnimationLab(){
  }
  function showAction(row){
   focusRow=row;
-  const clips=picks[row.id]||[];
+  const clips=visiblePicks(row.id);
   const first=clips.find(c=>c.super)||clips[0];
   selectFilm(films.get(first?.key)||{key:'',title:row.name});
   if(currentFilm.button)el('filmList').scrollTop=0;
+ }
+ const filmNames=new Intl.Collator('zh-Hant-TW',{numeric:true,sensitivity:'base'});
+ function compareFilms(a,b,field,descending){
+  const x=a[field],y=b[field];
+  if(field==="marked"&&x==null&&y==null)return Number(!a.count)-Number(!b.count)||a.original-b.original;
+  if(x==null||y==null)return (x==null)-(y==null)||a.original-b.original;
+  const diff=field==='name'?filmNames.compare(x,y):x-y;
+  return (descending?-diff:diff)||a.original-b.original;
+ }
+ let descending=false;
+ function orderFilms(tags){
+  const field=el('sort').value,marked=new Map();
+  for(const [id,clips] of Object.entries(picks)){
+   if(actionMode&&id!==focusRow?.id)continue;
+   for(const c of clips)if(Number.isFinite(c.markedAt))marked.set(c.key,Math.max(marked.get(c.key)||0,c.markedAt));
+  }
+  const entries=Array.from(films.values(),(item,original)=>{
+   const key=item.key,local=localYouTube[key];
+   return {original,name:item.title,button:item.button,marked:marked.get(key),
+    download:filmDates[local?.key||key],count:tags.get(key)?.length||0,duration:local?.duration??library[key]?.[4]};
+  });
+  entries.sort((a,b)=>compareFilms(a,b,field,descending));
+  const list=el('filmList'),hint=el('orderHint');
+  hint.textContent=field==='download'?'依本機檔案建立時間估算':field==='marked'?'最近一次影片標記，舊紀錄無日期':'';
+  hint.hidden=!hint.textContent;
+  for(const [index,row] of entries.entries()){
+   const value=row[field],label=row.button.firstChild;
+   let detail='';
+   if(field==='marked'||field==='download'){
+    detail=value?new Date(value).toLocaleString('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):
+     field==='marked'?(row.count?'日期未知':'未標記'):'無本機日期';
+   }else if(field==='duration')detail=value==null?'片長未知':value.toFixed(1)+' 秒';
+   label.dataset.detail=detail;
+   if(list.children[index]!==row.button)list.insertBefore(row.button,list.children[index]||null);
+  }
  }
  function paintFilms(){
   const tags=new Map();
@@ -1273,6 +1318,7 @@ function createAnimationLab(){
    if(!tags.has(clip.key))tags.set(clip.key,[]);
    tags.get(clip.key).push(row.name);
   }
+  orderFilms(tags);
   const q=el('filmSearch').value.trim().toLowerCase();
   for(const item of films.values()){
    const names=tags.get(item.key)||[];
@@ -1288,7 +1334,7 @@ function createAnimationLab(){
   if(!actionMode)focusRow=rows.find(r=>picked(r.id,item.key))||null;
   if(focusRow)selected=focusRow;
   list();paintFilms();
-  load({...item,game:item.key.startsWith('@')?'YouTube':item.key?game(item.key):'',title:item.key?item.title:'此動作尚無已標記影片'});
+  load({...item,game:item.key.startsWith('@')?'YouTube':item.key?game(item.key):'',title:item.key?item.title:'此動作尚無已標記的全身影片'});
  }
  function filmPage(on,byAction=false){
   const prior=focusRow;
@@ -1315,7 +1361,7 @@ function createAnimationLab(){
   video.pause();
   films=new Map();
   function add(key,title,origin){
-   if(films.has(key))return;
+   if(!fullBody(key)||films.has(key))return;
    const button=document.createElement('button'),label=document.createElement('span');
    label.textContent=title+(key.startsWith('@')?(localYouTube[key]?' · 本機':' · 外部'):'');button.append(label,document.createElement('small'));
    button.title=origin+' · '+key+' · '+title;
@@ -1353,7 +1399,10 @@ function createAnimationLab(){
     <div id="pl-displayOptions"></div><div id="pl-tools"></div>
    </dialog>
    <section id="pl-catalog" hidden>
-    <aside><input type="search" id="pl-filmSearch" placeholder="搜尋影片、遊戲或 ID" aria-label="搜尋影片"><div id="pl-filmList"></div></aside>
+    <aside><input type="search" id="pl-filmSearch" placeholder="搜尋全身影片、遊戲或 ID" aria-label="搜尋影片"><div id="pl-order">
+     <select id="pl-sort" aria-label="影片排序"><option value="original">原始順序</option><option value="name">名稱</option><option value="marked">標記日期</option><option value="download">下載日期</option><option value="count">標記數</option><option value="duration">片長</option></select>
+     <button type="button" id="pl-direction"></button>
+    </div><small id="pl-orderHint" hidden></small><div id="pl-filmList"></div></aside>
    </section>
    <div class="pl-line pl-heading"><div><small id="pl-group">動畫測試實驗室</small><h2 id="pl-title">正在讀取戰鬥動作…</h2></div>
    <div class="pl-line"><span id="pl-picked"></span>${btn('star','star','選定目前影片，再按一次取消')}${btn('bone','diamond','選定目前骨架與區間，再按一次取消')}${btn('remap','remap','改配動作')}${btn('forward','forward','下一個未選動作')}</div></div>
@@ -1511,6 +1560,26 @@ function createAnimationLab(){
   el('simple').onclick=()=>{if(!actionMode)filmPage(true,true)};
   el('byAction').onclick=()=>{if(browsing)filmPage(false)};
   el('filmSearch').oninput=paintFilms;
+  const sort=el('sort'),direction=el('direction'),orderKey='cosmos.animationLab.filmOrder';
+  try{
+   const pref=JSON.parse(localStorage.getItem(orderKey));
+   if(pref&&Array.from(sort.options).some(o=>o.value===pref.field)){
+    sort.value=pref.field;descending=pref.descending===true;
+   }
+  }catch{}
+  function showDirection(){
+   direction.textContent=descending?'↓ 反序':'↑ 正序';
+   direction.title=descending?'目前反序，切換為正序':'目前正序，切換為反序';
+   direction.setAttribute('aria-label',direction.title);
+  }
+  function changeOrder(){
+   showDirection();
+   try{localStorage.setItem(orderKey,JSON.stringify({field:sort.value,descending}))}catch{}
+   paintFilms();el('filmList').scrollTop=0;
+  }
+  showDirection();
+  sort.onchange=()=>{descending=['marked','download','count'].includes(sort.value);changeOrder()};
+  direction.onclick=()=>{descending=!descending;changeOrder()};
   el('category').onchange=()=>{if(selected)choose(selected)};
   const dialog=document.createElement('dialog');
   dialog.id='pl-remapDialog';
@@ -1557,7 +1626,7 @@ function createAnimationLab(){
    const move=previous?.key===active.key;
    const clip=move?previous:{key:active.key,title:active.title,source:sourceURL(active.key),cutIn,cutOut,
     ...(rig?{variant:variant()}:{time:cutIn||video.currentTime||0})};
-   const updated={...clip,action:row.name,weapon:row.weapon};
+   const updated={...clip,markedAt:Date.now(),action:row.name,weapon:row.weapon};
    if(rig){
     if(move)delete next[selected.id];
     next[row.id]=updated;
@@ -1663,8 +1732,9 @@ function createAnimationLab(){
   });
   disable(true);
   Promise.all([fetch('/animation-sources.json').then(r=>r.json()),
-   fetch('/local-youtube.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
-   .then(([data,local])=>{library=data;localYouTube=local;
+   fetch('/local-youtube.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+   fetch('/film-dates.json').then(r=>r.ok?r.json():{}).catch(()=>({}))])
+   .then(([data,local,dates])=>{library=data;localYouTube=local;filmDates=dates;
     for(const [key,[title,,,,,,meta]] of Object.entries(data)){
      if(meta?.partialAction){
       partialByAction.set(meta.partialAction,[{key,title,game:meta.game,reason:'僅局部 · '+meta.note}]);
