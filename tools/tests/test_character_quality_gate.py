@@ -252,6 +252,15 @@ class CharacterQualityGateTest(unittest.TestCase):
                 path, heading = source.split("#", 1)
                 self.assertIn(heading, chapters[path])
                 covered.add(source)
+        # New guidance can extend the chapter index without invalidating v8 card hashes.
+        additions = json.loads((base / "references/review-sources.json").read_bytes())
+        for key, sources in additions.items():
+            self.assertIn("parent", self.rubric["items"][key], key)
+            self.assertTrue(sources, key)
+            for source in sources:
+                path, heading = source.split("#", 1)
+                self.assertIn(heading, chapters[path], key)
+                covered.add(source)
         for path, headings in chapters.items():
             if path.endswith("quality-gate.md"):
                 continue  # Defines scoring mechanics shared by every row.

@@ -1,11 +1,19 @@
 """Offline tests for the project handoff checker."""
 
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from check_guidance import check, links
+from check_guidance import anchors, check, links
 
 
 class GuidanceTests(unittest.TestCase):
+    def test_legacy_encoded_anchor(self):
+        with TemporaryDirectory() as folder:
+            page = Path(folder) / "legacy.md"
+            page.write_text('<a id="&#102;ace"></a>', encoding="utf-8")
+            self.assertIn("face", anchors(page))
+
     def test_renaming_link_label_preserves_route(self):
         def index(label):
             return {"AGENTS.md": list(links("AGENTS.md", f"[{label}](MEMORY.md)"))}

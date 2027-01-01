@@ -6,6 +6,7 @@ Choose by role and task. An explicit revision takes priority. Review candidates 
 
 | Task | Open first | Keep separate |
 |---|---|---|
+| Roen and Yeh face revisions | [Face receipts, corrections and open checks](docs/pipeline/characters/duo-face-review.md) · [Repair sequence](.agents/skills/blender-anime-character/references/face-review.md) | Roen R4 supersedes his R3 ear pass. Preserve Yeh R3, whose clay face the user accepted. These are scoped Drive revisions. Keep 63c and cast selections unchanged. Human 1× review remains pending for both. |
 | Amemori C studies | [Branch map and corrected contact evidence](docs/pipeline/characters/amemori-portrait-abc.md) · [Offline resolver](tools/acg-character/check_amemori_study.py) | C150 combines C149 colors with C140 gear and C145 hands. Fresh full-skin checks cover C149 versus C150. C150 is the selected fitting Release. Keep 828C for combat. |
 | Three-lead cast slots | [19866 review and slot decisions](docs/pipeline/characters/cast-1230.md#lead-decisions) | P2 is the cycle's initial slot. Yeh's motion choice differs from her static best. No adoption. |
 | Earlier art stages | [19862 color](docs/pipeline/characters/portrait-1229.md) → [19863 P0](docs/pipeline/characters/structure-p0-1229.md) → [19864 P1](docs/pipeline/characters/portrait-p1-1229.md) → [19865 P2](docs/pipeline/characters/detail-p2-1229.md) | [19868 comparisons and archive recovery](docs/pipeline/characters/cast-1230.md#archive-viewer-and-p2-controls). The old working folders are partial. |

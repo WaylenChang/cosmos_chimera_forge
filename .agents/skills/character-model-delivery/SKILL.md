@@ -1,6 +1,6 @@
 ---
 name: character-model-delivery
-description: Choose and verify initial, best-view and final anime character models after a sheet review. Use for Blender and GLB compaction, visual parity, expression checks, archive recovery and verified review delivery.
+description: Choose and verify initial, best-view and final anime character models after a sheet review. Use for Blender and GLB compaction, visual parity, expression checks, per-role QA.html verification, archive recovery and model delivery.
 ---
 
 # Character model delivery
@@ -26,6 +26,16 @@ For coordinators after [art isolation](../../../docs/pipeline/characters/static-
 For a reversible preview merge, restrict grouping to compatible render state, skin, morph behavior, depth and ordering. Compare raw, merged and restored native pixels, draw submissions, triangles and framing at identical times. Exercise poses, action keys, intervals, turns, facial extremes and remounts. Repeat independently. A single mismatch fails an exact-parity claim even if a later run passes. Keep the unmerged fallback. Record worst coordinates, color deltas and mask changes separately.
 
 After parity, test the actual switch and time both orders on the same loaded actor, such as enabled, disabled, disabled, enabled. Report frame spacing, stalls, runtime, hardware, FPS cap and duration. A short greeting cannot establish sustained fitted physics or game performance. Use [playback audit](../character-playback-audit/SKILL.md) for those claims.
+
+## Portable face packets
+
+For a requested [front-first face review](../blender-anime-character/references/face-review.md), stage one folder per role with the final `<role>.glb`, `<role>.blend` and self-contained `QA.html`. Include the matched views, worst transitions, unresolved differences, three silent original-speed clips and downloadable evidence. Verify each role even when a shared viewer exists.
+
+- Run [check_face_qa.py](../../../tools/acg-character/check_face_qa.py) with one `--role ID FOLDER` per expected character. The R3/R4 check binds the offline review, technical record, asset pair, measured views, clip order and witness hashes. R4 adds all three turntable modes. A zero exit confirms those bindings only.
+- Open the delivered page offline. Test desktop and narrow layouts, zoom, all angle steps and modes, media, evidence download and the [playback protocol](../blender-anime-character/references/face-review.md#playback-evidence). Confirm the witness form starts locked. A stale page, missing role or old embedded digest blocks delivery.
+- For an authorized in-place update, freeze the prior file IDs, parent folders, names and hashes. Recheck them before writing. Stop on concurrent change. Use the provider's original IDs, preserve sharing and read back the new sizes and SHA-256 values. After interruption reconcile each file independently. Never use a cached success from a previous run.
+
+For R3/R4 regeneration, start from the verified role page and [project review card](../blender-anime-character/references/quality-gate.md). Regenerate measurements before the card. Put `project/review.json`, `project/technical.json` and the bound JSON records in one ZIP. Bind one current `watch*/report.json` and keep previous attempts as history. Embed MP4s in dialogue, light, action order. Build `card=` and `hashes=` from the same data. In R4, bind all three `const set=` image arrays to `qa/angle.json`. Distinguish source-frame indices from player labels. Preserve prior human receipts with their original hashes.
 
 ## Archive and recover
 

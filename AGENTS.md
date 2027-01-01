@@ -10,6 +10,8 @@
 
 ## Character work
 
+- For a [staged character revision](.agents/skills/blender-anime-character/references/face-review.md), honor the role order, exclusions and stopping point. Review the front before rotating at each stage. Once identity holds, favor natural intermediate views over closer landmark scores. Check bare geometry across feature boundaries. Keep approved roles frozen.
+- For [portable face packets](.agents/skills/character-model-delivery/SKILL.md#portable-face-packets), require a separate QA.html for each requested role. Verify the reopened pair and its actual page together. Report human 1× review separately from playback statistics.
 - For the next refinement, [check completed work and branch ancestry](.agents/skills/blender-anime-character/SKILL.md#choose-the-next-part). Prioritize untouched major garments. Remove obstructions during fitting and restore both palettes. A named base overrides newer siblings.
 - Honor report-only scope. For [sheet comparisons](.agents/skills/blender-anime-character/references/sheet-review.md) freeze each view across revisions. Follow [model delivery](.agents/skills/character-model-delivery/SKILL.md) for three versions, optimization and verified backup before authorized cleanup.
 - [Fitting](.agents/skills/astra-fitting-audit/SKILL.md) starts with the uncovered body. Preserve motion, knee volume and shared grip. Prioritize attachment, material response, surface quality and sheet fidelity in that order.
