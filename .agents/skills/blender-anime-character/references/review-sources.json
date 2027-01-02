@@ -1,0 +1,47 @@
+{
+  "reference.brief": [
+    "SKILL.md#Choose the next part",
+    "references/sheet-review.md#Revision order",
+    "references/face-review.md#Scope and order"
+  ],
+  "reference.baseline": [
+    "references/sheet-review.md#Select a revision",
+    "references/sheet-review.md#Establish correspondence"
+  ],
+  "reference.alignment": [
+    "SKILL.md#Visual reference checks",
+    "references/sheet-review.md#Registration checks",
+    "references/sheet-review.md#Optional mask measurements",
+    "references/face-review.md#Registration and stopping rule"
+  ],
+  "regression.pilot": [
+    "SKILL.md#Controlled modeling trials",
+    "references/sheet-review.md#Controlled modeling trials"
+  ],
+  "regression.iteration": [
+    "references/sheet-review.md#Localize the first mismatch",
+    "references/sheet-review.md#Choose a construction change",
+    "references/sheet-review.md#Repair and handoff"
+  ],
+  "face.profile": ["references/face-review.md#Isolate a horizontal band"],
+  "face.ears": ["references/face-review.md#Ears, smile and expression transitions"],
+  "face.mouth": ["references/face-review.md#Ears, smile and expression transitions"],
+  "face.morphs": ["references/face-review.md#Ears, smile and expression transitions"],
+  "hair.flow": ["references/targeted-repairs.md#Hair and insignia"],
+  "wardrobe.swap": [
+    "SKILL.md#Skin and wardrobe",
+    "references/targeted-repairs.md#Garment contact"
+  ],
+  "material.albedo": [
+    "SKILL.md#Surface artwork",
+    "references/targeted-repairs.md#Surface artwork"
+  ],
+  "rig.skin": ["references/targeted-repairs.md#Protect the moving surface"],
+  "rig.source": [
+    "references/motion-source-coverage.md#Separate source roles",
+    "references/motion-source-coverage.md#Method A prototype",
+    "references/motion-source-coverage.md#Method B refinement",
+    "references/motion-source-coverage.md#Missing sources and actor prompts"
+  ],
+  "motion.coverage": ["references/face-review.md#Playback evidence"]
+}

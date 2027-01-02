@@ -1,6 +1,6 @@
 ---
 name: blender-anime-character
-description: Coordinate isolated anime character art, choose the next untouched garment across revisions, compare Blender models with approved design sheets, integrate sealed studies and review faces, layered clothing, painted markings, modular hair, crown flow and buns for GLB and Unity.
+description: Plan anime character studies and Blender revisions from approved sheets. Review faces front first, diagnose cheek bands, ears and smile depth, check speech and verify per-role QA. Cover layered clothing, painted markings, modular hair, GLB and Unity.
 ---
 
 # Character workflow
@@ -41,6 +41,10 @@ Read only the references relevant to the change. Choose the implementation freel
 - Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For a remake [separate the performance, measured channels and references](references/motion-source-coverage.md#separate-source-roles). For armed moves check [family identity and shared branches](../equipped-motion-review/SKILL.md#long-weapons-and-casting). For integrated playback use [room review](../character-room-review/SKILL.md).
 
 ## Visual reference checks
+
+Use the [supplemental chapter index](references/review-sources.json) to find current instructions by review item. Preserve the v8 rubric and its card hashes.
+
+For staged work and face repairs, follow the [front-first review](references/face-review.md). Establish identity with the approved views, then inspect continuous turns, bare skin, expression mixtures and adjacent supports. A clean frontal overlay or a better local fit cannot clear a visible ridge. Keep a short record of the worst view and the reason to stop.
 
 For scoped modeling and revisions use the [sheet review](references/sheet-review.md) to identify protected features and choose the construction change. Lock each view before comparing, isolate the first mismatch and recheck adjacent features in the full assembly. Use [mask measurements](references/sheet-review.md#optional-mask-measurements) only for registered views. Keep expression and motion checks tied to the same [reopened candidate](references/sheet-review.md#repair-and-handoff).
 

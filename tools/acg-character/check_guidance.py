@@ -11,11 +11,15 @@ import re
 import subprocess
 import sys
 from functools import lru_cache
+from html import unescape
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDES = ("AGENTS.md", "MEMORY.md", "docs/pipeline/characters/gameplay-motion-plan.md",
+          "docs/pipeline/characters/duo-face-review.md",
+          ".agents/skills/blender-anime-character/references/face-review.md",
+          ".agents/skills/blender-anime-character/references/motion-preview.md",
           "docs/pipeline/characters/equipped-lessons.md",
           "docs/pipeline/characters/studio-1228.md",
           "docs/pipeline/characters/handoff-1230.md",
@@ -69,7 +73,7 @@ def links(name, content):
 @lru_cache(maxsize=None)
 def anchors(path):
     text = path.read_text(encoding="utf8")
-    result = set(re.findall(r'<a\s+id="([^"]+)"', text))
+    result = {unescape(value) for value in re.findall(r'<a\s+id="([^"]+)"', text)}
     for heading in re.findall(r"^#{1,6}\s+(.+)$", text, re.M):
         slug = re.sub(r"[^\w -]", "", heading.strip().lower()).replace(" ", "-")
         result.add(slug)
