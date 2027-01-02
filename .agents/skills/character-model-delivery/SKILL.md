@@ -1,6 +1,6 @@
 ---
 name: character-model-delivery
-description: Choose and verify initial, best-view and final anime character models after a sheet review. Use for Blender and GLB compaction, visual parity, expression checks, archive recovery and verified review delivery.
+description: Choose and verify initial, best-view and final anime character models after a sheet review. Use for Blender and GLB compaction, visual parity, expression checks, archive recovery, player-dependent Releases and verified review delivery.
 ---
 
 # Character model delivery
@@ -26,6 +26,12 @@ For coordinators after [art isolation](../../../docs/pipeline/characters/static-
 For a reversible preview merge, restrict grouping to compatible render state, skin, morph behavior, depth and ordering. Compare raw, merged and restored native pixels, draw submissions, triangles and framing at identical times. Exercise poses, action keys, intervals, turns, facial extremes and remounts. Repeat independently. A single mismatch fails an exact-parity claim even if a later run passes. Keep the unmerged fallback. Record worst coordinates, color deltas and mask changes separately.
 
 After parity, test the actual switch and time both orders on the same loaded actor, such as enabled, disabled, disabled, enabled. Report frame spacing, stalls, runtime, hardware, FPS cap and duration. A short greeting cannot establish sustained fitted physics or game performance. Use [playback audit](../character-playback-audit/SKILL.md) for those claims.
+
+## Player-dependent releases
+
+- Freeze the actual approved player, actor, motion inputs, fitting modules and generated labels together. A previous standalone launcher may lack a runtime fix. Record the resting portable mesh, editable file and live actor separately, including wardrobe and action counts. Never apply a runtime fitting to an already fitted export.
+- Reopen the editable file and portable asset. Check an isolated launch with the selected room's captures, actual request hashes, measurement records, defaults and remounts. Pixel parity is scoped to those frames. See [C153](../../../docs/pipeline/characters/release-C153.md#checks-and-rollback).
+- For authorized publication, verify the old models and selection first. Preserve the rollback set and stable IDs. Use an authorized mounted sync for oversized archives when available. Read back the remote identity and local contents before updating the selection last. On interruption reconcile both copies and the pointer before retrying.
 
 ## Archive and recover
 

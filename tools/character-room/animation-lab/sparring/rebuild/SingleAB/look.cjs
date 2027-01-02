@@ -1,0 +1,34 @@
+const tab=require('../../cdp.cjs'),fs=require('fs');
+const D='../../../../../.local/rebuild40/SingleAB/';
+const url='http://127.0.0.1:19831/compare?view=sourceAB&weapon=dagger_wand_1h&role=attack&frame=36&focus=hilt';
+tab(url,async({ev,wait,send,delay})=>{
+ await wait('window.compare?.ready');
+ for(const [stem,slot,frames,focus] of [
+  ['dual','atk_flurry_start',[26,36,42,46,49,54,60,65,78,91,102,131],'hips'],
+  ['dual','atk_flurry_loop',[0,9,21,34,47,63],'hips'],
+  ['dual','atk_flurry_finish',[10,19,25,31,37,44,50,60,105],'hips'],
+  ['dual','atk_spin',[76,128,158,192],'hips'],
+  ['dagger_wand_1h','idle_forward',[20],'hips'],
+  ['dagger_wand_1h','idle',[20],'hips'],
+  ['dagger_wand_1h','adv_watch_forward',[20],'hips'],
+  ['dagger_wand_1h','adv_watch',[20],'hips'],
+  ['dagger_wand_1h','atk_charged_spin',[133],'hips'],
+  ['sword_1h','atk_charged_spin',[158],'hips'],
+  ['sword_shield_guard','atk_charged_spin',[173],'hips'],
+  ['sword_shield_guard','atk_shield_charge_start',[18,48,71],'hips'],
+  ['sword_shield_guard','atk_shield_charge_loop',[1,16,31,47,59],'hips'],
+  ['sword_shield_guard','atk_shield_charge_finish',[1,19,24,42,99],'hips'],
+  ['axe_1h','atk_shield_charge_loop',[7,30,57],'hips'],
+  ['axe_1h','atk_shield_charge_finish',[19,21,36],'hips'],
+  ['axe_1h','atk_charged_spin',[196],'hips']]){
+  if(process.argv[2]&&!stem.includes(process.argv[2]))continue;
+  await ev(`(async()=>{document.getElementById('weapon').value='${stem}';await compare.loadBanks();compare.play(false);compare.select('${slot}');document.getElementById('track').value='${focus}';document.getElementById('track').onchange()})()`);
+  for(const preset of ['oblique','side'])for(const frame of frames){
+   await ev(`document.getElementById('preset').value='${preset}';document.getElementById('preset').onchange();compare.seek(${frame}/120/compare.duration)`);
+   await delay(50);
+   const img=await send('Page.captureScreenshot',{format:'jpeg',quality:86});
+   fs.writeFileSync(D+stem+'-'+slot+'-'+frame+'-'+preset+'.jpg',Buffer.from(img.data,'base64'));
+  }
+  console.log(stem,frames);
+ }
+}).catch(e=>{console.error(e);process.exitCode=1});

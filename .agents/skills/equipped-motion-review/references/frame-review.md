@@ -1,0 +1,23 @@
+# Frame review for equipped motion
+
+Use when an attack shakes, loses range, pauses at a join or slides under load. Keep the requested comparison playable. The [melee handoff](../../../../docs/pipeline/characters/handoff-melee.md#resume) records the frozen example and the [read-only check](../../../../tools/acg-character/check_melee_handoff.py) reconstructs its issue list.
+
+## Find the entire affected set
+
+1. Trace the mounted prop, internal clip name, public ID, route and revision. Include aliases, the parent movement, shared prefixes, stance changes, standalone phases, the assembled series and every inbound and outbound connector. Distinguish ordered requests, exported clips and physical events. A repeated finish can count twice in a catalog and once in a diagnosis.
+2. Retain a result for every clip. Compare with the immediate parent and the user's named control. A local improvement can still regress against the earlier control. Join findings by actor and clip. Preserve all reasons on a row. Review examples across the full requested family.
+3. Reopen the GLB, verify clocks and interpolate local rotations and translations before forward kinematics. Sample native keys, half keys and denser reversals as needed. Use a common world origin and account for displaced actors. Record the local tick and its position on the playback timeline. For a connector add the source departure and any prior elapsed segments.
+
+## Separate impulses from shake
+
+- For each world elbow and wrist at 120 Hz compute the norm of `p[t+2] - 3p[t+1] + 3p[t] - p[t-1]` in mm. Take the largest joint per native tick. Group adjacent flagged ticks and keep each group's span, joint and peak. The study used >14 mm. This is a rate-dependent diagnostic. It has no universal physical limit. Recalibrate for other rates. Never mix half steps into this series. The older `armAt` locates a second difference. Use the third difference trace for the actual peak.
+- Inspect the preceding and following motion at speed and frame by frame from two angles. Include the feet and head of the weapon. Compare pelvis motion, pelvis-relative joints and a chest-relative high-frequency trace. The study used a zero-phase 12 Hz high-pass RMS and peak. Short clips and filter edges need direct inspection.
+- Compare the signed working-point velocity, angle between successive velocity vectors, shaft rotation and the two hand paths. Omit direction tests near zero speed. A coherent strike or brake may have a large isolated impulse. Repeated reversals, a jumping pole or a wrist turning against steady prop motion suggest a defect. A coincident hit marker alone cannot classify it. Check for an independent fault before or after the strike.
+- Distinguish a scheduled event, visible resistance and verified contact. Review a guard reversal without an opponent as uncertain. Keep questionable and intentional peaks visible with their evidence. Never tune a threshold to erase them.
+
+## Repair the cause
+
+1. Lock the samples that define entry and exit velocities, actual strike windows, phase overlaps and [queued cuts](heavy-combat.md#carry-momentum-into-the-next-strike). Choose a short free interval bounded by stable motion on both sides. Preserve the body's movement frame through a roll. A fit in world space alone can fight a rotating chest.
+2. If the pelvis jumps first, repair the takeoff, load transfer or landing with [shoe support](../../blender-game-motion-extended/SKILL.md#loaded-steps-and-landings). If the handle reverses, solve the rigid prop and both grips together. If the palm path is sound, distribute axial twist into the forearm and swivel the [elbow plane](long-weapons.md#remove-a-hidden-elbow-revolution) without changing reach. Preserve local finger shape and evaluate the descendants of each edited bone.
+3. Preserve the viewed motion's wind, signed travel through the target, reach, impact velocity vector, peak speed and post-hit continuation. Compare each against the control. Check the angular range around the marker, hand draw relative to the pelvis, brake duration and the largest velocity change at both joins. A smaller spike bought by shortening the attack or stopping before the next strike fails.
+4. Write only changed channels into a sibling. Check shared accessors before writing, including constant tracks. Split shared storage when only one use should change. Compare raw time streams, protected samples and unaffected clips with the parent. Re-evaluate the packed floats, both wrists, elbow winding, fingers, full prop, support and every dependent route. Report any worse measurement even if the aggregate improves.

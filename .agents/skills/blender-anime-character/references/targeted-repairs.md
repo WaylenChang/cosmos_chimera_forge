@@ -13,6 +13,8 @@ A character can be a reference for one feature and a failure case for another. D
 
 ## Hair and insignia
 
+For a visible second crown, isolate the authored locks and player-generated cap. Compare emission, normals, dye and highlights in identical light. Removing a duplicate can expose daylight under a knot. Recess the support below the outer locks and match its shading. Preserve accent strands and swing. Check both profiles, headwear tuck and restoration in the actual player. See the [C151 repair](../../../../docs/pipeline/characters/release-C153.md#repair-history).
+
 1. Trace the part, fringe gaps, cheek clearance, crown height, nape, tie, accent colors and accessory side on the approved sheets. Establish the large silhouette before subdividing. Keep the scalp narrow enough to avoid a visible dome or straight cutoff.
 2. Separate scalp, fringe, left and right sides, back, knot, flyaways and ornaments. Give each lock independent mesh data, stable identity and layer. Store its root, path, width profile, thickness, taper and fork. Use vertex colors or textures for glints and gradients. Keep the rig fixed.
 3. Stagger roots along a part. Seat the first cross-section against the fitted scalp. Sweep broad faces tangent to the skull, tracking frame continuity around bends. Avoid shared origins, mirrored path templates and equal angular steps. Leave fringe gaps, vary depth order and clear cheeks and eyes.

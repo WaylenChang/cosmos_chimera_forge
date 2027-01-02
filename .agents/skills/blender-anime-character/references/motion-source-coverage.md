@@ -6,11 +6,21 @@ When full-body human reconstruction or isolation is required, follow [input isol
 
 For new gameplay motion, including armed and unarmed combat, build a playable prototype with Method A before refining it with Method B. Work per action, loadout, side and entry variant. Preserve existing approved takes outside the request. These stages are independent of the [Animation Lab](../../character-room-review/SKILL.md#animation-lab) pose estimation methods A–F. Respect explicit source requests, saved ranges, exclusions and preferred videos without changing user marks. A preferred reference can guide intent even when it fails the extraction checks.
 
+A remake needs evidence of a new performance. Keep the old bank intact. Compare time-aligned local rotations and limb motion after removing root travel and rest-length differences. A new bind pose, renamed slots or changed sampling rate alone cannot establish a remake. When the user later selects the original as the performance base, pin that exception per take and record the specific techniques borrowed.
+
+### Separate source roles
+
+Keep a per-action map of loaded skeletal tracks, measured video channels, authored constraints and timing references. Check the embedded animation, side, source clock and motion before trusting a filename. Preserve the parent's entry contribution. Reusing dispatch metadata does not authorize reusing a rejected performance. For [long weapons](../../equipped-motion-review/references/long-weapons.md#identify-the-actual-performance) separate common timing from the body and prop inputs.
+
+For hierarchical tracks, apply the source joint transforms, axis conversion, scale and any mirroring before judging hand assignment. Reject mislabeled actions and prop swaps that retain another weapon's performance. Record clamped holds, excluded swaps and interpolated gaps by channel. For a composite list each child and its source interval. Count successful video seeks separately from directly driven, estimated, timing-only and missing channels.
+
+A partial observation can inform a research layer only where those joints remain readable. Record the supported frames, interpolation, mirroring, depth uncertainty and actual blend weight. Verify the source clock and visible phase together. Keep missing phases open and do not count partial estimates as a qualified full-body capture. A nearby film, cue or prompt alone contributes no skeletal data.
+
 ### Method A prototype
 
 Use the first suitable source below for each take. Check the actual action, grip, direction, support and phase coverage. Continue down the list for uncovered actions or phases and document any joins. Keep real operation references for noncombat tools.
 
-1. **Open-source motion pack.** Check existing libraries and published packs. Verify the clip and its license for the intended use. Apply matching skeletal tracks directly, retargeting as needed. Skip video reconstruction for those tracks.
+1. **Open-source motion pack.** Check existing libraries and published packs. Verify the clip and its license for the intended use. Apply matching skeletal tracks directly, retargeting as needed. Skip video reconstruction for those tracks. Distinguish 3D animation tracks, skinning weights that bind vertices to joints, and pose-estimator model weights. Record which channels survive retargeting and which are replaced by authored curves or IK.
 2. **Virtual mocap actor video.** Find an isolated actor performing the move with the correct prop and grip. Convert the qualifying take to a time-aligned 3D skeleton.
 3. **Gameplay video.** If no suitable actor take exists, find a clean gameplay performance and use the same 3D reconstruction checks. Prefer a clear training area, restrained effects and a stable camera. For otherwise comparable project references prefer Zelda, Genshin Impact, Monster Hunter, then Diablo IV.
 
@@ -37,7 +47,7 @@ Adapt the brief to the action and omit irrelevant prop cues. Return the text wit
 
 Use short reviewed reference clips and key-pose sketches to direct edits to a copy of A. Map beats to the action clock. Refine stance, anticipation, weight transfer, acceleration, contact, follow-through and recovery with editable controls and curves. Use FK for arcs and IK for planted feet and constrained grips. Check the weapon path, working face, peak speed and elbow direction between keys. Keep game hitstop, effects and camera motion separate from the physical take.
 
-Compare the reference, A and B at matched phases and at 1×. For combat, test the [equipped action](../../blender-game-motion-extended/SKILL.md#equipped-action-review) from its actual entry, repeated, chained and interrupted. Where gameplay is available, check input buffering, cancel windows, swept hits, misses, blocks, hit reactions and return to control. Report measured changes, remaining defects and untested gameplay separately. Keep A available for comparison.
+Compare the reference, A and B at matched phases and at 1×. For combat, test the [equipped action](../../blender-game-motion-extended/SKILL.md#equipped-action-review) from its actual entry, repeated, chained and interrupted. Where gameplay is available, check input buffering, cancel windows, swept hits, misses, blocks, hit reactions and return to control. Report measured changes, remaining defects and untested gameplay separately. Keep A available for comparison. For video work inspect consecutive frames beside the projected reconstruction and an independent orbit view. Stop when repeated edits no longer improve the target phase or damage another. Retain the stronger variant per phase and document the remaining gap. A nearby reference video is evidence of intent only unless it actually drove the skeleton.
 
 <a id="&#20358;&#28304;&#34920;"></a>
 ## Source mapping

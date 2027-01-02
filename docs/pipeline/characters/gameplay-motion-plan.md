@@ -2,6 +2,8 @@
 
 ## Handoff
 
+Use [19831 single-hand AF](handoff-single.md#resume) for the five close-combat loadouts, [19831 G–L](handoff-melee.md#resume) for seven two-handed weapons, the [C/F map](handoff-poles.md#resume) for the earlier six and the [greatsword handoff](handoff-0101.md#resume-the-right-room) for R10. Resolve performance, timing and viewer overlays separately. The mannequin and fitting rigs differ.
+
 After the December 28 cleanup, consult the [retained playback controls](release828.md#storage) before using older URLs or reproduction steps. Unlisted experiments are historical and may have incomplete local files.
 
 Use the [equipped motion workflow](../../../.agents/skills/equipped-motion-review/SKILL.md) and [regressions, controls and next checks](equipped-lessons.md). Preserve source evidence and unresolved issues when changing the active room.

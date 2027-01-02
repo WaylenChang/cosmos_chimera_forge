@@ -1,4 +1,4 @@
-"""Serve the C150 fitting room with AG-03 and the 828C combat player."""
+"""Serve the C153 fitting room with AG-03 and the 828C combat player."""
 import json
 import os
 import shutil

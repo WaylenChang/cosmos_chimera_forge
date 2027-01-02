@@ -38,13 +38,13 @@ Read only the references relevant to the change. Choose the implementation freel
 - Body and wardrobe — [Fitting](references/body-motion-fitting.md), [weights](references/body-and-wardrobe.md), [material response](references/motion-and-clearance.md). Anatomy references live in Drive `pipeline/blender-anime-character/reference-library/README.md`.
 - Local face, crown flow, headgear, sleeve insignia, cuffs or technique transfer — [Targeted repairs](references/targeted-repairs.md).
 - Face and gesture controls — [Live2D correspondence and 3D layer ownership](../character-room-review/SKILL.md#expressions-and-social-layers). Verify the mounted meshes and authored gestures independently.
-- Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For integrated playback use [room review](../character-room-review/SKILL.md).
+- Actions and interactions — [Motion workflow](../blender-game-motion-extended/SKILL.md). For a remake [separate the performance, measured channels and references](references/motion-source-coverage.md#separate-source-roles). For armed moves check [family identity and shared branches](../equipped-motion-review/SKILL.md#long-weapons-and-casting). For integrated playback use [room review](../character-room-review/SKILL.md).
 
 ## Visual reference checks
 
 For scoped modeling and revisions use the [sheet review](references/sheet-review.md) to identify protected features and choose the construction change. Lock each view before comparing, isolate the first mismatch and recheck adjacent features in the full assembly. Use [mask measurements](references/sheet-review.md#optional-mask-measurements) only for registered views. Keep expression and motion checks tied to the same [reopened candidate](references/sheet-review.md#repair-and-handoff).
 
-For [hair and insignia](references/targeted-repairs.md#hair-and-insignia), trace approved views first. Label inferred surfaces. Review silhouette, root flow and layer order before refining individual tips. Check both profiles and the exposed inner layer after every silhouette change. Use [room review](../character-room-review/SKILL.md#matched-hair-views) for repeat captures.
+For [hair and insignia](references/targeted-repairs.md#hair-and-insignia), trace approved views first. Label inferred surfaces. Review silhouette, root flow and layer order before refining individual tips. Check both profiles and the exposed inner layer after every silhouette change. For [suspended trim](../blender-game-motion-extended/SKILL.md#suspended-trim), trace the moving attachment and verify the runtime solver on each outfit. Use [room review](../character-room-review/SKILL.md#matched-hair-views) for repeat captures.
 
 ## Skin and wardrobe
 

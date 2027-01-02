@@ -4,6 +4,10 @@ import hashlib
 import zipfile
 import runpy
 
+from amemori_earrings import fit_earrings
+from amemori_hair import refine
+from amemori_trim import fit_trim
+
 
 def mount(files, lab, root):
     d = root / ".local/ag03lab"
@@ -51,4 +55,13 @@ def mount(files, lab, root):
         )
         b = s.index("  // Bind each printed motif", a)
         s = s[:a] + "   q.binding=g;\n  }\n" + s[b:]
-        files["/studio.js"].write_text(s, encoding="utf8")
+        files["/studio.js"].write_text(
+            release_label(fit_trim(fit_earrings(refine(s)), lab)), encoding="utf8"
+        )
+
+
+def release_label(player):
+    # Only the mounted character changes selection. Keep the combat control intact.
+    return player.replace("雨森 C150 · AG-03", "雨森 Release C153 · AG-03").replace(
+        "Release 828C · 雨森 戰鬥循環", "Release C153 · 雨森 · 828C 戰鬥"
+    )

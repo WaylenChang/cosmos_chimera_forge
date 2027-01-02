@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素材與動作比較 · COSMOS</title><link rel="icon" href="data:,"><link rel="stylesheet" href="stage.css"><link rel="stylesheet" href="review.css"></head>
+<body>
+<header><div class="brand"><i>◈</i> 動作比較室</div><label id="catalogBar" hidden>大劍動作<select id="catalog6" aria-label="大劍全部動作"></select></label><div id="flowBar" hidden><label>接招<select id="flowNext" aria-label="下一招"></select></label><button id="enqueue" aria-label="排入下一招" title="排入下一招">＋</button><button id="unqueue" aria-label="清除未執行的接招" title="清除未執行的接招">×</button></div><nav id="family"><button data-act="attack">攻擊</button><button data-act="follow">追擊</button><button data-act="guard">防禦</button><button data-act="block">格擋</button><button data-act="parry">彈反</button><button data-act="evade">閃避</button></nav><a id="back" href="/">雙人攻防 ↗</a></header>
+<section class="options"><label>配置 <select id="weapon"></select></label>
+<label>比較 <select id="old"><option value="priorB">前版 B 精修</option><option value="priorA">前版 A 打底</option><option value="oldB">828C 調速 B</option><option value="oldA">828C 原版 A</option><option value="landing">R9 × R10 起跳與落地</option><option value="stance">R8 × R9 支撐腳</option><option value="drive">R7 × R8 順勢連招</option><option value="flow">R6 × R7 慣性銜接</option><option value="library">大劍全套 × R6</option><option value="project">專案原版 × R5</option><option value="grip">R4 × R5 握法</option><option value="hands">原版 × R4 × R5</option><option value="r4">原版 × R4</option><option value="coordination">R3 × R4 全身協調</option><option value="sequence">原版 × R3 × R4</option><option value="r3">原版 × R3</option><option value="three">原版 × R2 × R3</option><option value="r2">原版 × R2 B</option></select></label>
+<label>同步 <select id="sync"><option value="event">命中或釋放</option><option value="phase">動作進度</option><option value="seconds">原始秒數</option></select></label>
+<label>鏡頭 <select id="preset"><option value="oblique">斜側</option><option value="side">側面</option><option value="face">正面</option><option value="back">背面</option><option value="top">俯視</option></select></label>
+<label>位置 <select id="track"><option value="hips">跟隨骨盆</option><option value="base">固定原點</option><option value="feet">腳步特寫</option><option value="hands">雙手特寫</option><option value="hilt">鎖定劍柄</option><option value="flight">投射物全程</option></select></label>
+<button id="elements" hidden class="on" aria-pressed="true" title="切換法杖與鐮刀的元素效果">術效</button><button id="trail" hidden title="從起手到目前的劍尖軌跡">劍尖軌跡</button><button id="bones" title="顯示骨架（B）" aria-label="顯示骨架">♙</button><button id="home" title="恢復鏡頭" aria-label="恢復鏡頭">⌂</button>
+<label id="refToggle">素材<select id="refMode"><option value="movie">參考影片</option><option value="rig">原始骨架</option><option value="none">隱藏</option></select></label>
+</section>
+<div id="compareDeck">
+<section id="refPanel" aria-label="來源素材">
+ <div class="refHead"><strong id="refKind">參考影片</strong><span id="refTiming" title="雙欄跟隨 B 版，三欄跟隨 A 版。拖曳影片下方的時間軸，按 ◎ 設定對齊幀。"></span><output id="refTimer">載入中</output><a id="refOrigin" target="_blank" rel="noopener noreferrer" aria-label="開啟素材出處" title="開啟素材出處">↗</a></div>
+ <div id="refMedia"><video playsinline preload="auto" muted id="refVideo" disablepictureinpicture></video><canvas id="refSkeleton" hidden></canvas><span id="refWait">讀取素材…</span></div>
+ <div id="refTools">
+ <label id="refChoice">片段<select id="refSelect" aria-label="選擇參考片段"></select></label>
+ <div id="refDetails"><span id="refType"></span><span id="refInfo"></span></div>
+ <div id="refCut">
+ <div id="refScale"><span></span><i hidden></i><input type="range" min="0" max="1" step="0.001" value="0" id="refScrub" aria-label="定位影片單格" title="拖曳單獨定位影片，再標記起點、對齊幀或終點"></div>
+ <div class="refRow"><output id="refRange"></output>
+ <button id="refIn" title="以目前影片畫面為起點" aria-label="標記影片起點">[</button>
+ <button id="refAnchor" title="將這一幀對齊骨架的命中或釋放時刻" aria-label="對齊影片關鍵幀">◎</button>
+ <button id="refOut" title="以目前影片畫面為終點" aria-label="標記影片終點">]</button>
+ <button id="refAll" title="選用整段影片" aria-label="選用整段影片">↔</button>
+ <button id="refReset" title="還原影片建議區間與同步方式" aria-label="還原影片建議區間">↺</button></div></div>
+ </div>
+</section>
+<div id="divider" role="separator" aria-label="調整素材欄寬" aria-orientation="vertical" tabindex="0" title="拖曳調整欄寬，雙擊還原"></div>
+<main id="scene"><div id="views"></div><div id="alert">載入動作中</div></main></div>
+<section class="hint"><strong id="source"></strong><span id="change"></span></section>
+<footer aria-label="同步播放器"><div id="ruler"></div>
+<div class="timeline"><div id="band" hidden></div><input id="slider" aria-label="時間軸" type="range" min="0" max="1" step="any" value="0"></div>
+<div class="controls">
+<div class="transport"><button id="restart" title="回到起點（Home）" aria-label="回到起點（Home）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-restart"><path d="M5 4v6h6 M5 10a8 8 0 1 1 1 7"/></svg></button><button id="prev" title="上一幀（←）" aria-label="上一幀（←）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-prev"><path d="M5 5v14 M18 6 9 12l9 6Z"/></svg></button><button id="play" title="播放或暫停（空白鍵）" aria-label="播放或暫停（空白鍵）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-play"><path d="M7 4 20 12 7 20Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-pause"><path d="M8 5v14 M16 5v14"/></svg></button><button id="next" title="下一幀（→）" aria-label="下一幀（→）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-next"><path d="M19 5v14 M6 6l9 6-9 6Z"/></svg></button><button id="jump" title="定位到命中或釋放（K）" aria-label="定位到命中或釋放（K）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-jump"><path d="M12 2v5M12 17v5M2 12h5M17 12h5 M12 4a8 8 0 1 1-.01 0"/></svg></button><button id="repeat" title="循環播放（L）" aria-label="循環播放（L）" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-repeat"><path d="M4 10V7h15l-3-3 M20 14v3H5l3 3"/></svg></button>
+<select id="rate" aria-label="播放速度"><option>0.1×</option><option>0.25×</option><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select></div>
+<div class="readtime"><output id="clock"></output><label title="以最右欄動作為準，第一幀為 0">幀<input id="frameNo" type="number" min="0" step="1" aria-label="跳至指定幀"><output id="total"></output></label></div>
+<div class="segment"><button id="start" title="設定區間起點（I）" aria-label="設定區間起點（I）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-start"><path d="M10 5H5v14h5 M11 12h9m-4-4 4 4-4 4"/></svg></button><button id="end" title="設定區間終點（O）" aria-label="設定區間終點（O）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-end"><path d="M14 5h5v14h-5 M13 12H4m4-4-4 4 4 4"/></svg></button><output id="segment" title="循環區間，以最右欄幀號顯示">全段</output><button id="clear" title="清除區間（Esc）" aria-label="清除區間（Esc）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-clear"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<button id="expand" title="全螢幕（F）" aria-label="全螢幕（F）"><svg viewBox="0 0 24 24" aria-hidden="true" class="i-expand"><path d="M4 9V4h5 M15 4h5v5 M4 15v5h5 M20 15v5h-5"/></svg></button>
+<a href="/coverage.json" target="_blank">來源與動作對照 ↗</a><a href="/checks.json" target="_blank">驗證結果 ↗</a>
+</div></footer>
+<script src="/three.js"></script><script src="/loader.js"></script><script src="/matches.js"></script><script src="/references.js"></script><script src="/compare.js"></script></body></html>
+
+
+
+
+

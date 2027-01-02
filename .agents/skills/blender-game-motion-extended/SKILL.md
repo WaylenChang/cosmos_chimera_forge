@@ -1,6 +1,6 @@
 ---
 name: blender-game-motion-extended
-description: Source, prototype, refine and verify playable character animation for social interactions, life skills, traversal and combat. Trace Unity clip selection, retargeting, body self-contact, tool use, interrupted transitions and fixed-step secondary motion for cloth and accessories.
+description: Source, prototype, refine and verify playable character animation for social interactions, life skills, traversal and combat. Trace Unity clip selection, retargeting, body self-contact, foot sliding, jump landings, tool use, interrupted transitions and fixed-step secondary motion for cloth and accessories.
 ---
 
 # Game motion
@@ -35,6 +35,13 @@ For new or rebuilt actions follow the [motion source workflow](../blender-anime-
 4. Measure [vertical support](../../../docs/pipeline/characters/shared-support.md) on the final skinned sole for each foot, each shoe variant and bare feet. An ankle or toe proxy can agree while tread sinks. Retain the knee pole, feasible reach, original foot orientation and toe roll. Recompute after a body or shoe change.
 5. For [horizontal slip](../../../docs/pipeline/characters/stance-xz.md), track the same sole material point across each interval. Use a fixed baseline support mask and the same world velocity estimate for each candidate. Report added and lost support, per-foot travel, worst intervals and direction changes. Preserve amplitude, timing and roll. A lower aggregate may hide worse walking or sneaking. Recheck actual engine displacement independently.
 
+## Loaded steps and landings
+
+1. Mark the last loaded toe, free flight, first and second touchdown, compression and release from evaluated soles. Track each foot independently. Hold a planted material point in world space, allow heel roll about the pivot and release the free leg. Delay airborne yaw until push-off. Complete horizontal placement before the interpolated sole crosses into contact.
+2. Transfer the combined body and prop load during double support. Project estimated mass along the ankle line from the supporting foot to the receiving foot. Check that it moves toward the receiver before the other foot lifts. Verify the shoe contacts too. This projection is a balance cue, especially unreliable for coincident feet, rapid turns or flight. Report assumed masses separately from measured forces.
+3. Let contact precede the absorbing knee bend and hip drop. Preserve bend range at long strides by moving the pelvis within blade clearance. Transport the knee pole through near extension. Offset the chest response in time, keeping shoulders, hands and tool coordinated. Compare the contact pose with a later loaded sample and the actual low point. Check both the queued exit and the complete return.
+4. Compare the same material point on the original mask, then repeat on each version's own loaded intervals. Count added and lost intervals. Inspect subframes using the player's local rotation interpolation. Report cumulative horizontal travel separately from peak interval displacement at the same rate. Native endpoints can cancel equal and opposite half-step drift. Sum the two distances. Use both endpoint gaps for each loaded interval and carry one material point across it. Recheck near-tied lowest vertices after float packing. Absorb residual correction during swing and constrain the knee plane. Check for hover, lost travel, knee snaps and new collisions after every lock.
+
 ## Retargeting evidence
 
 A GLB can open in a posed idle. Convert axes and mesh space, recover rest transforms from the inverse bind matrices and verify them against the editable rig before rebinding. Key neutral channels explicitly when Blender retains the previous action's pose. Reopen both formats, alternate dissimilar actions and compare actual skinned surfaces as well as matrices at keys and between them.
@@ -43,11 +50,19 @@ Compare actual exported channel targets, interpolation, key times and values aga
 
 Trace donor tracks through parent space, bind transforms and actual weights. Check both hands with props off. Measure each fingertip in palm space on every skin. Restore the underlying animation after contact. Review [transfer failures](../../../docs/pipeline/characters/astra40b-lessons.md#trace-the-deformation).
 
+## Elbow continuity
+
+Track the upper arm, forearm and wrist separately. Project the shoulder-to-elbow vector onto the plane normal to the shoulder-to-wrist line. Transport the previous bend direction by the shortest rotation between successive line directions. Measure the signed angle from that transported direction to the current one about the new line. Accumulate the signed increments over a short interval in seconds. Comparing endpoints alone loses a complete turn.
+
+Near extension the projection can collapse. Retain the last reliable pole, flag ambiguous samples and compare elbow displacement, silhouette and local wrist velocity before intervening. Distinguish a torso turn or inverted roll from elbow swivel. For a closed grip use the [alternate elbow path](../equipped-motion-review/references/long-weapons.md#remove-a-hidden-elbow-revolution).
+
 ## Equipped action review
+
+For [single-hand motion](../equipped-motion-review/references/single-hand.md), track per-hand grip history and signed stroke direction. For aerial rotation, compare body articulation and axis stability independently.
 
 For Amemori weapon design and changes use [equipped motion review](../equipped-motion-review/SKILL.md) for source reconstruction, grip, impact, shared movement, exchanges and interruptions. For facial or gesture layers check [social controls](../character-room-review/SKILL.md#expressions-and-social-layers).
 
-Map game contracts to mounted actions. Label variants, exercises, substitute tools and missing equipment. Verify the actual mesh, working end, grip zones, hand assignment and release event. Test direct launch as well as selection after another action.
+For abrupt movement use the [frame review](../equipped-motion-review/references/frame-review.md) before smoothing a strike or planting a foot. Map game contracts to mounted actions. Label variants, exercises, substitute tools and missing equipment. Verify the actual mesh, working end, grip zones, hand assignment and release event. Test direct launch as well as selection after another action.
 
 When references are requested, record the viewed source and timestamp for each covered action. Mark family analogies and unreviewed phases. Compare reference, original and trial at preparation, load, contact or release, follow-through and recovery, including the intervening motion. Identify which tracks were redesigned and which were retained or adjusted by runtime IK.
 
@@ -122,6 +137,12 @@ Check both triangle directions, closest faces and edge pairs. Compare props off,
 - Exercise translation alone, joint rotation alone, combined motion, sudden stop, settling, pause, loop, seek and teleport at several rates. Check real vertex travel with the added response disabled at the same time. Separate solver state, rendered geometry and collision evidence.
 
 - For [soft cloth](../gravity-drape-review/SKILL.md#softness-in-motion), match clocks, bone matrices and support loads. Measure free-edge motion relative to the wrist through reversal and wrap. Separate local bending from world speed. Inspect shared displacement and late overrides before changing gravity or damping.
+
+### Suspended trim
+
+- Classify the attachment from its construction. Trace the rendered stud, ferrule, strap or seam to its moving support on each outfit. Recompute offsets from that style's geometry. A nearby bone or mesh origin can leave the top floating. Check similar parts on the other side, belt and pack.
+- For one free end, pin the real root, preserve length and let gravity settle the free span toward world down. Keep intentional routing over an obstruction fixed up to the last guide. Apply inertia only to the free span. Transport the end fitting and all rigid details together. For a tether with two anchors constrain both ends, preserve width and carry the transverse frame to prevent edge swaps. Keep sewn trim on its support.
+- Measure root gaps, length, end alignment and roll after the final skin and player overrides. With the support held still, advance physics to test settling. Separately pause and redraw to test drift. Check turns, stops, remounts and both styles. Match [C152 and C153](../../../docs/pipeline/characters/release-C153.md#repair-history) only for the corresponding constructions.
 
 ### Attachment checks
 

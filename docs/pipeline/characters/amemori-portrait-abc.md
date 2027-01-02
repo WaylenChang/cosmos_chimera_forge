@@ -2,7 +2,7 @@
 
 ## Resume by subject
 
-These are local derivatives of the [19866 final slot](cast-1230.md#lead-decisions). The [study index](amemori-studies.csv) records parent, reviewed focus, work folder under `.local`, slot, historical port, GLB and manifest hashes. The user subsequently selected [C150](release-C150.md) for fitting and Drive. Other study choices leave the cast slots, gameplay and selections unchanged.
+These are local derivatives of the [19866 final slot](cast-1230.md#lead-decisions). The [study index](amemori-studies.csv) records parent, reviewed focus, work folder under `.local`, slot, historical port, GLB and manifest hashes. [C150](release-C150.md) is the rollback version. [C153](release-C153.md) is the selected fitting Release on Drive. Other study choices leave the cast slots, gameplay and selections unchanged.
 
 - C135 is the last shared base. Its direct children C140 (pack), C145 (hands) and C149 (Original colors) remain independent. **C150** integrates the first two onto C149. Honor a named base. Record the actual parent and sealed hashes in the index and keep donor ownership in the build receipt.
 - C93 and C101 both start from C88. The repeated sleeve request expressly returned to C88. C93 is a comparator. C8 supplies a bun arc reference only. R was not selected.

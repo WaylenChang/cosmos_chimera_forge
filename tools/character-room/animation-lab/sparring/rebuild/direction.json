@@ -1,0 +1,178 @@
+{
+ "A": "65ea8b8d0c1fa207778577d6a736a7e8f07aec356f97984ed8a86a2b74f2791b",
+ "review": [
+  "Attack load, working end and release, follow-up event, block and backward escape read on the mounted forty-body grids. All nine roles played from the browser bank at native speed.",
+  "A wrist and arm flips at direction changes were corrected by frame transport before sealing. The grid crops long weapons during overhead preparation. Use extra headroom for the comparison.",
+  "The projected camera hides the shield-side forearm at some sweep angles. Move the shield outside during the stroke. Advance support onto the flat of the greatsword in defense. Give heavier tools slower braking and stronger hip load.",
+  "Ranged recovery and lateral escape need more differentiation. Separate release and recoil, keep stance width during backward steps and account for which hand carries the active sidearm.",
+  "Replayed the corrected A set after moving long stocks, launcher, arrows and the thrown prop outside the head. Regenerate B from this exact bank.",
+  "Reference studies only. Chain 1.00–1.50 s low turn then 3.67–4.83 s withdrawal. Throw 0.65–2.28 s gathers, side-loads and pivots. Catch around 0.56 s reaches up. Trap 0.67–2.35 s shows the turn, shoulder mount, lean and soft knees. Grip depth, digit timing, rope and return arcs are authored."
+ ],
+ "controls": {
+  "great": [
+   1.24,
+   11,
+   0.047
+  ],
+  "hammer": [
+   1.37,
+   13,
+   0.058
+  ],
+  "axe": [
+   1.28,
+   11,
+   0.05
+  ],
+  "spear": [
+   1.08,
+   7,
+   0.042
+  ],
+  "staff": [
+   0.98,
+   8,
+   0.032
+  ],
+  "banner": [
+   1.19,
+   12,
+   0.045
+  ],
+  "scythe": [
+   1.16,
+   12,
+   0.048
+  ],
+  "dual": [
+   0.76,
+   14,
+   0.04
+  ],
+  "shield": [
+   1.08,
+   9,
+   0.041
+  ],
+  "sword": [
+   0.95,
+   11,
+   0.035
+  ],
+  "hatchet": [
+   1.11,
+   10,
+   0.045
+  ],
+  "knife": [
+   0.68,
+   14,
+   0.052
+  ],
+  "pistol": [
+   0.8,
+   7,
+   0.023
+  ],
+  "revolver": [
+   0.9,
+   9,
+   0.03
+  ],
+  "bow": [
+   1,
+   13,
+   0.031
+  ],
+  "chain": [
+   0.99,
+   15,
+   0.042
+  ],
+  "boom": [
+   0.87,
+   19,
+   0.048
+  ],
+  "sling": [
+   0.8,
+   15,
+   0.043
+  ],
+  "blow": [
+   0.74,
+   6,
+   0.023
+  ],
+  "harpoon": [
+   1.27,
+   7,
+   0.048
+  ],
+  "lmg": [
+   1.24,
+   8,
+   0.048
+  ],
+  "shotgun": [
+   1.13,
+   9,
+   0.041
+  ],
+  "mortar": [
+   1.28,
+   6,
+   0.04
+  ],
+  "smg": [
+   0.86,
+   10,
+   0.031
+  ],
+  "sniper": [
+   1.17,
+   11,
+   0.051
+  ],
+  "marksman": [
+   1.03,
+   9,
+   0.036
+  ],
+  "rocket": [
+   1.32,
+   6,
+   0.055
+  ],
+  "pistols": [
+   0.84,
+   11,
+   0.033
+  ],
+  "rifle": [
+   0.98,
+   8,
+   0.032
+  ],
+  "scatter": [
+   1.08,
+   11,
+   0.042
+  ],
+  "grenade": [
+   1.1,
+   9,
+   0.034
+  ],
+  "burst": [
+   1.05,
+   7,
+   0.046
+  ],
+  "fist": [
+   0.74,
+   17,
+   0.049
+  ]
+ }
+}

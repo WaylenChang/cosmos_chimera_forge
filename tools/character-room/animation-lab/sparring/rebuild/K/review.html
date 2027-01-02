@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>雙手武器 · J 與 K 逐幀比對</title>
+<style>
+:root{color-scheme:dark;--line:#2c414e;--muted:#a1b5bf;--j:#bea5ff;--k:#5de8cd;--hot:#ffbe7d}
+*{box-sizing:border-box}body{margin:0;background:#0c151f;color:#ebf1f7;font:15px/1.5 "Segoe UI","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1480px;margin:auto;padding:18px 3%}header,.bar,nav,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:21px}.grow{flex:1}header{border-bottom:1px solid var(--line)}
+.j{color:var(--j)}.k,a{color:var(--k)}.hot{color:var(--hot)}small,#caption,#tag,.note,footer{color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:295px minmax(0,1fr);gap:24px}aside,section{min-width:0}
+a{text-decoration:none}a:hover{text-decoration:underline}
+input,select,button,.go{font:inherit;color:inherit;border-radius:7px;border:1px solid var(--line);padding:6px 9px;background:#162532;max-width:100%}
+button,select,input[type=range]{cursor:pointer;accent-color:var(--k)}button:hover,select:hover,.go:hover{border-color:var(--k)}
+#query{width:100%;margin-bottom:8px}#list{overflow:auto;max-height:calc(100vh - 204px);margin-top:11px;scrollbar-color:#385269 transparent}
+#list button{display:flex;text-align:left;width:100%;margin-bottom:4px;align-items:center;gap:10px;padding:9px;font-size:14px}
+#list button[aria-current=true]{background:#163637;border-color:#3a9c8b}#list b{display:block;font-weight:600}#list small{display:block}#list em,header strong{font:600 13px monospace;letter-spacing:1px}
+#list em{color:#99abb8}.go{display:inline-block;background:var(--k);color:#091c26;font-weight:650}
+#explain{margin:7px 0 5px;color:#d5e3e9;min-height:45px}#tag{overflow-wrap:anywhere}#metric{font-size:17px;font-weight:600}#marks{margin:8px 0;gap:5px}
+#marks button{font-size:13px;padding:3px 8px}#marks .on{border-color:#cfefff}
+figure{margin:0}img{width:100%;height:auto;display:block;border-radius:7px;border:1px solid var(--line)}
+.block{border:1px solid var(--line);border-radius:10px;background:#101f2c;padding:12px;margin:12px 0}
+svg{display:block;width:100%;height:107px;cursor:crosshair}#slide{width:100%;margin:0;padding:0;display:block}
+#read{font-size:14px}summary{cursor:pointer;color:#c3d8e2}details{font-size:13px;color:var(--muted)}details p{margin:6px 0}
+footer{border-top:1px solid var(--line);gap:15px}#caption{margin-bottom:5px}
+@media(max-width:880px){main{grid-template-columns:1fr;gap:12px}#list{display:flex;gap:6px;max-height:115px;overflow-x:auto}#list button{min-width:190px}#explain{min-height:0}header,main,footer{padding:12px 4%}h1,h2{font-size:19px}.go{font-size:14px}}
+</style>
+<header><strong class="k">J × K</strong><h1>雙手武器逐幀比對</h1><div class="grow"></div><span>32 段手臂急變　·　4 條接招滑移</span><small>原生 120 fps　半幀 240 Hz</small></header>
+<main>
+<aside><input id="query" type="search" placeholder="搜尋武器、動作或編號" aria-label="搜尋案例">
+<div class="bar"><select id="filter" aria-label="分類"><option value="">全部案例</option><option>局部修正</option><option>命中頓挫</option><option>保留觀察</option><option>支撐腳</option></select><div class="grow"></div><small id="count"></small></div><div id="list"></div></aside>
+<section>
+<div class="bar"><h2 id="title"></h2><div class="grow"></div><span id="metric"></span></div>
+<div id="tag"></div><p id="explain"></p>
+<figure><div class="bar" id="caption"></div><img id="sheet" alt="同步五幀，上排為 J，下排為 K"></figure>
+<div class="block">
+<div class="bar"><select id="mode" aria-label="比較指標"><option value="4">手臂三階差分 · mm</option><option value="0">武器尖端速度 · m/s</option><option value="2">武器角速度 · rad/s</option><option value="6">雙腳單幀滑移合計 · mm</option></select><div class="grow"></div><span id="read"></span></div>
+<svg id="plot" viewBox="0 0 840 107" preserveAspectRatio="none" role="img" aria-label="兩版全段軌跡與命中幀"></svg>
+<input id="slide" type="range" min="0" step="1" aria-label="局部幀">
+<nav id="marks" aria-label="重點幀"></nav>
+<div class="bar"><button id="prev" aria-label="上一幀">−1</button><span id="time"></span><button id="next" aria-label="下一幀">+1</button><div class="grow"></div><a id="start" target="_blank" rel="noopener">整段 1×</a><a class="go" id="play" target="_blank" rel="noopener">在比較室開啟此幀 ↗</a></div></div>
+<details><summary>怎麼讀這些數字</summary>
+<p>五幀圖顯示主要檢查位置，選取其他峰值時會切換到該組截圖。滑桿控制讀值與 0.5× 播放連結。點擊曲線可定位。連招從轉接段第一幀起算，播放時會加上前一招的時間。紫色虛線為 J，綠線為 K，橘線是攻擊事件。灰色虛線為 14 mm 篩選值。</p>
+<p>手臂取兩側手腕和手肘在世界座標的最大位置三階差分，每個讀值涵蓋前一幀至後兩幀。超過篩選值的幀需核對手勢、尖端方向與打擊時間。圖中「—」代表缺少計算所需的鄰幀。速度取該幀之後的半幀，最後一幀沿用末段速度。</p>
+<p>支撐腳標題顯示左右腳各自累積滑移的較大值，曲線則顯示每幀兩腳合計。固定接地以 J 的接地時間及鞋底取樣點重算 K。速度和角度用於檢查揮擊節奏，未量測武器質量或外力。</p>
+</details>
+</section></main>
+<footer><a href="overview.html">67 組五幀圖</a>資料 <a href="review.csv">逐段判讀</a><a href="frame-samples.csv">整幀與半幀</a><a href="peaks.csv">所有峰值群</a><a href="retained.csv">保留幀方向</a><a href="paths.csv">銜接路徑</a><div class="grow"></div><a id="staff">法杖亂舞</a><a id="scythe">鐮刀亂舞</a><a id="duel">對戰</a></footer>
+<script>
+const rows=__DATA__, links=__LINKS__, $=id=>document.getElementById(id);
+const pad=i=>String(i).padStart(2,'0'), fmt=(v,d=2)=>v==null?'—':v.toFixed(d);
+let row,tick;
+function list(){
+ const q=$('query').value.trim().toLowerCase(),f=$('filter').value;
+ const found=rows.filter(r=>(!f||r.label===f)&&[r.title,r.stem,r.route,r.name,r.queue,pad(r.i)].join(' ').toLowerCase().includes(q));
+ $('count').textContent=found.length+' / '+rows.length;
+ $('list').innerHTML=found.map(r=>'<button data-n="'+r.i+'"><em>'+pad(r.i)+'</em><span class="grow"><b>'+r.title+'</b><small>'+r.label+'　·　'+(r.i<33?'峰值 ':'支撐幀 ')+r.tick+'</small></span><span class="'+(r.label==='保留觀察'?'hot':'k')+'">'+(r.i>32?'足':r.after.length?'◆':'✓')+'</span></button>').join('')||'<p class="note">沒有符合的項目，可清除篩選條件。</p>';
+ for(const button of $('list').querySelectorAll('button'))button.onclick=()=>pick(+button.dataset.n);
+ if(found.length)pick(found.includes(row)?row.i:found[0].i);else document.querySelector('section').hidden=true;
+}
+function pick(i){
+ row=rows[i-1];document.querySelector('section').hidden=false;
+ for(const b of $('list').querySelectorAll('button'))b.setAttribute('aria-current',+b.dataset.n===i);
+ const feet=i>32, vals=feet?row.slip:row.arm,d=feet?3:2;
+ $('title').textContent=pad(i)+'　'+row.title;
+ $('metric').innerHTML=(feet?'累積滑移 ':'手臂峰值 ')+'<span class="j">'+fmt(vals[0],d)+'</span> → <span class="k">'+fmt(vals[1],d)+'</span> mm';
+ $('tag').textContent=row.label+'　·　'+row.name+(feet?'　·　H '+fmt(row.H,3)+' mm　固定接地 '+fmt(row.originalMask,3)+' mm':'　·　'+(row.changed?'局部調整':'保留 J 全段'));
+ $('explain').textContent=row.note;
+ $('caption').innerHTML='固定截圖　'+(row.tick-2)+' – '+(row.tick+2)+' 幀　<span class="j">上排 J</span><span class="k">下排 K</span>';
+ $('sheet').src=row.image;$('slide').max=row.frames-1;$('mode').value=feet?6:4;
+ $('start').href=row.url.replace('rate=0.5','rate=1')+'&frame=0';
+ const marks=[...new Set([row.tick,...row.before,...row.after,...row.beats])].sort((a,b)=>a-b);
+ $('marks').innerHTML=marks.map(t=>'<button data-t="'+t+'" class="'+(row.beats.includes(t)?'hot':row.after.includes(t)?'j':'')+'">'+(row.beats.includes(t)?'命中 ':row.after.includes(t)?'保留 ':feet?'接地 ':'原峰 ')+t+'</button>').join('');
+ for(const b of $('marks').children)b.onclick=()=>seek(+b.dataset.t);
+ seek(row.tick);
+}
+function seek(t){
+ const m=+$('mode').value,last=row.frames-1,x=i=>i*840/last;
+ tick=Math.min(last,Math.max(0,t));$('slide').value=tick;
+ $('time').textContent='第 '+tick+' / '+last+' 幀'+(row.offset?'　連招 '+(row.offset+tick):'');
+ $('play').href=row.url+'&frame='+(row.offset+tick);
+ for(const b of $('marks').children)b.classList.toggle('on',+b.dataset.t===tick);
+ const frame=row.images[tick]?tick:row.tick, file=row.images[tick]||row.image;
+ if($('sheet').getAttribute('src')!==file)$('sheet').src=file;
+ $('caption').innerHTML='檢查位置　'+(frame-2)+' – '+(frame+2)+' 幀　<span class="j">上排 J</span><span class="k">下排 K</span>';
+ const data=row.track,d=m===6?4:2,peak=Math.max(...data.flatMap(a=>[a[m],a[m+1]]),.0001,m===4?14:0);
+ const y=v=>100-91*v/peak;
+ $('read').innerHTML='<span class="j">J　'+fmt(data[tick][m],d)+'</span>　<span class="k">K　'+fmt(data[tick][m+1],d)+'</span>';
+ let out='<path d="M0 100H840 M0 54H840" stroke="#284350"/>';
+ const vertical=(i,color)=>'<path d="M'+x(i)+' 4V102" stroke="'+color+'" opacity=".8" stroke-width="1.5"/>';
+ if(m===4)out+='<path d="M0 '+y(14)+'H840" stroke="#84969e" stroke-dasharray="4 5"/>';
+ row.beats.forEach(i=>out+=vertical(i,'#ffb46c'));
+ for(const a of [1,0]){
+   const pts=data.map((r,i)=>r[m+a]==null?'':x(i).toFixed(2)+','+y(r[m+a]).toFixed(2)).join(' ');
+   out+='<polyline fill="none" stroke="'+(a?'#5de8cd':'#bea5ff')+'" stroke-width="'+(a?2.4:1.7)+'" '+(a?'':'stroke-dasharray="5 3"')+' points="'+pts+'"/>';
+ }
+ $('plot').innerHTML=out+vertical(tick,'#fff');
+}
+$('slide').oninput=e=>seek(+e.target.value);$('mode').onchange=()=>seek(tick);
+$('plot').onclick=e=>{const b=$('plot').getBoundingClientRect();seek(Math.round((e.clientX-b.left)/b.width*(row.frames-1)))};
+$('prev').onclick=()=>seek(tick-1);$('next').onclick=()=>seek(tick+1);
+$('query').oninput=$('filter').onchange=list;
+$('staff').href=links[6];$('scythe').href=links[8];$('duel').href=links[14];
+row=rows[Number(location.hash.slice(1))-1]||rows[17];list();
+$('list').querySelector('[aria-current=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+</script></html>

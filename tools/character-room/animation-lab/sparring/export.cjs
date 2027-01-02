@@ -77,9 +77,9 @@ function setup(){
   }
   if(!poses.every(Number.isFinite))throw Error('Non-finite '+id);
   for(const o of items){o.geometry.dispose();o.material.dispose()}
-  return {id,label:menu[id].label,frames,props,poses:b64(Float32Array.from(poses))};
+  return {id,label:menu[id]?.label??id,frames,props,poses:b64(Float32Array.from(poses))};
  }
- window.bank={get:(i)=>Object.fromEntries(Object.entries(actors[i].ids).map(([role,id])=>[role,take(id)])),geos};
+ window.bank={take,menu,has:id=>clips.has(id),get:(i)=>Object.fromEntries(Object.entries(actors[i].ids).map(([role,id])=>[role,take(id)])),geos};
  return {names,parents,actors,hz:30,source:{player:document.title,clips:clips.size,bones:original.bones.size,role:asset.model.userData.rainProfile}};
 }
 async function run(){
@@ -115,5 +115,7 @@ async function run(){
   write('index.json',JSON.stringify(info,null,1));console.log('Done',Object.keys(props).length,'geometries');
  });
 }
-run().catch(e=>{console.error(e);process.exitCode=1});
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={setup,url,base};
+
 

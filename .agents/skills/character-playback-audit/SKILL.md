@@ -45,9 +45,12 @@ At preset launch reacquire the mounted view after the click. Accept a replacemen
 
 ## Continuous weapon playback
 
+If a cold comparison fails before the first pose, record the script responses, load order and first error. Retry separately in the same test session and retain both outcomes. A successful reload cannot establish the cause of the failure.
+
 For the [812 recorder](../../../tools/acg-character/motion812_check.cjs) and compatible successors retain first-pose latency and start at live tick zero. Prepare shaders, bindings and pools on disposable actors. Clear their ownership and give the live actor fresh physics. Confirm the requested preset actually plays in order. Keep diagnostic stepping, parity, capture and real time separate.
 
 - Use submissions 0–726 and 96–726 for cold and warm measurements. Each window needs at least 20 s, 30 ≤ FPS < 30.09, endpoint debts below one tick and growth ≤ 1 ms. Require consecutive paints, body and all three completion counters with unchanged initialization, valid draws and no errors. Both windows must pass and no cold gap may exceed two ticks. Keep repeat runs separate.
+- A callback trace can expose stalls or skipped beats. Pair a busy run with an isolated replay in the same session and retain both. Count [combat phases](../character-room-review/SKILL.md#combat-comparisons) separately from fresh renders and completed physics steps.
 - Trace a stall from input through pose sample, last matching worker completion, render entry and submission. Capture scheduling and CPU activity during the incident. Waiting includes preemption. Avoid attributing the whole delay to solver computation. Compare both orders at similar load. Preserve the original collisions, steps, surface detail and history.
 - Compare ordered and named mesh results separately when traversal changes. Check unique identities, transforms, bones and geometry before reporting equivalence. Retain raw mismatches and test pixels separately. See [failed alternatives](../../../docs/pipeline/characters/equipped-lessons.md#playback-failures).
 

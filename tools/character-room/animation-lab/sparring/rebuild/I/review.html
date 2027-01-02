@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雙手武器 · H 與 I 逐招比較</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a23;color:#dae6ef;font:15px/1.6 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:1560px;margin:auto;padding:26px 3%}h1{font-size:24px;margin:0;font-weight:650}small,p{color:#adbfcc}b{color:#71dfcb}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}input,select{font:inherit;background:#1a2a37;border:1px solid #3e5665;color:#eff4f8;padding:7px 10px;border-radius:6px}a{color:#83e7d5;text-decoration:underline;text-underline-offset:3px;margin-right:12px}a:hover{color:white}section{max-height:68vh;overflow:auto;border:1px solid #2b424f;border-radius:8px}table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}td,th{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #273946}th{position:sticky;top:0;background:#20313e;color:#e5edf5;font-weight:600}td:nth-child(-n+2),th:nth-child(-n+2),td:last-child,th:last-child{text-align:left}tr:hover{background:#192f3a}small{display:block;font-size:12px}.warn{color:#ffc088}.good{color:#82dac6}footer{font-size:13px;color:#aebfcb;padding:12px 0}#count{margin-left:auto}
+</style>
+<main><h1>雙手武器　<b>H → I</b></h1>
+<p>比較同一招的兩個版本。連招連結會自動排入下一招，影片與輸入骨架則使用 F、I 雙欄。數值可協助定位異常，仍需看實際演出。</p>
+<nav><select id="weapon" aria-label="武器"><option value="">全部武器</option></select><select id="kind" aria-label="動作類型"><option value="public">公開動作</option><option value="combo">連招轉接</option><option value="stance">姿勢轉換</option><option value="">全部</option></select>
+<select id="issue" aria-label="檢查項目"><option value="">所有項目</option><option value="touch">武器碰身</option><option value="arm">手臂高頻位移增加</option><option value="foot">滑移增加逾 1 mm</option><option value="wrist">腕部單幀轉逾 14°</option><option value="gap">影片缺件</option></select>
+<input id="q" type="search" aria-label="搜尋動作" placeholder="搜尋動作 ID"><b id="count"></b></nav>
+<section><table><thead><tr><th>武器</th><th>動作與手臂峰值幀</th><th>高頻位移 mm</th><th>轉腕 °</th><th>腳底滑移 mm</th><th>碰身取樣數</th><th>檢視</th></tr></thead><tbody></tbody></table></section>
+<footer>手臂高頻位移取胸廓座標中兩肘與兩腕 12 Hz 以上成分的均方根。轉腕取單幀最大相對角度。滑移取累積較大的腳，原地跑步與翻滾須另看支撐。碰身依 240 Hz 取樣，手掌握柄除外。<br>影片欄可能只有局部估算或節奏參考。連招與姿勢轉換沒有獨立影片。接招時機可查 <a href="branches.csv">分支紀錄</a><a href="sources.csv">來源與時段</a><a href="review.csv">待複查清單</a></footer></main>
+<script>
+'use strict';
+const rows=/*ROWS*/[], $=id=>document.getElementById(id);
+const weapons={spear_2h:'長槍',banner_2h:'軍旗',staff_2h:'雙手法杖',scythe:'鐮刀',axe_2h:'長斧',axe_hammer_2h:'斧錘',sword_2h:'大劍'};
+const limbs={'rear elbow':'左肘','rear wrist':'左腕','guide elbow':'右肘','guide wrist':'右腕'};
+for(const [k,v] of Object.entries(weapons))$('weapon').append(new Option(v,k));
+function render(){
+ const t=document.querySelector('tbody');t.replaceChildren();
+ for(const r of rows){
+  if($('weapon').value&&$('weapon').value!==r[0]||$('kind').value&&$('kind').value!==r[1])continue;
+  if(!(r[2]+' '+r[3]).toLowerCase().includes($('q').value.trim().toLowerCase()))continue;
+  if($('issue').value&&!({touch:r[14]>0,arm:r[8]>r[7]+.1,foot:r[12]>r[11]+1,wrist:r[10]>14,gap:r[20]==='missing'})[$('issue').value])continue;
+  const tr=t.insertRow();tr.insertCell().textContent=weapons[r[0]];
+  const action=tr.insertCell();action.textContent=r[2];action.title=r[3];
+  const note=document.createElement('small');note.textContent=limbs[r[17]]+' · '+r[18]+' 幀';action.append(note);
+  for(let i=7;i<=13;i+=2){const c=tr.insertCell();c.textContent=r[i]+' → '+r[i+1];c.className=r[i+1]>r[i]?'warn':r[i+1]<r[i]?'good':'';if(i===13)c.title=r[19]}
+  const links=tr.insertCell();
+  for(const [index,name] of [[4,'H × I'],[5,'影片'],[6,'骨架']])if(r[index]&&r[index].startsWith('http://127.0.0.1:19831/')){const a=document.createElement('a');a.href=r[index];a.textContent=name;a.target='_blank';a.rel='noopener';links.append(a)}
+  if(!links.children.length)links.textContent='隨連招播放';
+ }
+ $('count').textContent=t.rows.length+' 筆';
+}
+for(const key of ['weapon','kind','issue','q'])$(key).oninput=render;
+render();
+</script></html>
